@@ -53,7 +53,7 @@ jobs:
         run: python scripts/update_transport.py
 
       - name: Update published daily domestic flight schedules
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 18 * * *'
+        if: github.event_name != 'push'
         timeout-minutes: 4
         continue-on-error: true
         run: python scripts/update_monthly_airport.py
