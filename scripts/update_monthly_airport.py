@@ -37,7 +37,7 @@ def variants(note,y,m,time):
         spec,n,sign=match.groups()
         selected=set()
         if spec.startswith("毎週"):
-            w=re.match(r"毎週([月火水木金土日、,]+)",spec)
+            w=re.match(r"毎週([月火水木金土日、,・]+)",spec)
             if not w: raise ValueError(spec)
             selected|={d for d in days if "月火水木金土日"[d.weekday()] in w[1]}
             spec=spec[w.end():].lstrip("、,")
@@ -60,7 +60,7 @@ def parse(html,route):
     for table in soup.find_all("table"):
         rows=[]
         for tr in table.find_all("tr"):
-            cells=[norm(td.get_text(" ",strip=True)) for td in tr.find_all("td",recursive=False)]
+            cells=[re.sub(r"^(出発時刻|到着時刻|航空会社|便名|備考)\s*", "", norm(td.get_text(" ",strip=True))) for td in tr.find_all("td",recursive=False)]
             if not cells: continue
             times=[re.search(r"\b\d{1,2}:\d{2}\b",c) for c in cells[:2]]
             if len(times)!=2 or not all(times): continue
@@ -84,11 +84,17 @@ def main():
     nextmonth=(today.replace(day=28)+timedelta(days=4)).replace(day=1)
     allowed={today.strftime("%Y-%m"),nextmonth.strftime("%Y-%m")}
     records=data["records"]
+    state=data.setdefault("airportDailyUpdate", {})
+    if state.get("lastAttempt")==today.isoformat():
+        print("Already attempted today")
+        return
+    state["lastAttempt"]=today.isoformat()
+    successes=set()
     for route,dest in ROUTES.items():
-        for suffix in ("","previous_month.html","next_month.html"):
+        for suffix in ("","previous_month.html"):
             try:
                 url=f"https://www.matsuyama-airport.co.jp/flight/{route}/{suffix}"
-                response=requests.get(url,timeout=20)
+                response=requests.get(url,timeout=8)
                 response.raise_for_status()
                 start,end,new=parse(response.content,route)
                 if start.strftime("%Y-%m") not in allowed: continue
@@ -104,9 +110,13 @@ def main():
                     if r.get("end","9999")>end.isoformat():
                         raise ValueError("unexpected overlapping future record")
                 records=kept+new
+                successes.add((route,start.strftime("%Y-%m")))
                 print(route,start,len(new))
             except Exception as exc:
                 print(f"::warning::{route}/{suffix}: {exc}")
+    state["successfulRoutes"]=[list(x) for x in sorted(successes)]
+    if all((r,today.strftime("%Y-%m")) in successes for r in ROUTES):
+        state["lastSuccess"]=today.isoformat()
     data["records"]=records
     output=json.dumps(data,ensure_ascii=False,indent=2)+"\n"
     path.write_text(output)
