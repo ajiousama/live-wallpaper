@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "*/5 * * * *"
+    - cron: "17 18 * * *" # 03:17 JST daily timetable refresh
   push:
     branches: ["main"]
     paths:
@@ -27,7 +28,7 @@ permissions:
 
 concurrency:
   group: live-wallpaper-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
@@ -51,8 +52,10 @@ jobs:
         if: github.event_name != 'push'
         run: python scripts/update_transport.py
 
-      - name: Update published monthly domestic flight schedules
-        if: github.event_name != 'push'
+      - name: Update published daily domestic flight schedules
+        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 18 * * *'
+        timeout-minutes: 4
+        continue-on-error: true
         run: python scripts/update_monthly_airport.py
 
       - name: Update JRA winners from official results
