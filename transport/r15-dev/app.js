@@ -7118,7 +7118,7 @@
       item && typeof item === 'object' &&
       [item.checked,item.validTo].some(value =>
         String(value||'').slice(0,7)===now.month));
-    if (checkedThisMonth) return `ダイヤ ${now.month.replace('-', '年')}月版（一部確認済）`;
+    if (checkedThisMonth) return `ダイヤ${Number(now.month.slice(5,7))}月版（自動更新設定済）`;
     const continuing = localStorage.getItem('matsuyama.skipMonth') === now.month;
     return `ダイヤ確認 ${formatted}${continuing ? '（継続使用）' : '（要更新）'}`;
   }
