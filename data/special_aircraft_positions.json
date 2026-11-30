@@ -1,7 +1,28 @@
 {
   "schemaVersion": 1,
-  "generatedAtUtc": "2026-11-29T18:16:34.094149+00:00",
-  "status": "no_fresh_positions",
-  "aircraft": [],
+  "generatedAtUtc": "2026-11-30T00:31:49.987940+00:00",
+  "status": "observed",
+  "aircraft": [
+    {
+      "registration": "JA228J",
+      "livery": "J-AIR創立30周年記念JET",
+      "callsign": "JAL3591",
+      "latitude": 33.313418,
+      "longitude": 130.857349,
+      "positionAgeSeconds": 3.433,
+      "source": "https://api.adsb.lol/v2/registration/",
+      "flightToMatsuyamaConfirmed": false
+    },
+    {
+      "registration": "JA868J",
+      "livery": "JAL CONTRAIL 特別塗装機",
+      "callsign": "JAL67",
+      "latitude": 58.439259,
+      "longitude": -172.001404,
+      "positionAgeSeconds": 0.502,
+      "source": "https://api.adsb.lol/v2/registration/",
+      "flightToMatsuyamaConfirmed": false
+    }
+  ],
   "note": "全国ADS-Bの観測。便の目的地・次便・松山到着は未確認。欠測は飛行停止を意味しない。"
 }
