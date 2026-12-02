@@ -104,7 +104,7 @@ jobs:
               print(f'LOCKED {name}: {actual} sha256={hashlib.sha256(data).hexdigest()}')
           PY
 
-      - name: Persist live result changes
+      - name: Persist live result and timetable changes
         if: github.event_name != 'push'
         # Cinema data updater commits on main concurrently; a push race must never
         # prevent the wallpaper from being published.
@@ -116,11 +116,11 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add jra/data.json gamble/data.json transport/r15-dev/schedule.json transport/r15-dev/schedule.js
-            git commit -m "data: update live race results [skip ci]"
+            git commit -m "data: update live results and timetable [skip ci]"
             for attempt in 1 2 3; do
               git fetch origin main
-              if ! git rebase origin/main; then
-                git rebase --abort
+              if ! git rebase --autostash origin/main; then
+                git rebase --abort || true
                 echo "::warning::Race data push conflicted; deployment will continue"
                 break
               fi
