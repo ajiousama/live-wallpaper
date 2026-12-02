@@ -193,7 +193,7 @@
     // If the monthly aviation data has expired, keep the last verified recurring
     // timetable visible as a clearly dated fallback until the user updates it.
     const verifiedMonth = data.verifiedMonth || String(data.checked || '').slice(0,7);
-    const staleAirFallback = r.board === 'air' && verifiedMonth && iso.slice(0,7) > verifiedMonth && !Array.isArray(r.dates);
+    const staleAirFallback = r.board === 'air' && verifiedMonth && iso.slice(0,7) > verifiedMonth && !Array.isArray(r.dates) && !data.records.some(n => n.board==='air' && n.direction===r.direction && n.service===r.service && n.dest===r.dest && n.start && n.start<=iso && n.end && n.end>=iso);
     if (r.start && iso < r.start) return false;
     if (r.end && iso > r.end && !staleAirFallback) return false;
     if (Array.isArray(r.exclude) && r.exclude.includes(iso)) return false;
