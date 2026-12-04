@@ -22,10 +22,14 @@ def trial_logo(crop):
     box=mask.getbbox()
     return left.crop(box) if box else left
 
+BOAT_IDS=["kiryu","toda","edogawa","heiwajima","tamagawa","hamanako","gamagori","tokoname","tsu","mikuni","biwako","suminoe","amagasaki","naruto","marugame","kojima","miyajima","tokuyama","shimonoseki","wakamatsu","ashiya","fukuoka","karatsu","omura"]
 def process(item):
     group,name,url=item
     key=group+"-"+name+".png"
     try:
+        if group == "boat":
+            code=int(url.rsplit("/",1)[1].split("_")[0])
+            url="https://raw.githubusercontent.com/ajiousama/himitsu/main/logos/public_sports/venues/boat_"+BOAT_IDS[code-1]+".png"
         response=requests.get(url,timeout=(4,8),headers={"User-Agent":"Mozilla/5.0"})
         response.raise_for_status()
         im=Image.open(io.BytesIO(response.content)).convert("RGBA")
