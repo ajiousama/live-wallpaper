@@ -10,6 +10,18 @@ root=Path("race-guide")
 logos=json.loads(re.search(r"const historicLogos=(\{[^\n]+\});", (root/"index.html").read_text()).group(1))
 out=root/"logos"
 out.mkdir(exist_ok=True)
+# Experimental derivative, separate from the original cropped assets.
+TRIAL = {"唐津","宮島","びわこ","住之江","下関"}
+def trial_logo(crop):
+    w,h=crop.size
+    # Retain the left mascot area; render venue name separately in HTML.
+    # Avoid guessing the right edge of the common BOAT RACE lettering.
+    left=crop.crop((0,0,max(1,round(w*.24)),h))
+    diff=ImageChops.difference(left,Image.new("RGB",left.size,"white"))
+    mask=ImageChops.lighter(ImageChops.lighter(*diff.split()[:2]),diff.split()[2]).point(lambda x:255 if x>15 else 0)
+    box=mask.getbbox()
+    return left.crop(box) if box else left
+
 def process(item):
     group,name,url=item
     key=group+"-"+name+".png"
@@ -28,6 +40,8 @@ def process(item):
         pad=max(2,round(min(r-x,b-y)*.035))
         crop=rgb.crop((max(0,x-pad),max(0,y-pad),min(rgb.width,r+pad),min(rgb.height,b+pad)))
         crop.save(out/key,optimize=True)
+        if group == 'boat' and name in TRIAL:
+            trial_logo(crop).save(out/('trial-'+key),optimize=True)
         print(group,name,rgb.size,"->",crop.size,flush=True)
         return key,True
     except Exception as exc:
