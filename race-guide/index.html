@@ -178,7 +178,13 @@ html,body{background:#091217}
 #wall #national .venues[id][data-compact="true"] .venue-mode,#wall #national .venues[id][data-compact="true"] .venue-grade{font-size:11px}
 #wall #national[data-test="true"]{outline:2px solid #ffba55}
 #wall #national section:not(#regional){overflow:hidden}
-#wall #national .venues[id] .trial-mascot .venue-art{flex:1 1 0}#wall #national .venues[id] .trial-mascot .venue-name{font-size:17px} </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div><aside><h2>松山競輪場</h2><h3>本場開催</h3><div id="matsu" class="venues" style="flex:0;min-height:6vh"></div><h3>本日の場外発売</h3><p>公式発売日程：未接続</p><h3>次回・月間開催予定</h3><p>公式日程：未接続</p><div class="spacer"></div><div class="ticker" id="mticker"></div></aside></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：既存結果データ連携（試験） <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script>
+#wall #national .venues[id] .trial-mascot .venue-art{flex:1 1 0}#wall #national .venues[id] .trial-mascot .venue-name{font-size:17px} 
+/* Trial only: show the left mascot portion of the exact historical image.
+   Keep the original proportions; the venue name is rendered separately. */
+#wall #national #boat-venues .trial-mascot .mascot-window{position:relative;overflow:hidden;display:block;background:white}
+#wall #national #boat-venues .trial-mascot .mascot-window.source-ready img{position:absolute;left:0;top:50%;width:100%;height:auto;max-width:none;max-height:none;object-fit:contain;transform:translateY(-50%) scale(3.4);transform-origin:left center;clip-path:inset(0 76% 0 0)}
+#wall #national #boat-venues .trial-mascot .venue-name{font-size:17px;font-weight:900}
+</style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div><aside><h2>松山競輪場</h2><h3>本場開催</h3><div id="matsu" class="venues" style="flex:0;min-height:6vh"></div><h3>本日の場外発売</h3><p>公式発売日程：未接続</p><h3>次回・月間開催予定</h3><p>公式日程：未接続</p><div class="spacer"></div><div class="ticker" id="mticker"></div></aside></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：既存結果データ連携（試験） <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script>
 'use strict';
 function resizeWall(){document.documentElement.style.setProperty('--wall-scale',String(Math.min(.8,(innerHeight-24)/790,(innerWidth-24)/1180)));}resizeWall();addEventListener('resize',resizeWall);
 const base='https://raw.githubusercontent.com/ajiousama/himitsu/main/';
@@ -216,7 +222,7 @@ function card(v){
  const name=norm(v.name).replace(/競輪場$|競馬場$|競輪$|競馬$/g,'').replace('京都向日町','向日町').replace(/^伊東$/,'伊東温泉').replace(/^かわさき$/,'川崎');
  const logo=historicLogos[v.group]?.[name];
  const art=node('div','','venue-art');
- if(logo){const im=node('img');im.alt='';im.referrerPolicy='no-referrer';im.onerror=()=>{if(im.getAttribute('src')!==logo){im.src=logo;return}art.remove();n.classList.add('logo-unavailable')};const trial=new URLSearchParams(location.search).get('logos')==='trial'&&v.group==='boat'&&['唐津','宮島','びわこ','住之江','下関'].includes(name);if(trial)n.classList.add('trial-mascot');im.src='logos/'+encodeURIComponent((trial?'trial-':'')+v.group+'-'+name+'.png');art.append(im);n.append(art)}
+ if(logo){const im=node('img');im.alt='';im.referrerPolicy='no-referrer';im.onerror=()=>{if(im.getAttribute('src')!==logo){im.src=logo;return}art.remove();n.classList.add('logo-unavailable')};const trial=new URLSearchParams(location.search).get('logos')==='trial'&&v.group==='boat'&&['唐津','宮島','びわこ','住之江','下関'].includes(name);if(trial)n.classList.add('trial-mascot');if(v.group==='boat'){im.src=logo;if(trial){art.classList.add('mascot-window');im.onload=()=>{if(im.naturalWidth&&im.naturalHeight){art.style.setProperty('--source-ratio',String(im.naturalWidth/im.naturalHeight));art.classList.add('source-ready')}}}}else{im.src='logos/'+encodeURIComponent(v.group+'-'+name+'.png');}art.append(im);n.append(art)}
  const info=node('div','','venue-info');const label=node('strong',name,'venue-name');info.append(node('span',v.mode||'','venue-mode'),label);
  if(v.grade)info.append(node('span',v.grade,'venue-grade'));
  n.append(info);n.title=[name,v.grade,v.event].filter(Boolean).join(' ');return n
