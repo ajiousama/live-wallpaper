@@ -178,7 +178,7 @@ html,body{background:#091217}
 #wall #national .venues[id][data-compact="true"] .venue-mode,#wall #national .venues[id][data-compact="true"] .venue-grade{font-size:11px}
 #wall #national[data-test="true"]{outline:2px solid #ffba55}
 #wall #national section:not(#regional){overflow:hidden}
-</style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div><aside><h2>松山競輪場</h2><h3>本場開催</h3><div id="matsu" class="venues" style="flex:0;min-height:6vh"></div><h3>本日の場外発売</h3><p>公式発売日程：未接続</p><h3>次回・月間開催予定</h3><p>公式日程：未接続</p><div class="spacer"></div><div class="ticker" id="mticker"></div></aside></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：既存結果データ連携（試験） <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script>
+#wall #national .venues[id] .trial-mascot .venue-art{flex:1 1 0}#wall #national .venues[id] .trial-mascot .venue-name{font-size:17px} </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div><aside><h2>松山競輪場</h2><h3>本場開催</h3><div id="matsu" class="venues" style="flex:0;min-height:6vh"></div><h3>本日の場外発売</h3><p>公式発売日程：未接続</p><h3>次回・月間開催予定</h3><p>公式日程：未接続</p><div class="spacer"></div><div class="ticker" id="mticker"></div></aside></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：既存結果データ連携（試験） <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script>
 'use strict';
 function resizeWall(){document.documentElement.style.setProperty('--wall-scale',String(Math.min(.8,(innerHeight-24)/790,(innerWidth-24)/1180)));}resizeWall();addEventListener('resize',resizeWall);
 const base='https://raw.githubusercontent.com/ajiousama/himitsu/main/';
@@ -216,7 +216,7 @@ function card(v){
  const name=norm(v.name).replace(/競輪場$|競馬場$|競輪$|競馬$/g,'').replace('京都向日町','向日町').replace(/^伊東$/,'伊東温泉').replace(/^かわさき$/,'川崎');
  const logo=historicLogos[v.group]?.[name];
  const art=node('div','','venue-art');
- if(logo){const im=node('img');im.alt='';im.referrerPolicy='no-referrer';im.onerror=()=>{if(im.getAttribute('src')!==logo){im.src=logo;return}art.remove();n.classList.add('logo-unavailable')};im.src='logos/'+encodeURIComponent(v.group+'-'+name+'.png');art.append(im);n.append(art)}
+ if(logo){const im=node('img');im.alt='';im.referrerPolicy='no-referrer';im.onerror=()=>{if(im.getAttribute('src')!==logo){im.src=logo;return}art.remove();n.classList.add('logo-unavailable')};const trial=new URLSearchParams(location.search).get('logos')==='trial'&&v.group==='boat'&&['唐津','宮島','びわこ','住之江','下関'].includes(name);if(trial)n.classList.add('trial-mascot');im.src='logos/'+encodeURIComponent((trial?'trial-':'')+v.group+'-'+name+'.png');art.append(im);n.append(art)}
  const info=node('div','','venue-info');const label=node('strong',name,'venue-name');info.append(node('span',v.mode||'','venue-mode'),label);
  if(v.grade)info.append(node('span',v.grade,'venue-grade'));
  n.append(info);n.title=[name,v.grade,v.event].filter(Boolean).join(' ');return n
@@ -225,7 +225,7 @@ const names={morning:'🌅',day:'☀️',night:'🌙',midnight:'⭐'};
 const stressMode=new URLSearchParams(location.search).get('test')==='max';
 const stressNames={"boat":["桐生","戸田","江戸川","平和島","多摩川","浜名湖","蒲郡","津","常滑","三国","びわこ","住之江","尼崎","鳴門","丸亀","児島","宮島","徳山"],"horse":["帯広","門別","盛岡","水沢","浦和","船橋","大井","川崎","金沢"],"keirin":["松山","函館","青森","いわき平","弥彦","前橋","取手","宇都宮","大宮","西武園","京王閣","立川"],"auto":["川口","伊勢崎","浜松","飯塚","山陽"]};
 const stressBase=Date.now();
-function stressRows(){return Object.entries(stressNames).flatMap(([group,ns])=>ns.map((name,i)=>({group,name,id:group==='keirin'&&name==='松山'?'keirin.matsuyama':(group==='horse'?'chihou':group)+'.test'+i,mode:['🌅','☀️','🌙','⭐'][i%4],grade:'',event:'',end:stressBase+86400000,start:stressBase,races:[{no:1,time:'15:00',kind:group==='boat'?'締切':'発走',at:stressBase+86400000}]})))}
+function stressRows(){const nsMap=new URLSearchParams(location.search).get('logos')==='trial'?{...stressNames,boat:['唐津','宮島','びわこ','住之江','下関',...stressNames.boat.filter(n=>!['唐津','宮島','びわこ','住之江','下関'].includes(n))].slice(0,18)}:stressNames;return Object.entries(nsMap).flatMap(([group,ns])=>ns.map((name,i)=>({group,name,id:group==='keirin'&&name==='松山'?'keirin.matsuyama':(group==='horse'?'chihou':group)+'.test'+i,mode:['🌅','☀️','🌙','⭐'][i%4],grade:'',event:'',end:stressBase+86400000,start:stressBase,races:[{no:1,time:'15:00',kind:group==='boat'?'締切':'発走',at:stressBase+86400000}]})))}
 function venuePlan(g,n){
  const compact=n>(g==='boat'?10:g==='keirin'?8:g==='horse'?6:5);
  const max=compact?(g==='boat'?9:g==='keirin'?6:g==='horse'?5:5):(g==='auto'?5:g==='horse'?4:5);
