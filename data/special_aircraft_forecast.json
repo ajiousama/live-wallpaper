@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "generatedAtJst": "2026-12-03T20:24:48+09:00",
+  "generatedAtJst": "2026-12-04T16:50:15+09:00",
   "lookaheadDays": 7,
   "sourceChecks": {
     "jal": {
       "status": "checked",
       "sourceUrl": "https://oyaji-photo.club/category/jal/",
       "publishedDates": [
-        "2026-12-03",
-        "2026-12-04"
+        "2026-12-04",
+        "2026-12-05"
       ],
       "articleErrors": [],
       "nextDayPublished": true
@@ -16,13 +16,13 @@
     "anaOperations": {
       "status": "checked_type_only_not_tail_assignment",
       "sourceUrl": "https://www.tsuitachimochi.net/flights/operations?airline=ANA",
-      "siteUpdatedAt": "2026-12-03T20:24:23.684207+09:00",
+      "siteUpdatedAt": "2026-12-04T16:49:00.323208+09:00",
       "note": "機種別棒ダイヤは機体記号の確定割当ではない"
     },
     "anaLocations": {
       "status": "no_monitored_aircraft_listed",
       "sourceUrl": "https://www.tsuitachimochi.net/flights/aircraft-locations",
-      "siteUpdatedAt": "2026-12-03 20:17:45",
+      "siteUpdatedAt": "2026-12-04 16:44:18",
       "registrationsSeen": [],
       "nextVerified": false,
       "note": "Nextはレジ番と便名が同一レコードで照合できる場合のみ採用"
@@ -30,34 +30,34 @@
   },
   "events": [
     {
-      "date": "2026-12-03",
+      "date": "2026-12-05",
       "direction": "arrival",
       "airline": "JAL",
-      "flightNumber": "3601",
-      "flightDisplay": "JL3601",
-      "registration": "JA228J",
-      "livery": "J-AIR創立30周年記念JET",
-      "origin": "福岡",
+      "flightNumber": "433",
+      "flightDisplay": "JL433",
+      "registration": "JA344J",
+      "livery": "JAL トゥンクトゥンクJET",
+      "origin": "羽田",
       "destination": "松山",
-      "departureScheduled": "13:25",
-      "arrivalScheduled": "14:15",
+      "departureScheduled": "09:50",
+      "arrivalScheduled": "11:25",
       "evidence": "unofficial_aircraft_plan",
-      "sourceUrl": "https://oyaji-photo.club/20261203jl/"
+      "sourceUrl": "https://oyaji-photo.club/20261205jl/"
     },
     {
-      "date": "2026-12-03",
+      "date": "2026-12-05",
       "direction": "departure",
       "airline": "JAL",
-      "flightNumber": "3602",
-      "flightDisplay": "JL3602",
-      "registration": "JA228J",
-      "livery": "J-AIR創立30周年記念JET",
+      "flightNumber": "434",
+      "flightDisplay": "JL434",
+      "registration": "JA344J",
+      "livery": "JAL トゥンクトゥンクJET",
       "origin": "松山",
-      "destination": "福岡",
-      "departureScheduled": "14:45",
-      "arrivalScheduled": "15:35",
+      "destination": "羽田",
+      "departureScheduled": "12:05",
+      "arrivalScheduled": "13:25",
       "evidence": "unofficial_aircraft_plan",
-      "sourceUrl": "https://oyaji-photo.club/20261203jl/"
+      "sourceUrl": "https://oyaji-photo.club/20261205jl/"
     }
   ],
   "note": "JAL日別記事は非公式な機材予定。ANA機種予測から特定の機体番号を推測しない。機体番号付きADS-B照合は別の監視システムで確認する。"
