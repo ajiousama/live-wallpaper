@@ -75,6 +75,16 @@ footer{white-space:nowrap;font-size:clamp(9px,1.3vh,15px)}
 #national #auto-venues.venues[id] .historic-venue{max-width:15vw;flex-direction:row;justify-content:space-between}
 #national #auto-venues.venues[id] .historic-venue img{flex:1 1 0;width:0;height:100%;max-height:4.5vh}
 #national #auto-venues.venues[id] .historic-venue b{font-size:clamp(9px,1.2vh,14px)}
+
+/* Increase artwork occupancy while preserving source aspect ratio. */
+#national .venues[id] .historic-venue{padding:.12vh .12vw;gap:0}
+#national .venues[id] .historic-venue img{object-fit:contain;transform-origin:center;clip-path:inset(0)}
+#national #boat-venues .historic-venue img{transform:scale(1.12);clip-path:inset(5.4%); }
+#national #horse-venues .historic-venue img{transform:scale(1.16);clip-path:inset(6.9%)}
+#national #keirin-venues .historic-venue img{transform:none}
+#national .venues[id] .historic-venue b{position:relative;z-index:1;background:white;color:#152335;padding:.08vh .18vw}
+#national .venues[id] .logo-unavailable b{background:transparent;color:#edf5ff}
+#national #auto-venues.venues[id] .historic-venue img{transform:none}
 </style><main><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div><aside><h2>松山競輪場</h2><h3>本場開催</h3><div id="matsu" class="venues" style="flex:0;min-height:6vh"></div><h3>本日の場外発売</h3><p>公式発売日程：未接続</p><h3>次回・月間開催予定</h3><p>公式日程：未接続</p><div class="spacer"></div><div class="ticker" id="mticker"></div></aside></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：既存結果データ連携（試験） <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script>
 'use strict';
 const base='https://raw.githubusercontent.com/ajiousama/himitsu/main/';
