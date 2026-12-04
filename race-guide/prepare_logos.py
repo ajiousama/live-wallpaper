@@ -27,9 +27,6 @@ def process(item):
     group,name,url=item
     key=group+"-"+name+".png"
     try:
-        if group == "boat":
-            code=int(url.rsplit("/",1)[1].split("_")[0])
-            url="https://raw.githubusercontent.com/ajiousama/himitsu/main/logos/public_sports/venues/boat_"+BOAT_IDS[code-1]+".png"
         response=requests.get(url,timeout=(4,8),headers={"User-Agent":"Mozilla/5.0"})
         response.raise_for_status()
         im=Image.open(io.BytesIO(response.content)).convert("RGBA")
@@ -44,8 +41,6 @@ def process(item):
         pad=max(2,round(min(r-x,b-y)*.035))
         crop=rgb.crop((max(0,x-pad),max(0,y-pad),min(rgb.width,r+pad),min(rgb.height,b+pad)))
         crop.save(out/key,optimize=True)
-        if group == 'boat' and name in TRIAL:
-            trial_logo(crop).save(out/('trial-'+key),optimize=True)
         print(group,name,rgb.size,"->",crop.size,flush=True)
         return key,True
     except Exception as exc:
