@@ -114,8 +114,29 @@ aside{padding:.7vh .65vw}
 #national #boat-venues .boat-mode{position:absolute;top:.1vh;left:.12vw;z-index:2;background:rgba(255,255,255,.9);border-radius:3px;font-size:1.5vh;line-height:1.1;padding:.15vh .15vw}
 #national #boat-venues .boat-artwork:not(:has(img)) .boat-mode{display:none}
 #national #boat-venues .boat-artwork:not(:has(img)) b{display:block}
-</style><main><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div><aside><h2>松山競輪場</h2><h3>本場開催</h3><div id="matsu" class="venues" style="flex:0;min-height:6vh"></div><h3>本日の場外発売</h3><p>公式発売日程：未接続</p><h3>次回・月間開催予定</h3><p>公式日程：未接続</p><div class="spacer"></div><div class="ticker" id="mticker"></div></aside></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：既存結果データ連携（試験） <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script>
+
+/* Match the established transport workplace board: 1180 x 790 at 80%. */
+html,body{background:#091217}
+#wall{position:absolute;right:16px;top:50%;width:1180px;height:790px;max-width:none;zoom:var(--wall-scale,.8);transform:translateY(-50%);padding:10px;gap:7px;grid-template-rows:65px minmax(0,1fr) 20px;container-type:size}
+#wall #layout{grid-template-columns:minmax(0,81fr) minmax(0,19fr);gap:8px}
+#wall h1{font-size:30px;font-weight:900}#wall #clock{font-size:29px;font-weight:900}
+#wall #national{gap:6px}
+#wall #national section:not(#regional){padding:5px;gap:3px}
+#wall #national h2{font-size:20px;line-height:23px;font-weight:900}
+#wall .ticker{height:23px;line-height:23px;font-size:17px;font-weight:800}
+#wall #national .venues[id]{gap:3px}
+#wall #national .venues[id] .historic-venue b{font-size:15px;font-weight:900}
+#wall #national #boat-venues .boat-mode{font-size:15px}
+#wall #national #auto-venues.venues[id] .auto-name{font-size:17px}
+#wall #national #auto-venues.venues[id] .auto-mode{font-size:15px}
+#wall #national #auto-venues.venues[id] .auto-wordmark img{max-height:none}
+#wall aside{padding:8px;gap:10px}#wall aside h2{font-size:20px}#wall aside h3{font-size:17px}#wall aside p{font-size:15px}
+#wall #matsu .historic-venue img{max-height:90px;height:65px}
+#wall footer{font-size:11px;overflow:hidden}
+#wall #regional{font-size:15px}
+</style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div><aside><h2>松山競輪場</h2><h3>本場開催</h3><div id="matsu" class="venues" style="flex:0;min-height:6vh"></div><h3>本日の場外発売</h3><p>公式発売日程：未接続</p><h3>次回・月間開催予定</h3><p>公式日程：未接続</p><div class="spacer"></div><div class="ticker" id="mticker"></div></aside></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：既存結果データ連携（試験） <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script>
 'use strict';
+function resizeWall(){document.documentElement.style.setProperty('--wall-scale',String(Math.min(.8,(innerHeight-24)/790,(innerWidth-24)/1180)));}resizeWall();addEventListener('resize',resizeWall);
 const base='https://raw.githubusercontent.com/ajiousama/himitsu/main/';
 const groups=[['boat','🚢 ボートレース','#38bdf8'],['horse','🏇 中央・地方競馬','#4ade80'],['keirin','🚴 競輪','#f472b6'],['auto','🏍️ オートレース','#fb923c']];
 const el=id=>document.getElementById(id), node=(tag,text,cls)=>{let n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
@@ -152,7 +173,7 @@ function venuePlan(g,n){
  const max=g==='auto'?5:g==='horse'?6:g==='boat'?7:7;
  const rows=Math.max(1,Math.ceil(n/max));
  const cols=Math.max(1,Math.ceil(n/rows));
- return {cols,rows,weight:g==='auto'?.58+Math.max(0,rows-1)*.62:g==='boat'? .55+rows*1.55:.45+rows*.88};
+ return {cols,rows,weight:g==='auto'?.85+Math.max(0,rows-1)*.62:g==='boat'? .45+rows*1.05:.45+rows*.88};
 }
 function fitVenuePanels(rows,now){
  const weights=[];
@@ -168,7 +189,7 @@ function fitVenuePanels(rows,now){
  root.dataset.count=String(n);
  }
  }
- el('national').style.gridTemplateRows=weights.join(' ')+' minmax(0,5vh)';
+ el('national').style.gridTemplateRows=weights.join(' ')+' 34px';
 }
 function render(){el('clock').textContent=jst.format(new Date());let now=Date.now(),today=day(new Date()),root=el('national');if(!root.children.length){for(let [id,label,color] of groups){let s=node('section');s.style.setProperty('--accent',color);s.append(node('h2',label));let v=node('div','','venues');v.id=id+'-venues';let t=node('div','','ticker');t.id=id+'-ticker';s.append(v,t);root.append(s)}let r=node('section');r.id='regional';r.append(node('strong','近隣発売案内'));let t=node('div','','ticker');t.id='regional-ticker';r.append(t);root.append(r)}
 ticker(el('regional-ticker'),'🚴二番町・四国中央・小松・西予・観音寺：発売情報未接続　◆ 🚤朝倉・丸亀・西予：発売情報未接続　◆ 🏇観音寺・高知：発売情報未接続');
