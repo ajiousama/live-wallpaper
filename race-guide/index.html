@@ -236,9 +236,10 @@ function card(v){
 }
 const names={morning:'🌅',day:'☀️',night:'🌙',midnight:'⭐'};
 const stressMode=new URLSearchParams(location.search).get('test')==='max';
-const stressNames={"boat":["桐生","戸田","江戸川","平和島","多摩川","浜名湖","蒲郡","津","常滑","三国","びわこ","住之江","尼崎","鳴門","丸亀","児島","宮島","徳山"],"horse":["帯広","門別","盛岡","水沢","浦和","船橋","大井","川崎","金沢"],"keirin":["松山","函館","青森","いわき平","弥彦","前橋","取手","宇都宮","大宮","西武園","京王閣","立川"],"auto":["川口","伊勢崎","浜松","飯塚","山陽"]};
+const stressNames={"boat":["桐生","戸田","江戸川","平和島","多摩川","浜名湖","蒲郡","津","常滑","三国","びわこ","住之江","尼崎","鳴門","丸亀","児島","宮島","徳山"],"horse":["東京","京都","中京","盛岡","水沢","大井","川崎","金沢","笠松"],"keirin":["松山","函館","青森","いわき平","弥彦","前橋","取手","宇都宮","大宮","西武園","京王閣","立川"],"auto":["川口","伊勢崎","浜松","飯塚","山陽"]};
 const stressBase=Date.now();
-function stressRows(){const nsMap=new URLSearchParams(location.search).get('logos')==='trial'?{...stressNames,boat:['唐津','宮島','びわこ','住之江','下関',...stressNames.boat.filter(n=>!['唐津','宮島','びわこ','住之江','下関'].includes(n))].slice(0,18)}:stressNames;return Object.entries(nsMap).flatMap(([group,ns])=>ns.map((name,i)=>({group,name,id:group==='keirin'&&name==='松山'?'keirin.matsuyama':(group==='horse'?'chihou':group)+'.test'+i,mode:['🌅','☀️','🌙','⭐'][i%4],grade:'',event:'',end:stressBase+86400000,start:stressBase,races:[{no:1,time:'15:00',kind:group==='boat'?'締切':'発走',at:stressBase+86400000}]})))}
+const stressJra=new Set(['札幌','函館','福島','新潟','東京','中山','中京','京都','阪神','小倉']);
+function stressRows(){const nsMap={...stressNames,boat:['唐津','宮島','びわこ','住之江','下関',...stressNames.boat.filter(n=>!['唐津','宮島','びわこ','住之江','下関'].includes(n))].slice(0,18)};return Object.entries(nsMap).flatMap(([group,ns])=>ns.map((name,i)=>{const isJra=group==='horse'&&stressJra.has(name);const mode=group==='horse'?(isJra?'☀️':i<5?'☀️':'🌙'):['🌅','☀️','🌙','⭐'][i%4];return {group,name,id:group==='keirin'&&name==='松山'?'keirin.matsuyama':(group==='horse'?(isJra?'jra':'chihou'):group)+'.test'+i,mode,grade:'',event:'',end:stressBase+86400000,start:stressBase,races:[{no:1,time:'15:00',kind:group==='boat'?'締切':'発走',at:stressBase+86400000}]}}))}
 function venuePlan(g,n){
  const compact=g==='horse'||g==='keirin'||n>(g==='boat'?10:5);
  const max=compact?(g==='boat'?9:g==='keirin'?6:g==='horse'?5:5):(g==='auto'?5:g==='horse'?4:5);
