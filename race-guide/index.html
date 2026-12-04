@@ -171,6 +171,13 @@ html,body{background:#091217}
 #wall #matsu .horizontal-venue .venue-art{flex:1 1 0;min-height:0;width:100%}
 #wall #matsu .horizontal-venue .venue-info{flex:0 0 21px;width:100%}
 #wall #matsu .horizontal-venue .venue-art img{width:100%;height:100%;object-fit:contain}
+#wall #national .venues[id][data-compact="true"] .horizontal-venue{flex-direction:column;padding:1px;gap:0;position:relative}
+#wall #national .venues[id][data-compact="true"] .venue-art{flex:1 1 0;width:100%;min-height:0}
+#wall #national .venues[id][data-compact="true"] .venue-info{flex:0 0 17px;width:100%;gap:1px;flex-wrap:nowrap}
+#wall #national .venues[id][data-compact="true"] .venue-name{font-size:13px}
+#wall #national .venues[id][data-compact="true"] .venue-mode,#wall #national .venues[id][data-compact="true"] .venue-grade{font-size:11px}
+#wall #national[data-test="true"]{outline:2px solid #ffba55}
+#wall #national section:not(#regional){overflow:hidden}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div><aside><h2>松山競輪場</h2><h3>本場開催</h3><div id="matsu" class="venues" style="flex:0;min-height:6vh"></div><h3>本日の場外発売</h3><p>公式発売日程：未接続</p><h3>次回・月間開催予定</h3><p>公式日程：未接続</p><div class="spacer"></div><div class="ticker" id="mticker"></div></aside></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：既存結果データ連携（試験） <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script>
 'use strict';
 function resizeWall(){document.documentElement.style.setProperty('--wall-scale',String(Math.min(.8,(innerHeight-24)/790,(innerWidth-24)/1180)));}resizeWall();addEventListener('resize',resizeWall);
@@ -215,33 +222,38 @@ function card(v){
  n.append(info);n.title=[name,v.grade,v.event].filter(Boolean).join(' ');return n
 }
 const names={morning:'🌅',day:'☀️',night:'🌙',midnight:'⭐'};
+const stressMode=new URLSearchParams(location.search).get('test')==='max';
+const stressNames={"boat":["桐生","戸田","江戸川","平和島","多摩川","浜名湖","蒲郡","津","常滑","三国","びわこ","住之江","尼崎","鳴門","丸亀","児島","宮島","徳山"],"horse":["帯広","門別","盛岡","水沢","浦和","船橋","大井","川崎","金沢"],"keirin":["松山","函館","青森","いわき平","弥彦","前橋","取手","宇都宮","大宮","西武園","京王閣","立川"],"auto":["川口","伊勢崎","浜松","飯塚","山陽"]};
+const stressBase=Date.now();
+function stressRows(){return Object.entries(stressNames).flatMap(([group,ns])=>ns.map((name,i)=>({group,name,id:group==='keirin'&&name==='松山'?'keirin.matsuyama':(group==='horse'?'chihou':group)+'.test'+i,mode:['🌅','☀️','🌙','⭐'][i%4],grade:'',event:'',end:stressBase+86400000,start:stressBase,races:[{no:1,time:'15:00',kind:group==='boat'?'締切':'発走',at:stressBase+86400000}]})))}
 function venuePlan(g,n){
- const max=g==='auto'?5:g==='horse'?4:5;
+ const compact=n>(g==='boat'?10:g==='keirin'?8:g==='horse'?6:5);
+ const max=compact?(g==='boat'?9:g==='keirin'?6:g==='horse'?5:5):(g==='auto'?5:g==='horse'?4:5);
  const rows=Math.max(1,Math.ceil(n/max));
  const cols=Math.max(1,Math.ceil(n/rows));
- return {cols,rows,weight:g==='auto'?.9+Math.max(0,rows-1)*.7:.55+rows*.95};
+ return {cols,rows,compact,weight:Math.max(.8,rows*.95+.35)};
 }
 function fitVenuePanels(rows,now){
- const weights=[];
- for(const [g] of groups){
- const root=el(g+'-venues');if(!root)return;
- const n=rows.filter(v=>v.group===g&&!v.confirmed&&(v.end>now||v.pending)).length;
- const p=venuePlan(g,n);weights.push('minmax('+ (g==='auto'?82:g==='boat'?Math.max(84,p.rows*36+48):Math.max(80,p.rows*40+48)) +'px,'+p.weight+'fr)');
- const key=n+':'+p.cols+':'+p.rows;
- if(root.dataset.plan!==key){
- root.dataset.plan=key;root.style.gridTemplateColumns='repeat('+p.cols+',minmax(0,1fr))';
+ const plans=groups.map(([g])=>{const n=rows.filter(v=>v.group===g&&!v.confirmed&&(v.end>now||v.pending)).length;return {g,n,...venuePlan(g,n)}});
+ const board=el('national');const available=Math.max(0,board.clientHeight-34-24);
+ const base=plans.map(p=>p.g==='auto'?65:68);
+ const remaining=Math.max(0,available-base.reduce((a,b)=>a+b,0));
+ const sum=plans.reduce((a,p)=>a+p.rows,0);
+ for(const p of plans){
+ const root=el(p.g+'-venues');if(!root)return;
+ root.style.gridTemplateColumns='repeat('+p.cols+',minmax(0,1fr))';
  root.style.gridTemplateRows='repeat('+p.rows+',minmax(0,1fr))';
  root.style.gridAutoRows='minmax(0,1fr)';
- root.dataset.count=String(n);
+ root.dataset.count=String(p.n);root.dataset.compact=String(p.compact);
  }
- }
- el('national').style.gridTemplateRows=weights.join(' ')+' 34px';
+ board.style.gridTemplateRows=plans.map((p,i)=>Math.floor(base[i]+remaining*p.rows/sum)+'px').join(' ')+' 34px';
 }
+
 function render(){el('clock').textContent=jst.format(new Date());let now=Date.now(),today=day(new Date()),root=el('national');if(!root.children.length){for(let [id,label,color] of groups){let s=node('section');s.style.setProperty('--accent',color);s.append(node('h2',label));let v=node('div','','venues');v.id=id+'-venues';let t=node('div','','ticker');t.id=id+'-ticker';s.append(v,t);root.append(s)}let r=node('section');r.id='regional';r.append(node('strong','近隣発売案内'));let t=node('div','','ticker');t.id='regional-ticker';r.append(t);root.append(r)}
 ticker(el('regional-ticker'),'🚴二番町・四国中央・小松・西予・観音寺：発売情報未接続　◆ 🚤朝倉・丸亀・西予：発売情報未接続　◆ 🏇観音寺・高知：発売情報未接続');
-let rows=combined(today);fitVenuePanels(rows,now);for(let [g] of groups){let all=rows.filter(v=>v.group===g),active=all.filter(v=>!v.confirmed&&(v.end>now||v.pending)),vroot=el(g+'-venues');let key=JSON.stringify([active,failed,!!data,data?.date]);if(vroot.dataset.key!==key){vroot.dataset.key=key;vroot.replaceChildren(...active.map(card));if(!active.length)vroot.append(node('div',failed?'取得異常':!data||data.date!==today?'本日データ取得中':all.length?(all.every(v=>v.confirmed)?'本日の開催は終了しました':'掲載レース終了（開催終了未確認）'):'開催情報未確認','warning'))}let races=active.flatMap(v=>v.races.filter(r=>r.at>now&&!r.finished).map(r=>({...r,name:emoji(v.id)+v.name}))).sort((a,b)=>a.at-b.at);ticker(el(g+'-ticker'),alertText(g)||races.map(r=>r.name+' '+r.no+'R '+r.time+r.kind).join('　◆　')||'次のレース情報なし／未取得')}
+let rows=stressMode?stressRows():combined(today);if(stressMode){el('status').textContent='負荷試験：44場（架空開催）';el('national').dataset.test='true';document.querySelector('h1').textContent='公営競技総合開催案内｜44場 TEST';}fitVenuePanels(rows,now);for(let [g] of groups){let all=rows.filter(v=>v.group===g),active=all.filter(v=>!v.confirmed&&(v.end>now||v.pending)),vroot=el(g+'-venues');let key=JSON.stringify([active,failed,!!data,data?.date]);if(vroot.dataset.key!==key){vroot.dataset.key=key;vroot.replaceChildren(...active.map(card));if(!active.length)vroot.append(node('div',failed?'取得異常':!data||data.date!==today?'本日データ取得中':all.length?(all.every(v=>v.confirmed)?'本日の開催は終了しました':'掲載レース終了（開催終了未確認）'):'開催情報未確認','warning'))}let races=active.flatMap(v=>v.races.filter(r=>r.at>now&&!r.finished).map(r=>({...r,name:emoji(v.id)+v.name}))).sort((a,b)=>a.at-b.at);ticker(el(g+'-ticker'),alertText(g)||races.map(r=>r.name+' '+r.no+'R '+r.time+r.kind).join('　◆　')||'次のレース情報なし／未取得')}
 let m=rows.find(v=>v.id==='keirin.matsuyama');let mr=el('matsu'),mk=JSON.stringify(m||null);if(mr.dataset.key!==mk){mr.dataset.key=mk;mr.replaceChildren(m?card(m):node('p','本場開催情報未確認'));if(m?.event)mr.append(node('p',m.event))}ticker(el('mticker'),m?.races.filter(r=>r.at>now).map(r=>'🚴松山 '+r.no+'R '+r.time+r.kind).join('　◆　')||'松山発走情報未取得／終了');
-if(lastDay!==today){lastDay=today;refresh();refreshResults()}}
+if(!stressMode&&lastDay!==today){lastDay=today;refresh();refreshResults()}}
 async function refresh(){if(busy)return;busy=true;try{let date=day(new Date());let [xml,pl]=await Promise.all(['ganble/epg.xml','ganble/public_sports.m3u'].map(p=>fetch(base+p+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()})));let doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw Error('XML');let logos=new Map;for(let line of pl.split(/\r?\n/)){if(!line.startsWith('#EXTINF'))continue;let id=line.match(/tvg-id="([^"]+)"/)?.[1],logo=line.match(/tvg-logo="([^"]+)"/)?.[1];if(id&&logo&&logo.startsWith('https://'))logos.set(id,logo)}let map=new Map;for(let c of doc.querySelectorAll('channel')){let id=c.getAttribute('id'),g=type(id);if(!g||id.startsWith('jra.gch.')||id.endsWith('.lq'))continue;let name=c.querySelector('display-name')?.textContent||id;name=name.replace(/^BOATRACE|けいりん$|けいば$|オート$/g,'');let logo=logos.get(id)||c.querySelector('icon')?.getAttribute('src')||(!id.startsWith('jra.')?base+'logos/public_sports/venues/'+id.replace('.','_')+(id.startsWith('boat.')?'.png':'.svg'):'');map.set(id,{id,group:g,name,logo,races:[],end:0,mode:'',start:Infinity})}
 for(let p of doc.querySelectorAll('programme')){let id=p.getAttribute('channel'),v=map.get(id);if(!v)continue;let start=parse(p.getAttribute('start')),stop=parse(p.getAttribute('stop'));if(!Number.isFinite(start)||!Number.isFinite(stop)||day(new Date(start))!==date&&!(start<Date.now()&&stop>Date.now()))continue;let title=(p.querySelector('title')?.textContent||'').normalize('NFKC'),desc=(p.querySelector('desc')?.textContent||'').normalize('NFKC');if(/取得準備|取得失敗|非開催|開催なし|中止|開催終了/.test(title))continue;let match=(title+' '+desc).match(/(\d{1,2})\s*R[^\d]{0,12}(\d{1,2}:\d\d)\s*(発走|締切)/i);if(!match)continue;let [_,no,time,kind]=match;let at=parse(day(new Date(start))+time.replace(':','').padStart(4,'0')+'00 +0900');if(at<start-3600000&&new Date(start).getTime()>0)at+=86400000;if(!Number.isFinite(at))continue;let actualRace=!/本日.*開催/.test(title);v.end=Math.max(v.end,actualRace?stop:at);v.start=Math.min(v.start,at);let modeText=title+' '+desc;v.mode=/オーバーミッド|ミッドナイト|⭐/.test(modeText)?'⭐':/ナイター|ナイト|🌙/.test(modeText)?'🌙':/モーニング|🌅/.test(modeText)?'🌅':v.mode||'☀️';if(!v.races.some(r=>r.no===no&&r.at===at))v.races.push({no,time,kind,at})}
 let rows=[...map.values()].filter(v=>v.races.length).sort((a,b)=>a.start-b.start);data={date,rows};failed=false;el('status').textContent='EPG取得 '+jst.format(new Date())+' ｜ '+rows.length+'場・チャンネル';}catch(e){failed=true;el('status').textContent='取得異常：'+e.message}finally{busy=false;render()}}
@@ -261,5 +273,5 @@ function money(v){if(typeof v==='number')return Number.isFinite(v)?v:0;if(typeof
 function payouts(r){let out=[];for(let [k,v] of Object.entries(r.payouts||{})){let entries=Array.isArray(v)?v:[v];for(let p of entries){let amount=money(typeof p==='object'&&p?p.payout??p.amount??p.yen:p);if(amount>=10000)out.push([k,amount])}}let t=money(r.trifecta||r.payout);if(t>=10000&&!out.some(z=>z[1]===t))out.push([r.trifecta?'3連単':'払戻',t]);return out}
 function alertText(g){let a=alerts[g];return a&&a.until>Date.now()?a.text:''}
 async function refreshResults(){if(resultBusy)return;resultBusy=true;try{let r=await fetch('../gamble/data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);let d=await r.json();if(d.date?.replace(/-/g,'')!==day(new Date()))throw Error('日付不一致');let initial=!resultData||resultData.date!==d.date;for(let [g,venues] of resultGroups(d)){let news=[];for(let v of venues)for(let race of v.races||[]){if(!/確定|終了/.test(race.status||''))continue;for(let [kind,amt] of payouts(race)){let key=[d.date,g,v.name||v.venue,race.race,kind,amt].join('|');if(seen.has(key))continue;seen.add(key);if(!initial)news.push((amt>=100000?'★ 高額 ':'')+({boat:'万舟券',horse:'万馬券',keirin:'万車券'}[g])+' '+(v.name||v.venue)+' '+race.race+'R '+kind+' '+amt.toLocaleString('ja-JP')+'円')}}if(news.length)alerts[g]={text:news.join('　◆　'),until:Date.now()+Math.max(20000,news.join('').length*350+10000)}}resultData=d;resultError=false;}catch(e){resultError=true;}finally{resultBusy=false;let label=document.getElementById('result-status');if(label)label.textContent=resultError?'結果JSON：取得異常':'結果JSON：'+(resultData?.updated_at||'取得済');render()}}
-render();setInterval(render,1000);setInterval(refresh,60000);setInterval(refreshResults,30000);
+render();setInterval(render,1000);if(!stressMode){setInterval(refresh,60000);setInterval(refreshResults,30000);}
 </script></html>
