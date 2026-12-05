@@ -22,7 +22,7 @@ on:
       - ".github/workflows/pages.yml"
 
 permissions:
-  actions: read
+  actions: write
   contents: write
   pages: write
   id-token: write
@@ -167,13 +167,54 @@ jobs:
           python -m pip install --disable-pip-version-check Pillow
           python race-guide/prepare_logos.py
 
+      - name: Remove obsolete Pages artifacts from failed attempts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Only this workflow's current run and the two known failed runs.
+          # Never remove artifacts from a successful publication.
+          for run in 47583971478 47584545321 "$GITHUB_RUN_ID"; do
+            if [ "$run" != "$GITHUB_RUN_ID" ]; then
+              state="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.conclusion')"
+              [ "$state" = failure ] || continue
+            fi
+            ids="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" --jq '.artifacts[] | select(.name == "github-pages" or (.name | startswith("github-pages-"))) | .id')"
+            for id in $ids; do
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+              echo "Removed obsolete Pages artifact $id from run $run"
+            done
+          done
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          name: github-pages
           path: "."
+          retention-days: 1
+
+      - name: Verify exactly one Pages artifact is visible
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 15); do
+            count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length')"
+            if [ "$count" = 1 ]; then
+              echo "Exactly one current Pages artifact is visible"
+              sleep 5
+              exit 0
+            fi
+            if [ "$count" -gt 1 ]; then
+              echo "::error::Duplicate Pages artifacts"
+              exit 1
+            fi
+            sleep 3
+          done
+          echo "::error::Pages artifact not visible after upload"
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        with:
-          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
