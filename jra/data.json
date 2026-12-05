@@ -2,7 +2,7 @@
   "source": "JRA公式",
   "source_date": "20261205",
   "date_label": "12月5日 土曜",
-  "updated_at": "2026-12-05 04:23 JST",
+  "updated_at": "2026-12-05 09:55 JST",
   "venues": [
     {
       "name": "中山",
@@ -139,8 +139,106 @@
       "results": [
         {
           "race": 1,
+          "race_name": "2歳未勝利",
           "course": "ダート1400m",
-          "race_name": "2歳未勝利"
+          "top3": [
+            {
+              "position": 1,
+              "frame": "枠4青",
+              "number": "6",
+              "horse": "パルフェクシオン",
+              "jockey": "小崎 綾也",
+              "time": "1:25.5",
+              "margin": ""
+            },
+            {
+              "position": 2,
+              "frame": "枠7橙",
+              "number": "12",
+              "horse": "バトルディーバ",
+              "jockey": "河原田 菜々",
+              "time": "1:25.8",
+              "margin": "１ 1/2"
+            },
+            {
+              "position": 3,
+              "frame": "枠6緑",
+              "number": "11",
+              "horse": "ライヴバーボン",
+              "jockey": "小林 美駒",
+              "time": "1:25.9",
+              "margin": "１"
+            }
+          ],
+          "payouts": {
+            "単勝": [
+              {
+                "combo": "6",
+                "amount": "300円"
+              }
+            ],
+            "複勝": [
+              {
+                "combo": "6",
+                "amount": "150円"
+              },
+              {
+                "combo": "12",
+                "amount": "550円"
+              },
+              {
+                "combo": "11",
+                "amount": "110円"
+              }
+            ],
+            "枠連": [
+              {
+                "combo": "4-7",
+                "amount": "2,490円"
+              }
+            ],
+            "馬連": [
+              {
+                "combo": "6-12",
+                "amount": "4,590円"
+              }
+            ],
+            "馬単": [
+              {
+                "combo": "6-12",
+                "amount": "6,170円"
+              }
+            ],
+            "ワイド": [
+              {
+                "combo": "6-12",
+                "amount": "1,520円"
+              },
+              {
+                "combo": "6-11",
+                "amount": "260円"
+              },
+              {
+                "combo": "11-12",
+                "amount": "1,080円"
+              }
+            ],
+            "3連複": [
+              {
+                "combo": "6-11-12",
+                "amount": "5,690円"
+              }
+            ],
+            "3連単": [
+              {
+                "combo": "6-12-11",
+                "amount": "28,180円"
+              }
+            ]
+          },
+          "jockey": "小崎 綾也",
+          "horse": "パルフェクシオン",
+          "win_payout": "300円"
         },
         {
           "race": 2,
