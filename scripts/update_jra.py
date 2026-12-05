@@ -66,8 +66,30 @@ def request(method: str, url: str, **kwargs) -> requests.Response:
     raise RuntimeError(f"JRA request failed: {url}: {last}")
 
 
+def response_soup(r):
+    # The declared Japanese charset takes precedence over automatic detection.
+    raw = r.content
+    header = r.headers.get("Content-Type", "")
+    declared = re.search(r"charset\s*=\s*[\x22\x27]?([\w-]+)", header, re.I)
+    meta = re.search(rb"charset\s*=\s*[\x22\x27]?([\w-]+)", raw[:8192], re.I)
+    encoding = declared.group(1) if declared else meta.group(1).decode("ascii") if meta else None
+    if encoding and encoding.lower() in {"shift_jis","shift-jis","sjis","windows-31j"}:
+        encoding = "cp932"
+    return BeautifulSoup(raw, "html.parser", from_encoding=encoding)
+
+
 def soup_get(url: str) -> BeautifulSoup:
-    return BeautifulSoup(request("GET", url).content, "html.parser")
+    return response_soup(request("GET", url))
+
+
+def scheduled_time(soup):
+    for selector in (".RaceData01", ".race_data", ".raceData", ".race_header", ".raceHeader", ".race_info", ".raceInfo"):
+        for tag in soup.select(selector):
+            m = re.search(r"(\d{1,2}:\d{2})\s*発走|発走(?:時刻|時間)?\s*[:：]?\s*(\d{1,2}:\d{2})", clean_text(tag))
+            if m:
+                return next(x for x in m.groups() if x)
+    m = re.search(r"発走(?:時刻|時間)?\s*[:：]?\s*(\d{1,2}:\d{2})|(\d{1,2}:\d{2})\s*発走", clean_text(soup))
+    return next((x for x in m.groups() if x), "") if m else ""
 
 
 def soup_action(path: str, cname: str) -> BeautifulSoup:
@@ -77,12 +99,12 @@ def soup_action(path: str, cname: str) -> BeautifulSoup:
         data={"cname": cname},
         headers={"Content-Type": "application/x-www-form-urlencoded"},
     )
-    return BeautifulSoup(r.content, "html.parser")
+    return response_soup(r)
 
 
 def soup_cname_get(path: str, cname: str) -> BeautifulSoup:
     r = request("GET", urljoin(BASE, path), params={"CNAME": cname})
-    return BeautifulSoup(r.content, "html.parser")
+    return response_soup(r)
 
 
 def page_title(soup: BeautifulSoup) -> str:
@@ -418,7 +440,7 @@ def netkeiba_race_meta(race_page: dict) -> dict:
         if m:
             surface = "ダート" if m.group(1) == "ダ" else m.group(1)
             course = f"{surface}{m.group(2).replace(',','')}m"
-    return {"race_name":_race_name_from_soup(soup),"course":course}
+    return {"race_name":_race_name_from_soup(soup),"course":course,"scheduled_time":scheduled_time(soup)}
 
 
 def race_id_from_meta(race_page: dict) -> str:
@@ -555,20 +577,22 @@ def discover_today_payout_meetings(today: str) -> list[dict]:
 
 
 def current_race_meta(race_page: dict) -> dict:
-    name = course = ""
+    name = course = race_time = ""
     try:
         soup = soup_cname_get("/JRADB/accessD.html", race_page["cname"])
         text = clean_text(soup)
         course = normalize_course_text(text)
         name = _race_name_from_soup(soup)
+        race_time = scheduled_time(soup)
     except Exception:
         pass
 
-    if not name or not course:
+    if not name or not course or not race_time:
         fallback = netkeiba_race_meta(race_page)
         name = name or fallback.get("race_name","")
         course = course or fallback.get("course","")
-    return {"race_name":name,"course":course}
+        race_time = race_time or fallback.get("scheduled_time","")
+    return {"race_name":name,"course":course,"scheduled_time":race_time}
 
 
 def discover_historical_landing() -> BeautifulSoup:
@@ -942,14 +966,16 @@ def main() -> None:
             existing_race = venue_results.get(race_no, {})
 
             if mode == "current" and (
-                not existing_race.get("course") or not existing_race.get("race_name")
+                not existing_race.get("course") or not existing_race.get("race_name") or not existing_race.get("scheduled_time") or re.search(r"[ƒپژ]", existing_race.get("race_name",""))
             ):
                 prerace = current_race_meta(race_meta)
                 seeded = {**existing_race, "race": race_no}
                 if not seeded.get("course") and prerace.get("course"):
                     seeded["course"] = prerace["course"]
-                if not seeded.get("race_name") and prerace.get("race_name"):
+                if (not seeded.get("race_name") or re.search(r"[ƒپژ]", seeded.get("race_name",""))) and prerace.get("race_name"):
                     seeded["race_name"] = prerace["race_name"]
+                if prerace.get("scheduled_time"):
+                    seeded["scheduled_time"] = prerace["scheduled_time"]
                 if seeded != existing_race:
                     existing_race = seeded
                     venue_results[race_no] = existing_race
@@ -1027,7 +1053,7 @@ def main() -> None:
             if not race_result:
                 continue
 
-            venue_results[race_no] = {"race": race_no, **race_result}
+            venue_results[race_no] = {**existing_race, "race": race_no, **race_result}
             changed = True
             winner = race_result["top3"][0]
             win_items = race_result.get("payouts", {}).get("単勝", [])

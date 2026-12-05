@@ -235,7 +235,8 @@ def parse_keirin_result(html: str, race_no: int):
     }
 
 def keirin_meta(ymd: str, sched: dict):
-    venue = sched["venue"]
+    venue = {"こうち":"高知","かわさき":"川崎","いとう":"伊東温泉","京都向日町":"向日町"}.get(sched["venue"], sched["venue"])
+    sched = {**sched, "venue": venue}
     code = KEIRIN_CODES.get(venue)
     if not code:
         return {**sched, "race_ids":[], "event_name":sched.get("event_name_epg",""), "last_time":"", "last_confirmed":False}
@@ -243,7 +244,7 @@ def keirin_meta(ymd: str, sched: dict):
     try:
         first = fetch(f"https://keirin.netkeiba.com/race/entry/?race_id={first_id}")
     except Exception:
-        return {**sched, "race_ids":[first_id], "event_name":sched.get("event_name_epg",""), "last_time":"", "last_confirmed":False}
+        return {**sched, "code":code, "race_ids":[f"{ymd}{code}{int(n):02d}" for n in sorted(sched.get("race_meta",{}), key=int)] or [first_id], "event_name":sched.get("event_name_epg",""), "last_time":"", "last_confirmed":False}
     nums = sorted({
         int(x) for x in re.findall(rf"race_id={ymd}{code}(\d{{2}})", first)
         if 1 <= int(x) <= 12

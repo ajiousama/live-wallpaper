@@ -24,6 +24,12 @@ def publish(key, data):
     with LOCK:
         CACHE[key] = data
         STATUS[key] = {"ok": True, "checked_at": stamp()}
+        if key == "offsite":
+            verified = sum(f.get("status") == "verified_row" for f in data.get("facilities", []))
+            total = len(data.get("facilities", []))
+            STATUS[key].update(verified=verified, total=total, ok=verified == total and total > 0)
+        elif key == "jra" and data.get("status") != "current":
+            STATUS[key].update(ok=False, state=data.get("status"))
 def error(key, exc):
     with LOCK:
         STATUS[key] = {"ok": False, "checked_at": stamp(), "error": str(exc)[:300]}
@@ -87,7 +93,7 @@ def offsite():
                     for item in cells[i+1:]:
                         val = norm(item.get_text(" ", strip=True))
                         if val and val not in {"-", "－", "ー"}:
-                            sales.append(val)
+                            sales.append({"西武":"西武園","和歌":"和歌山","取手":"取手","別府":"別府"}.get(val,val))
                     if sales:
                         f.update(status="verified_row", sales=sales)
                     break
