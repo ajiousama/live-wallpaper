@@ -496,7 +496,15 @@ html.workplace-embedded #matsu-header-track>span{
  display:inline-block;width:max-content;white-space:nowrap;font-weight:800;color:#fff4c2;
  animation:workplace-payout-scroll var(--payout-duration,18s) linear infinite;
 }
-</style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="matsu-header" aria-label="本日の松山競輪発売案内"><strong>🚴 本日の松山競輪発売案内</strong><div id="matsu-header-track"></div></div><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
+
+html.workplace-embedded.matsu-logo-preview #matsu-header>strong{
+ display:flex;align-items:center;justify-content:center;flex:0 0 105px;height:24px;
+ box-sizing:border-box;background:#fff;padding:2px 4px;border-radius:2px;color:#174e99;
+}
+html.workplace-embedded.matsu-logo-preview #matsu-header-label img{
+ display:block;width:100%;height:100%;object-fit:contain;
+}
+</style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="matsu-header" aria-label="本日の松山競輪発売案内"><strong id="matsu-header-label">🚴 本日の松山競輪発売案内</strong><div id="matsu-header-track"></div></div><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
 document.documentElement.classList.toggle('workplace-embedded',workplaceEmbedded);
@@ -773,6 +781,13 @@ function matsuyamaHeaderText(rows,facilities,now){
  return info.homeText+'　◆　'+info.saleText;
 }
 function renderMatsuyamaHeader(rows,facilities,now){
+ if(new URLSearchParams(location.search).get('matsuLogo')==='trial'&&!document.documentElement.classList.contains('matsu-logo-preview')){
+  document.documentElement.classList.add('matsu-logo-preview');
+  const label=el('matsu-header-label'),img=new Image();
+  img.alt='松山競輪';img.onerror=()=>{if(img.getAttribute('src')!==historicLogos.keirin?.['松山'])img.src=historicLogos.keirin['松山'];else label.textContent='松山競輪'};
+  label.replaceChildren(img);img.src='logos/'+encodeURIComponent('keirin-松山.png');
+ }
+
  const track=el('matsu-header-track'),txt=matsuyamaHeaderText(rows,facilities,now);
  if(track.dataset.text===txt&&track.dataset.width===String(track.clientWidth))return;
  track.dataset.text=txt;track.dataset.width=String(track.clientWidth);
