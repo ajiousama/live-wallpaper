@@ -51,7 +51,7 @@ def run_script(name, path, datekey):
         raise ValueError("source date mismatch")
     return data
 def gamble():
-    return run_script("update_gamble.py", "gamble/data.json", "date")
+    return boat_meetings(run_script("update_gamble.py", "gamble/data.json", "date"))
 def jra():
     data = run_script("update_jra.py", "jra/data.json", "source_date")
     venues = []
@@ -101,7 +101,110 @@ def offsite():
                     break
     except Exception as exc:
         failure = str(exc)
-    return {"date": ymd(), "checked_at": stamp(), "facilities": facilities, "source_error": failure}
+    for f in facilities:
+        try:
+            if f["group"] != "keirin":
+                extra_sales(f)
+        except Exception as exc:
+            print("offsite",f["name"],str(exc)[:150],flush=True)
+    try:
+        home_status = matsuyama_home()
+    except Exception:
+        home_status = "unverified"
+    return {"date": ymd(), "checked_at": stamp(), "facilities": facilities, "home_status":home_status, "source_error": failure}
+
+def get_soup(url):
+    r = requests.get(url, timeout=12, headers={"User-Agent":"Mozilla/5.0", "Accept-Language":"ja"})
+    r.raise_for_status()
+    return BeautifulSoup(r.content, "html.parser")
+
+def grade_label(text):
+    t = norm(text).upper()
+    m = re.search(r"(?<![A-Z])(SG|PG1|GIII|GII|GI|G[123]|FII|FI|F[12]|GP)(?![A-Z0-9])", t)
+    return {"GI":"G1","GII":"G2","GIII":"G3","FI":"F1","FII":"F2"}.get(m[1],m[1]) if m else ""
+
+def auto_meetings():
+    venues = []
+    today = now()
+    for slug,name in (("kawaguchi","川口"),("isesaki","伊勢崎"),("hamamatsu","浜松"),("iizuka","飯塚"),("sanyo","山陽")):
+        try:
+            url = "https://autorace.jp/race_info/Program/"+slug+"/"+today.strftime("%Y-%m-%d")
+            soup = get_soup(url)
+            t = norm(soup.get_text(" ",strip=True))
+            m = re.search(r"開催期間[:：](\d{4})年(\d{1,2})月(\d{1,2})日[^～~]*[～~](?:(\d{1,2})月)?(\d{1,2})日.*?開催第(\d+)日目",t)
+            if not m:
+                continue
+            y,mo,da,em,ed,num = m.groups()
+            start = datetime(int(y),int(mo),int(da)).date()
+            end = datetime(int(y)+(bool(em) and int(em)<int(mo)),int(em or mo),int(ed)).date()
+            if not start <= today.date() <= end:
+                continue
+            heading = next((norm(h.get_text(" ",strip=True)) for h in soup.find_all(["h2","h3"]) if grade_label(h.get_text()) or "ミッドナイト" in h.get_text() or "市営" in h.get_text()),"")
+            grade = grade_label(heading)
+            label = "最終日" if today.date()==end else "初日" if num=="1" else num+"日目"
+            venues.append({"name":name,"grade":grade or ("普通開催" if heading and not grade else ""),"meeting_day":label,"event_name":heading,"source":url})
+        except Exception as exc:
+            print("auto",name,str(exc)[:150],flush=True)
+    if not venues:
+        raise ValueError("no verified auto meeting headers")
+    return {"date":ymd(),"status":"current","venues":venues}
+
+def boat_meetings(data):
+    for v in data.get("boats",[]):
+        try:
+            url = "https://www.boatrace.jp/owpc/pc/race/raceindex?hd="+ymd()+"&jcd="+str(v["code"])
+            soup = get_soup(url)
+            t = norm(soup.get_text(" ",strip=True))
+            m = re.search(str(now().month)+r"月"+str(now().day)+r"日(初日|最終日|\d+日目)",t)
+            if m:
+                v["meeting_day"]=m[1]
+            for item in soup.find_all(True,class_=True):
+                classes = item.get("class",[])
+                match = next((re.fullmatch(r"is-(sg|pg1|g1|g2|g3|ippan)",c,re.I) for c in classes if re.fullmatch(r"is-(sg|pg1|g1|g2|g3|ippan)",c,re.I)),None)
+                if match:
+                    v["grade"]={"ippan":"一般"}.get(match[1].lower(),match[1].upper())
+                    break
+        except Exception as exc:
+            print("boat metadata",v.get("name"),str(exc)[:150],flush=True)
+    return data
+
+def matsuyama_home():
+    soup = get_soup("https://www.matsuyamakeirin.jp/index.html")
+    t = norm(soup.get_text(" ",strip=True))
+    marker = str(now().month)+"月"+str(now().day)+"日"
+    head = next((h for h in soup.find_all(["h2","h3"]) if marker in norm(h.get_text()) and "のレース" in norm(h.get_text())),None)
+    if not head:
+        return "unverified"
+    if "本日の本場開催はありません" in t:
+        return "not_held"
+    return "unverified"
+
+def extra_sales(f):
+    if f["name"]=="DASH・J-PLACE観音寺":
+        url = "https://www.sonoda-himeji.jp/schedule/other/9/"+str(now().year)+"/"+str(now().month)
+        soup = get_soup(url)
+        for cell in soup.select("td.l-cal_itm:not(.-out)"):
+            day = cell.select_one(".l-cal_date span")
+            if day and norm(day.get_text()).isdigit() and int(norm(day.get_text()))==now().day:
+                items = [norm(x.get_text()) for x in cell.select(".l-cal_race_other") if norm(x.get_text())]
+                if items:
+                    f.update(status="verified_row",sales=items,source=url)
+                break
+    elif f["name"]=="パルス高知":
+        url = "https://www.keiba.or.jp/?event=jra__"+now().strftime("%Y-%m-%d")
+        soup = get_soup(url)
+        if not soup.title or now().strftime("%Y-%m-%d") not in soup.title.get_text():
+            return
+        for tr in soup.select("table.ticket-table tr"):
+            place = tr.select_one("td.place")
+            race = tr.select_one("td.race")
+            if place and race and norm(place.get_text())=="パルス高知":
+                if norm(race.get_text())=="発売なし":
+                    f.update(status="partial",sales=["JRA発売なし"],source=url)
+                elif norm(race.get_text())=="全レース":
+                    f.update(status="partial",sales=["JRA全レース"],source=url)
+                break
+
 def current(key):
     data = CACHE.get(key)
     if data and str(data.get("date", "")).replace("-", "") == ymd():
@@ -112,11 +215,11 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         with LOCK:
             if path in ("/", "/health"):
-                data = {"service": "race-guide-v11", "date": ymd(), "process_ok": True, "sources": STATUS, "available": {k: current(k) is not None for k in ("gamble","jra","offsite")}}
+                data = {"service": "race-guide-v11", "date": ymd(), "process_ok": True, "sources": STATUS, "available": {k: current(k) is not None for k in ("gamble","jra","offsite","auto")}}
             elif path in ("/data.json", "/gamble/data.json"):
                 data = current("gamble")
                 if data:
-                    data = {**data, "jra": current("jra"), "offsite": current("offsite"), "source_status": STATUS, "auto": {"status": "not_implemented", "venues": []}}
+                    data = {**data, "jra": current("jra"), "offsite": current("offsite"), "source_status": STATUS, "auto": current("auto") or {"status": "unverified", "venues": []}}
             elif path == "/jra/data.json":
                 data = current("jra")
             elif path == "/offsite/data.json":
@@ -134,6 +237,6 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 if __name__ == "__main__":
-    for key, func, interval in (("gamble", gamble, 180), ("jra", jra, 180), ("offsite", offsite, 900)):
+    for key, func, interval in (("gamble", gamble, 180), ("jra", jra, 180), ("offsite", offsite, 900), ("auto", auto_meetings, 180)):
         threading.Thread(target=loop, args=(key,func,interval), daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT","8080"))), Handler).serve_forever()
