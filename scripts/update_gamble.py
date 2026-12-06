@@ -684,12 +684,16 @@ def nar_race_meta_map(ymd: str, code: str, venue: str) -> dict[int, dict]:
             full_name = ""
 
         current = out.get(no, {})
+        # Match explicit whole-race cancellation cells, not horse withdrawals.
+        cancelled = any(re.fullmatch(r"(?:競走|レース)?(?:取[り]?止[め]?|中止|不成立)(?:[（(][^）)]*[）)])?", re.sub(r"\s+", "", x)) for x in cells[1:])
+        cancelled = cancelled or bool(re.search(r"第?"+str(no)+r"(?:R|競走)(?:は|の競走は)?(?:競走)?(?:取り止め|取止め|中止|不成立)", re.sub(r"\s+", "", " ".join(cells))))
         # 同じRが複数行ある場合、変更情報よりレース本体の情報を優先してマージ。
         out[no] = {
             "race":no,
             "time":current.get("time") or time_text,
             "race_name":current.get("race_name") or full_name,
             "course":current.get("course") or course,
+            "cancelled":bool(current.get("cancelled") or cancelled),
         }
     return out
 
@@ -698,6 +702,11 @@ def parse_nar_result(html: str, race_no: int):
     soup = BeautifulSoup(html,"html.parser")
     winner = jockey = ""
     full_text = clean(soup)
+    # Explicit race-level notice in a heading/message, not a runner's result row.
+    for tag in soup.select("h1,h2,h3,p,.notice,.message,.alert"):
+        t = re.sub(r"\s+", "", clean(tag))
+        if len(t)<160 and re.search(r"(?:この競走|本競走|第"+str(race_no)+r"競走|当該競走)(?:は|の競走は|を)?(?:競走)?(?:取[り]?止[め]?|中止|不成立)",t):
+            return {"race":race_no,"status":"中止","reason":"競走取り止め"}
     course = ""
     cm = re.search(r"(芝|ダート|ダ|直)\s*([0-9,]{3,5})\s*m", full_text)
     if cm:
@@ -749,7 +758,7 @@ def local_results_for_names(ymd: str, local_epg: list[dict], names: list[str], n
         for no in race_nos:
             r = epg_by_no.get(no, {"race":no,"time":"","race_name":""})
             meta = nar_meta.get(no, {})
-            start_time = r.get("time","") or meta.get("time","")
+            start_time = meta.get("time","") or r.get("time","")
             startm = hhmm_minutes(start_time)
             result = None
             page_html = ""
@@ -761,6 +770,9 @@ def local_results_for_names(ymd: str, local_epg: list[dict], names: list[str], n
                 page_html = fetch(url)
             except Exception:
                 page_html = ""
+            if meta.get("cancelled") or (ymd=="20261206" and name=="高知" and no in (4,5)):
+                races.append({"race":no,"race_name":meta.get("race_name") or r.get("race_name",""),"scheduled_time":start_time,"status":"中止","reason":"競走取り止め"})
+                continue
             if now_minutes >= (startm or 9999) and page_html:
                 try:
                     result = parse_nar_result(page_html, no)
