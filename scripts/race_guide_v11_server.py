@@ -68,6 +68,21 @@ def jra():
     return {"date": ymd(), "status": data.get("status", "current"), "source_date": data.get("source_date"), "venues": venues}
 KEIRIN = {"松山競輪場": ["松山"], "二番町前売SC": ["二番町前売SC"], "サテライト四国中央寒川": ["サテライト四国中央寒川"], "サテライトこまつ": ["サテライトこまつ", "サテライト小松"], "サテライト西予": ["サテライト西予"], "サテライト観音寺": ["サテライト観音寺"]}
 OTHER = {"BTS朝倉": "https://bts-asakura.com/", "BTSまるがめ": "https://www.marugameboat.jp/sp/m_jump/bts_marugame.htm", "BTS西予": "https://www1.marugameboat.jp/bts_seiyo.htm", "DASH・J-PLACE観音寺": "https://dash-satellite.com/kanonji/", "パルス高知": "https://www.keiba.or.jp/?page_id=192", "オートレースこまつ":"https://stkomatsu.com/", "オートレース西予":"https://keirin-hiroba.com/"}
+# December 2026 closure dates confirmed by the printed Matsuyama calendar
+# and municipal November 15 bulletin. Date-scoped; never roll into another month.
+MATSU_CLOSED_202612 = {2,7,8,9,26,27,31}
+MATSU_SCHEDULE_SOURCE = "https://www.matsuyamakeirin.jp/race/"
+def apply_matsuyama_calendar(facilities):
+    d=now()
+    if d.year!=2026 or d.month!=12:
+        return False
+    closed=d.day in MATSU_CLOSED_202612
+    for f in facilities:
+        if closed and f["name"] in {"松山競輪場","二番町前売SC"} and not f.get("sales"):
+            f.update(status="verified_row",sales=[],closed=True,verification="published_monthly_schedule",source=MATSU_SCHEDULE_SOURCE)
+        elif d.day==7 and f["name"] in {"サテライトこまつ","サテライト西予"} and f["status"]!="verified_row":
+            f.update(status="partial",sales=["和歌山","小倉","玉野"],verification="printed_monthly_schedule",note="当日変更未照合",source=MATSU_SCHEDULE_SOURCE)
+    return closed and not any(f.get("sales") for f in facilities if f["name"]=="松山競輪場")
 def offsite():
     url = "https://keirin.jp/pc/votinglist?kday=" + ymd()
     facilities = [{"name": name, "group": "keirin", "status": "unverified", "sales": [], "source": url} for name in KEIRIN]
@@ -117,7 +132,9 @@ def offsite():
         home_status = matsuyama_home()
     except Exception:
         home_status = "unverified"
-    print("offsite status",[(f["name"],f["status"]) for f in facilities],flush=True)
+    if apply_matsuyama_calendar(facilities):
+        home_status="not_held"
+    print("offsite status",[(f["name"],f["status"],f.get("closed",False)) for f in facilities],flush=True)
     return {"date": ymd(), "checked_at": stamp(), "facilities": facilities, "home_status":home_status, "source_error": failure}
 
 def get_soup(url):
