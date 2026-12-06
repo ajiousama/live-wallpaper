@@ -344,6 +344,21 @@ html.workplace-embedded #wall #national #boat-venues .approved-wordmark .meeting
 }
 html.workplace-embedded #wall #national #boat-venues .session-chunk{padding:0 2px 0 0;gap:3px}
 html.workplace-embedded #wall #national #boat-venues .session-line{gap:3px}
+
+/* Workplace: a clear blank gutter between different session groups.
+   Keep the existing panel geometry and the dedicated midnight row. */
+html.workplace-embedded #wall #national .session-line>.session-chunk,
+html.workplace-embedded #wall #national #boat-venues .session-line>.session-chunk{
+ padding:0;gap:3px;border-right:0;min-width:0;
+}
+html.workplace-embedded #wall #national .session-line>.session-chunk:not(:first-child),
+html.workplace-embedded #wall #national #boat-venues .session-line>.session-chunk:not(:first-child){
+ margin-inline-start:7px;
+}
+html.workplace-embedded #wall #national .session-line>.session-chunk:not(:last-child),
+html.workplace-embedded #wall #national #boat-venues .session-line>.session-chunk:not(:last-child){
+ margin-inline-end:7px;
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
