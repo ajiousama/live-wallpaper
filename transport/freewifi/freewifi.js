@@ -235,7 +235,7 @@
     if(raceGuideScreen){
       raceGuideScreen.hidden = !page.raceGuide;
       raceGuideScreen.classList.toggle('freewifi-active', !!page.raceGuide);
-      if(page.raceGuide && raceGuideFrame && !raceGuideFrame.hasAttribute('src')) raceGuideFrame.src='../../race-guide/';
+      if(page.raceGuide && raceGuideFrame && !raceGuideFrame.hasAttribute('src')) raceGuideFrame.src=companyPc?'../../race-guide/?embedded=workplace&v=20261206-layout2':'../../race-guide/';
     }
     syncJrLed(page);
     const isAir = page.id === 'panel-air' && !page.gamble;

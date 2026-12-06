@@ -271,9 +271,21 @@ html,body{background:#091217}
 #wall #national .matsu-sale-logos{display:flex;gap:4px;flex:1;min-width:0;align-items:center;overflow:hidden}
 #wall #national .matsu-sale-logo{height:24px;max-width:106px;min-width:0;flex:0 1 106px;display:flex;align-items:center;justify-content:center;border-radius:3px;background:#fff;color:#142131;overflow:hidden;font-size:12px;font-weight:800}
 #wall #national .matsu-sale-logo img{width:100%;height:100%;object-fit:contain}
+
+/* Workplace iframe already reserves the desktop-icon area. Fill it once, without a second zoom or clock. */
+html.workplace-embedded,html.workplace-embedded body{width:100%;height:100%;margin:0;overflow:hidden;background:#09111c}
+html.workplace-embedded #wall{position:absolute;inset:0;width:100%;height:100%;max-width:none;zoom:1;transform:none;padding:4px 6px;gap:4px;grid-template-rows:30px minmax(0,1fr) 16px}
+html.workplace-embedded #wall header{justify-content:flex-start;min-height:0;overflow:hidden}
+html.workplace-embedded #wall h1{font-size:24px;line-height:30px}
+html.workplace-embedded #wall #clock{display:none}
+html.workplace-embedded #wall footer{font-size:11px;white-space:nowrap}
+html.workplace-embedded #wall #layout{min-height:0}
+html.workplace-embedded #wall #national .meeting-meta{font-size:12px}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
-function resizeWall(){document.documentElement.style.setProperty('--wall-scale',String(Math.min(.8,(innerHeight-24)/790,(innerWidth-24)/1180)));}resizeWall();addEventListener('resize',resizeWall);
+const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
+document.documentElement.classList.toggle('workplace-embedded',workplaceEmbedded);
+function resizeWall(){document.documentElement.style.setProperty('--wall-scale',String(workplaceEmbedded?1:Math.min(.8,(innerHeight-24)/790,(innerWidth-24)/1180)));}resizeWall();addEventListener('resize',resizeWall);
 const base='https://raw.githubusercontent.com/ajiousama/himitsu/main/';
 const groups=[['boat','🚢 ボートレース','#38bdf8'],['horse','🏇 中央・地方競馬','#4ade80'],['keirin','🚴 競輪','#f472b6'],['auto','🏍️ オートレース','#fb923c']];
 const el=id=>document.getElementById(id), node=(tag,text,cls)=>{let n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};

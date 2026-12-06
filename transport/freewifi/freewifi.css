@@ -3117,8 +3117,12 @@ body.freewifi-tv.air-board-page #air-note .air-bottom-livery-notice{
   .special-aircraft-confirmed, .special-aircraft-possible { animation: none; }
 }
 
-/* Web-only page 11, preserve the shared header and existing workplace rotation. */
+/* Page 11, preserve the shared header and existing workplace rotation. */
 body.freewifi-tv .race-guide-screen{position:absolute;inset:84px 0 0;z-index:70;background:#09111c;min-height:0}
 body.freewifi-tv .race-guide-screen[hidden]{display:none!important}
 body.freewifi-tv .race-guide-screen.freewifi-active{display:block!important}
 body.freewifi-tv .race-guide-screen iframe{width:100%;height:100%;display:block;border:0;background:#09111c}
+
+/* The outer workplace header already displays the clock and 11/11 label. */
+html.company-pc body.freewifi-tv .race-guide-screen{top:82px!important;bottom:0!important;left:0!important;right:0!important}
+html.company-pc body.freewifi-tv .race-guide-screen .gamble-page-badge{display:none}
