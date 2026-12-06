@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
@@ -234,6 +235,31 @@ def parse_keirin_result(html: str, race_no: int):
         "payouts":{},"winner":winner,"origin":origin,
     }
 
+def keirin_meeting_labels(html: str, ymd: str, code: str) -> dict:
+    soup = BeautifulSoup(html, "html.parser")
+    group = soup.select_one(".Race_Group")
+    if not group:
+        return {}
+    icon = group.select_one(".Icon_GradeType")
+    grade = unicodedata.normalize("NFKC", clean(icon)).upper()
+    grade = {"FI":"F1","FII":"F2","GI":"G1","GII":"G2","GIII":"G3"}.get(grade,grade)
+    result = {}
+    if grade in {"F1","F2","G1","G2","G3","GP"}:
+        result["grade"] = grade
+    link = group.find("a", href=True)
+    if link:
+        m = re.search(r"kaisai_group_id=(\d{8})"+re.escape(code)+r"(?:&|$)", link["href"])
+        if m:
+            try:
+                start = datetime.strptime(m.group(1), "%Y%m%d")
+                today = datetime.strptime(ymd, "%Y%m%d")
+                days = (today-start).days+1
+                if 1 <= days <= 10:
+                    result["meeting_day"] = "初日" if days == 1 else f"{days}日目"
+            except ValueError:
+                pass
+    return result
+
 def keirin_meta(ymd: str, sched: dict):
     venue = {"こうち":"高知","かわさき":"川崎","いとう":"伊東温泉","京都向日町":"向日町"}.get(sched["venue"], sched["venue"])
     sched = {**sched, "venue": venue}
@@ -267,7 +293,7 @@ def keirin_meta(ymd: str, sched: dict):
     except Exception:
         pass
     return {
-        **sched, "code":code, "race_ids":race_ids,
+        **sched, **keirin_meeting_labels(first, ymd, code), "code":code, "race_ids":race_ids,
         "event_name":keirin_event_name(venue, first) or sched.get("event_name_epg",""),
         "last_time":last_time, "last_confirmed":last_confirmed,
     }
