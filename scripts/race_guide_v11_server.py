@@ -1,6 +1,6 @@
 """Independent v11 result API; never modifies the Pages repository."""
 import json, os, re, subprocess, sys, threading, time, unicodedata
-from datetime import datetime
+from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -8,6 +8,7 @@ import requests
 from urllib.parse import urljoin
 from concurrent.futures import ThreadPoolExecutor
 from bs4 import BeautifulSoup
+import update_gamble as ug
 
 ROOT = Path(__file__).resolve().parents[1]
 JST = ZoneInfo("Asia/Tokyo")
@@ -414,6 +415,110 @@ def extra_sales(f):
                     f.update(status="partial",sales=["JRA全レース"],source=url)
                 break
 
+
+# Prior-day high payouts: use date-specific result pages, never today's result
+# or a guessed combination. Only venues confirmed as continuing are eligible.
+PREVIOUS_CACHE={}
+def high_payouts(group,name,races):
+    out=[]
+    for r in races:
+        if r.get("status") not in ("確定","終了"):
+            continue
+        entries=[]
+        for kind,values in (r.get("payouts") or {}).items():
+            for p in values if isinstance(values,list) else [values]:
+                if isinstance(p,dict):
+                    entries.append((kind,p.get("amount") or p.get("payout"),p.get("combo") or p.get("combination")))
+        if r.get("trifecta") or r.get("payout"):
+            entries.append(("3連単",r.get("trifecta") or r.get("payout"),r.get("order")))
+        for kind,amount,combo in entries:
+            amt=norm(amount or "").replace(",","").removesuffix("円").lstrip("¥￥")
+            if not amt.isdigit() or int(amt)<100000:
+                continue
+            nums=[str(n) for n in combo] if isinstance(combo,list) else re.findall(r"\d+",norm(combo or ""))
+            if not nums or not all(n.isdigit() and 1<=int(n)<=20 for n in nums):
+                continue
+            if kind=="3連単" and len(nums)!=3:
+                continue
+            item={"group":group,"name":name,"race":r.get("race"),"kind":kind,"amount":int(amt),"combo":[int(n) for n in nums]}
+            if item not in out:out.append(item)
+    return out
+
+def nar_meeting(date,code,name):
+    url="https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceList?k_babaCode="+str(code)+"&k_raceDate="+date[:4]+"%2F"+date[4:6]+"%2F"+date[6:]
+    t=norm(get_soup(url).get_text(" ",strip=True))
+    # Match the meeting ordinal and meeting-day ordinal, not merely consecutive venue names.
+    m=re.search(r"第?(\d+)回"+re.escape(name)+r"(?:競馬)?第?(\d+)日(?:目)?",t)
+    if not m:return None
+    return tuple(map(int,m.groups()))
+
+def previous_venue(group,v,today,yesterday):
+    name=v.get("venue") or v.get("name")
+    day=norm(v.get("meeting_day",""))
+    if group=="horse":
+        code=ug.NAR_CODES.get(name)
+        if not code:return None
+        a=nar_meeting(today,code,name);b=nar_meeting(yesterday,code,name)
+        if not a or not b:return None
+        if a[0]!=b[0] or a[1]!=b[1]+1:return []
+        meta=ug.nar_race_meta_map(yesterday,code,name)
+        if not meta:return None
+        races=[]
+        for no in meta:
+            if meta[no].get("cancelled"):continue
+            url="https://www.keiba.go.jp/KeibaWeb/TodayRaceInfo/RaceMarkTable?k_babaCode="+str(code)+"&k_raceDate="+yesterday[:4]+"%2F"+yesterday[4:6]+"%2F"+yesterday[6:]+"&k_raceNo="+str(no)
+            r=ug.parse_nar_result(ug.fetch(url),no)
+            if r:races.append(r)
+        if not races:return None
+        return high_payouts(group,name,races)
+    if day=="初日" or day=="1日目":return []
+    if not re.fullmatch(r"(?:[2-9]\d*日目|最終日)",day):return None
+    if group=="keirin":
+        code=v.get("code") or ug.KEIRIN_CODES.get(name)
+        if not code:return None
+        prior=ug.keirin_meta(yesterday,{"venue":name})
+        if not prior.get("meeting_day") or not prior.get("last_confirmed"):return None
+        result=ug.fill_keirin_results(yesterday,[prior],1800)
+        races=result[0].get("races",[]) if result else []
+        if not races or any(r.get("status")!="確定" for r in races):return None
+        return high_payouts(group,name,races)
+    if group=="boat":
+        code=str(v.get("code","")).zfill(2)
+        prior=ug.boat_results(yesterday,{"name":name,"code":code,"fallback_event":"","race_meta":{}},1800,{})
+        races=prior.get("races",[])
+        if not any(r.get("status")=="確定" for r in races):return None
+        return high_payouts(group,name,races)
+    return None
+
+def previous_high():
+    today=ymd()
+    yesterday=(now()-timedelta(days=1)).strftime("%Y%m%d")
+    with LOCK:g=current("gamble")
+    if not g:raise ValueError("today schedule not ready")
+    groups=(("keirin",g.get("keirin",{}).get("venues",[])),("boat",g.get("boats",[])),("horse",g.get("local_all",{}).get("venues",[])))
+    for k in list(PREVIOUS_CACHE):
+        if k[0]!=today:PREVIOUS_CACHE.pop(k,None)
+    jobs=[]
+    for group,vs in groups:
+        for v in vs:
+            name=v.get("venue") or v.get("name")
+            if not name:continue
+            key=(today,group,name)
+            if key not in PREVIOUS_CACHE:jobs.append((key,group,v))
+    def work(job):
+        key,group,v=job
+        try:return key,previous_venue(group,v,today,yesterday)
+        except Exception as exc:
+            print("previous payout",group,key[2],str(exc)[:150],flush=True)
+            return key,None
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for key,items in pool.map(work,jobs):
+            if items is not None:PREVIOUS_CACHE[key]=items
+    items=[x for values in PREVIOUS_CACHE.values() for x in values]
+    items.sort(key=lambda x:(x["group"],-x["amount"],x["name"],int(x["race"] or 0)))
+    print("previous high",yesterday,"items",len(items),"checked",len(PREVIOUS_CACHE),"pending",sum(key not in PREVIOUS_CACHE for key,_,_ in jobs),flush=True)
+    return {"date":today,"source_date":yesterday,"items":items,"coverage":{"checked":len(PREVIOUS_CACHE),"pending":sum(key not in PREVIOUS_CACHE for key,_,_ in jobs),"groups":["keirin","boat","horse"]}}
+
 def current(key):
     data = CACHE.get(key)
     if data and str(data.get("date", "")).replace("-", "") == ymd():
@@ -428,7 +533,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path in ("/data.json", "/gamble/data.json"):
                 data = current("gamble")
                 if data:
-                    data = {**data, "jra": current("jra"), "offsite": current("offsite"), "source_status": STATUS, "auto": current("auto") or {"status": "unverified", "venues": []}}
+                    data = {**data, "jra": current("jra"), "offsite": current("offsite"), "source_status": STATUS, "previous_high": current("previous_high"), "auto": current("auto") or {"status": "unverified", "venues": []}}
             elif path == "/jra/data.json":
                 data = current("jra")
             elif path == "/offsite/data.json":
@@ -446,6 +551,6 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 if __name__ == "__main__":
-    for key, func, interval in (("gamble", gamble, 180), ("jra", jra, 180), ("offsite", offsite, 900), ("auto", auto_meetings, 180)):
+    for key, func, interval in (("gamble", gamble, 180), ("jra", jra, 180), ("offsite", offsite, 900), ("auto", auto_meetings, 180), ("previous_high", previous_high, 1800)):
         threading.Thread(target=loop, args=(key,func,interval), daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT","8080"))), Handler).serve_forever()
