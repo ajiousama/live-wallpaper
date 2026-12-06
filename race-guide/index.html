@@ -504,6 +504,19 @@ html.workplace-embedded.matsu-logo-preview #matsu-header>strong{
 html.workplace-embedded.matsu-logo-preview #matsu-header-label img{
  display:block;width:100%;height:100%;object-fit:contain;
 }
+
+/* Flash only the verified closure message; keep the other notices legible. */
+html.workplace-embedded #matsu-header-track .matsu-closed-blink{
+ color:#ff3535;background:#280b12;font-weight:1000;padding:0 3px;
+ animation:matsu-closed-blink 1.4s ease-in-out infinite;
+}
+@keyframes matsu-closed-blink{
+ 0%,100%{color:#ff3535;background:#280b12}
+ 50%{color:#fff;background:#b61920}
+}
+@media(prefers-reduced-motion:reduce){
+ html.workplace-embedded #matsu-header-track .matsu-closed-blink{animation:none}
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="matsu-header" aria-label="本日の松山競輪発売案内"><strong id="matsu-header-label">🚴 本日の松山競輪発売案内</strong><div id="matsu-header-track"></div></div><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -803,7 +816,13 @@ function renderMatsuyamaHeader(rows,facilities,now){
  const track=el('matsu-header-track'),txt=[matsuyamaHeaderText(rows,facilities,now),...matsuyamaUpcomingNotices(day(new Date(now))),matsuyamaMidnightNotice(rows,facilities)].filter(Boolean).join('　◆　');
  if(track.dataset.text===txt&&track.dataset.width===String(track.clientWidth))return;
  track.dataset.text=txt;track.dataset.width=String(track.clientWidth);
- const span=node('span',txt);track.replaceChildren(span);
+ const span=node('span','');
+ const closed=facilities.some(f=>f.name==='松山競輪場'&&f.closed);
+ const phrase='本日は休館日';
+ if(closed&&txt.startsWith(phrase)){
+  span.append(node('strong',phrase,'matsu-closed-blink'),document.createTextNode(txt.slice(phrase.length)));
+ }else span.textContent=txt;
+ track.replaceChildren(span);
  const w=Math.max(span.scrollWidth,1),view=Math.max(track.clientWidth,1);
  span.style.setProperty('--payout-start',view+'px');
  span.style.setProperty('--payout-travel',w+'px');
