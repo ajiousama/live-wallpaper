@@ -793,7 +793,7 @@ function matsuyamaMidnightNotice(rows,facilities){
  return midnight?'なお、ミッドナイト開催はご入場・観覧はできません。':'';
 }
 function renderMatsuyamaHeader(rows,facilities,now){
- if(new URLSearchParams(location.search).get('matsuLogo')==='trial'&&!document.documentElement.classList.contains('matsu-logo-preview')){
+ if(workplaceEmbedded&&!document.documentElement.classList.contains('matsu-logo-preview')){
   document.documentElement.classList.add('matsu-logo-preview');
   const label=el('matsu-header-label'),img=new Image();
   img.alt='松山競輪';img.onerror=()=>{if(img.getAttribute('src')!==historicLogos.keirin?.['松山'])img.src=historicLogos.keirin['松山'];else label.textContent='松山競輪'};
