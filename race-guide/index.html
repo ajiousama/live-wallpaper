@@ -218,6 +218,16 @@ html,body{background:#091217}
 /* Reduce boat wordmark visual weight without changing approved image assets. */
 #wall #national #boat-venues .approved-wordmark canvas{transform:scale(.80);transform-origin:center center}
 #wall #national #boat-venues .approved-wordmark .venue-art>.venue-name{font-size:15px;font-weight:800}
+
+/* Compact session groups with real labels and separation, including local horse racing. */
+#wall #national .venues[id].packed-sessions{grid-template-columns:minmax(0,1fr)!important}
+#wall #national .session-line{display:grid;gap:4px;min-width:0;min-height:0;align-items:stretch}
+#wall #national .session-chunk{display:grid;gap:3px;min-width:0;min-height:0;padding:1px 5px 1px 1px;border-right:3px solid #142131}
+#wall #national .session-label{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.08;font-size:12px;font-weight:800;white-space:normal;overflow-wrap:anywhere;color:var(--session-color);background:#0b1926;border-left:3px solid var(--session-color);border-radius:3px;padding:2px;min-width:0}
+#wall #national .session-chunk>.venue{min-width:0;min-height:0;width:100%;height:100%;max-width:none;margin:0}
+#wall #national .session-chunk .venue-art{min-width:0;min-height:0}
+#wall #national #boat-venues .approved-wordmark canvas{transform:scale(.9)}
+#wall #national #horse-venues .local-packed{gap:3px}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div><aside><h2>松山競輪場</h2><h3>本場開催</h3><div id="matsu" class="venues" style="flex:0;min-height:6vh"></div><h3>本日の場外発売</h3><p id="matsu-offsite">公式発売日程：取得中</p><h3>次回・月間開催予定</h3><p>公式日程：未接続</p><div class="spacer"></div><div class="ticker" id="mticker"></div></aside></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 function resizeWall(){document.documentElement.style.setProperty('--wall-scale',String(Math.min(.8,(innerHeight-24)/790,(innerWidth-24)/1180)));}resizeWall();addEventListener('resize',resizeWall);
@@ -297,22 +307,64 @@ function venuePlan(g,n){
  const cols=Math.max(1,Math.ceil(n/rows),g==='boat'?Math.min(5,max):g==='horse'||g==='keirin'?Math.min(5,max):1);
  return {cols,rows,compact};
 }
+function packedPlan(active,cap){
+ const bands=sessionBands('boat',active);const lines=[];let line=[],used=0;
+ for(const band of bands){
+  let remaining=band.venues.slice();
+  while(remaining.length){
+   // A new session gets a visible text heading plus a gap, rather than a full-width row.
+   if(used>=cap-1){lines.push(line);line=[];used=0}
+   const take=Math.min(remaining.length,cap-used-1);
+   line.push({...band,venues:remaining.splice(0,take),start:used,span:take+1});
+   used+=take+1;
+   if(used>=cap){lines.push(line);line=[];used=0}
+  }
+ }
+ if(line.length)lines.push(line);
+ return lines;
+}
+function packedRows(active,cap){
+ return packedPlan(active,cap).map(line=>{
+  const row=node('div','','session-line');
+  row.style.gridTemplateColumns='repeat('+cap+',minmax(0,1fr))';
+  for(const b of line){
+   const chunk=node('div','','session-chunk');
+   chunk.style.gridColumn=(b.start+1)+' / span '+b.span;
+   chunk.style.setProperty('--session-color',b.color);
+   chunk.style.gridTemplateColumns='minmax(0,.78fr) repeat('+b.venues.length+',minmax(0,1fr))';
+   const label=node('span',b.label,'session-label');chunk.append(label);
+   for(const v of b.venues){const c=card(v);c.title=b.label+'｜'+v.name;chunk.append(c)}
+   row.append(chunk);
+  }
+  return row;
+ });
+}
+function packedCapacity(g){return g==='boat'?10:g==='keirin'?9:9}
 function renderBands(g,active){
- if(g==='boat'||g==='keirin')return sessionBands(g,active).flatMap(b=>b.venues.map((v,i)=>{const c=card(v);c.style.setProperty('--session-color',b.color);c.dataset.session=b.label;c.classList.toggle('session-start',i===0);c.title=b.label+'｜'+v.name;return c}));
+ if(g==='boat'||g==='keirin')return packedRows(active,packedCapacity(g));
  const bands=sessionBands(g,active).map(b=>bandPlan(g,b));
  if(!bands.length)return active.map(card);
  return bands.map(b=>{
   const band=node('div','','venue-band'),label=node('div',b.label,'band-label'),cards=node('div','','band-cards');
   band.style.setProperty('--band-color',b.color);
-  cards.style.gridTemplateColumns='repeat('+b.cols+',minmax(0,1fr))';
-  cards.style.gridTemplateRows='repeat('+b.rows+',minmax(0,1fr))';
-  cards.append(...b.venues.map(card));band.append(label,cards);return band;
+  if(b.key==='local'){
+   cards.classList.add('local-packed');
+   const lines=packedRows(b.venues,packedCapacity('horse'));
+   cards.style.gridTemplateColumns='minmax(0,1fr)';
+   cards.style.gridTemplateRows='repeat('+Math.max(1,lines.length)+',minmax(0,1fr))';
+   cards.append(...lines);
+  }else{
+   cards.style.gridTemplateColumns='repeat('+Math.max(3,b.cols)+',minmax(0,1fr))';
+   cards.style.gridTemplateRows='repeat('+b.rows+',minmax(0,1fr))';
+   cards.append(...b.venues.map(card));
+  }
+  band.append(label,cards);return band;
  });
 }
 function fitVenuePanels(rows,now){
  const plans=groups.map(([g])=>{
-  const active=rows.filter(v=>v.group===g&&!v.confirmed&&(v.end>now||v.pending)),n=active.length,bands=g==='horse'?sessionBands(g,active).map(b=>bandPlan(g,b)):[],p=venuePlan(g,n);
-  return {g,n,...p,bands,rows:bands.length?bands.reduce((a,b)=>a+b.rows,0):p.rows};
+  const active=rows.filter(v=>v.group===g&&!v.confirmed&&(v.end>now||v.pending)),n=active.length,bands=g==='horse'?sessionBands(g,active).map(b=>({...bandPlan(g,b),rows:b.key==='local'?Math.max(1,packedPlan(b.venues,packedCapacity('horse')).length):bandPlan(g,b).rows})):[],p=venuePlan(g,n),packed=g==='boat'||g==='keirin';
+  return {g,n,...p,bands,packed,rows:bands.length?bands.reduce((a,b)=>a+b.rows,0):packed?Math.max(1,packedPlan(active,packedCapacity(g)).length):p.rows};
  });
  const board=el('national'),available=Math.max(0,board.clientHeight-34-24);
  const base=plans.map(p=>p.n?57:78),weights=plans.map(p=>p.n?p.rows:0);
@@ -321,7 +373,7 @@ function fitVenuePanels(rows,now){
   const root=el(p.g+'-venues');if(!root)return;
   root.classList.toggle('grouped-venues',!!p.bands.length);
   root.classList.toggle('packed-sessions',p.g==='boat'||p.g==='keirin');
-  root.style.gridTemplateColumns=p.bands.length?'minmax(0,1fr)':'repeat('+p.cols+',minmax(0,1fr))';
+  root.style.gridTemplateColumns=p.bands.length||p.packed?'minmax(0,1fr)':'repeat('+p.cols+',minmax(0,1fr))';
   root.style.gridTemplateRows=p.bands.length?p.bands.map(b=>'minmax(0,'+b.rows+'fr)').join(' '):'repeat('+p.rows+',minmax(0,1fr))';
   root.style.gridAutoRows='minmax(0,1fr)';
   root.dataset.count=String(p.n);root.dataset.compact=String(p.compact||p.bands.length>1);
