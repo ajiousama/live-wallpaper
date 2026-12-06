@@ -5,6 +5,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import requests
+from urllib.parse import urljoin
+from concurrent.futures import ThreadPoolExecutor
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -108,6 +110,10 @@ def offsite():
         except Exception as exc:
             print("offsite",f["name"],str(exc)[:150],flush=True)
     try:
+        association_boat_sales(facilities)
+    except Exception as exc:
+        print("boat association sales",str(exc)[:200],flush=True)
+    try:
         home_status = matsuyama_home()
     except Exception:
         home_status = "unverified"
@@ -208,6 +214,80 @@ def matsuyama_home():
     return "unverified"
 
 BOAT_NAMES = ("桐生","戸田","江戸川","平和島","多摩川","浜名湖","蒲郡","常滑","津","三国","びわこ","住之江","尼崎","鳴門","丸亀","児島","宮島","徳山","下関","若松","芦屋","福岡","唐津","大村")
+ASSOC = "https://www.motorboatracing-association.jp"
+def association_meeting(url,today):
+    soup=get_soup(url)
+    t=norm(soup.get_text(" ",strip=True))
+    m=re.search(r"開催期間(\d{4})年(\d{1,2})月(\d{1,2})日[～〜~－-](\d{4})年(\d{1,2})月(\d{1,2})日",t)
+    if not m:
+        return None
+    try:
+        start=datetime(*map(int,m.groups()[:3])).date()
+        end=datetime(*map(int,m.groups()[3:])).date()
+    except ValueError:
+        return None
+    if not start<=today.date()<=end:
+        return None
+    venue_match=re.search(r"開催場ボートレース("+"|".join(BOAT_NAMES)+r")",t)
+    if not venue_match:
+        return None
+    venue=venue_match[1]
+    index=(today.date()-start).days
+    day_count=(end-start).days+1
+    results={}
+    for tr in soup.find_all("tr"):
+        cells=tr.find_all(["th","td"],recursive=False)
+        for i,cell in enumerate(cells):
+            name=norm(cell.get_text(" ",strip=True))
+            if name not in {"BTS朝倉","BTSまるがめ","BTS西予"}:
+                continue
+            vals=[]
+            for c in cells[i+1:]:
+                v=norm(c.get_text(" ",strip=True))
+                if not v:
+                    v=norm("".join(img.get("alt","") for img in c.find_all("img")))
+                vals.extend([v]*int(c.get("colspan",1)))
+            if len(vals)!=day_count:
+                continue
+            val=vals[index]
+            if val in {"○","〇","◎","◇","●","♪○","♪●","▼○","▼●","-","−","ー"}:
+                results[name]=val not in {"-","−","ー"}
+    return venue,results
+
+def association_boat_sales(facilities):
+    today=now()
+    url=ASSOC+"/cgi-bin/kaisai.cgi?YEAR="+str(today.year)+"&MONTH="+str(today.month)
+    soup=get_soup(url)
+    links=sorted({urljoin(ASSOC,a["href"]) for a in soup.find_all("a",href=True) if re.search(r"/?schedule-salelst/\d+\.html(?:$|\?)",a["href"])})
+    # Some monthly grids open the meeting detail using an onclick handler.
+    for tag in soup.find_all(onclick=True):
+        for href in re.findall(r"(?:https?://[^/'\"]+)?/?schedule-salelst/\d+\.html",tag["onclick"]):
+            links.append(urljoin(ASSOC,href))
+    links=sorted(set(links))
+    print("boat association calendar links",len(links),flush=True)
+    if not links:
+        return
+    def safe(u):
+        try:return association_meeting(u,today)
+        except Exception:return None
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        records=[r for r in pool.map(safe,links) if r]
+    # Independently compare the complete currently scheduled venue set.
+    # Never mark a facility fully verified from a partial meeting list.
+    with LOCK:
+        g=CACHE.get("gamble")
+    expected={norm(v.get("name","")) for v in g.get("boats",[]) if v.get("name")} if g and norm(g.get("date","")).replace("-","")==ymd() else set()
+    for f in facilities:
+        if f["name"] not in {"BTS朝倉","BTSまるがめ","BTS西予"} or f["status"]=="verified_row":
+            continue
+        known={venue:rs[f["name"]] for venue,rs in records if f["name"] in rs}
+        if not known:
+            continue
+        sales=[v for v in BOAT_NAMES if known.get(v)]
+        complete=bool(expected) and expected.issubset(known)
+        f.update(status="verified_row" if complete else "partial",sales=sales,source=url,checked_venues=sorted(known),expected_venues=sorted(expected))
+    print("boat association matched",len(records),[(f["name"],f["status"],f["sales"]) for f in facilities if f["group"]=="boat"],flush=True)
+
 def asakura_sales(soup, today):
     # The official page lists today, tomorrow and the day after with separate
     # dated tables. Scope to the matching date; never take a different day.
@@ -241,7 +321,7 @@ def asakura_sales(soup, today):
 def extra_sales(f):
     if f["name"]=="BTS朝倉":
         url="https://bts-asakura.com/"
-        sales=asakura_sales(get_soup(url),now())
+        sales=asakura_sales(get_soup(url+"?t="+str(int(time.time()))),now())
         if sales:
             f.update(status="verified_row",sales=sales,source=url)
         else:
