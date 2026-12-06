@@ -2994,6 +2994,25 @@
       : '';
   }
 
+  let officialJR=null;
+  async function loadOfficialJR(){
+    try{
+      const response=await fetch('../../data/jr_operation.json?t='+Date.now(),{cache:'no-store'});
+      if(!response.ok)throw Error(response.status);
+      const d=await response.json();
+      if(Array.isArray(d.items))officialJR=d;
+    }catch(e){console.warn('JR official operation fetch failed',e)}
+  }
+  function officialJRItems(){
+    if(!officialJR)return [];
+    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+    const stamp=Date.parse(officialJR.checked_at||'');
+    const stale=!Number.isFinite(stamp)||Date.now()-stamp>20*60000||officialJR.status==='error';
+    const items=(officialJR.items||[]).filter(x=>x.date===today);
+    if(!items.length)return stale?['JR四国 運行情報取得未確認']: [];
+    return items.map(x=>(stale?'【JR運行情報・前回確認】':'【JR運行情報】')+x.message+'（'+x.time+'発表）');
+  }
+
   function renderTopLiveAlert(now) {
     const el=$('top-live-alert');
     if(!el)return;
@@ -3011,7 +3030,11 @@
 
     // Return to the original behavior: the top marquee only runs for live approach
     // / imminent-departure alerts. Routine next-service information stays out.
-    if(city){
+    const official=document.documentElement.classList.contains('company-pc')?officialJRItems():[];
+    if(official.length){
+      cls='hero-alert top-live-alert active stop-live fast-scroll';
+      html=tickerHtml(official);
+    }else if(city){
       cls='hero-alert top-live-alert active stop-live fast-scroll';
       html=tickerHtml(city.items);
     } else if(bus){
@@ -7232,7 +7255,8 @@
   }
   function updateNotes() {
     const now=japanNow();
-    updatePersistentTicker('rail-note','rail',railTickerItems(now));
+    const official=document.documentElement.classList.contains('company-pc')?officialJRItems():[];
+    updatePersistentTicker('rail-note','rail',official.length?[...official,'発車時刻は所定ダイヤ・実際の運行はJR公式をご確認ください']:railTickerItems(now));
     renderAirportBottomInfo(now);
     updatePersistentTicker('bus-note','bus',busTickerItems(now));
     updatePersistentTicker('port-note','port',ferryTickerItems(now));
@@ -7330,6 +7354,8 @@
   // Forecast crawler commits the data file independently; poll for updates
   // without a full wallpaper reload. Date and age checks prevent stale hints.
   loadSpecialAircraftForecast();
+  loadOfficialJR().then(()=>renderAll());
+  setInterval(()=>loadOfficialJR().then(()=>renderAll()),60000);
   setInterval(loadSpecialAircraftForecast,600000);
   loadNationwideSpecialAircraft();
   setInterval(loadNationwideSpecialAircraft,300000);

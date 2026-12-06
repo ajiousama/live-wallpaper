@@ -49,6 +49,10 @@ jobs:
       - name: Install lightweight fetch dependencies
         run: python -m pip install --disable-pip-version-check requests beautifulsoup4
 
+      - name: Fetch official JR Shikoku operation notices
+        timeout-minutes: 1
+        run: python scripts/update_jr_operation.py
+
       - name: Update transport cache
         if: github.event_name != 'push'
         run: python scripts/update_transport.py
