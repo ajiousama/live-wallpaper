@@ -271,6 +271,12 @@ html,body{background:#091217}
 #wall #national .matsu-sale-logos{display:flex;gap:4px;flex:1;min-width:0;align-items:center;overflow:hidden}
 #wall #national .matsu-sale-logo{height:24px;max-width:106px;min-width:0;flex:0 1 106px;display:flex;align-items:center;justify-content:center;border-radius:3px;background:#fff;color:#142131;overflow:hidden;font-size:12px;font-weight:800}
 #wall #national .matsu-sale-logo img{width:100%;height:100%;object-fit:contain}
+#wall #national .matsu-home-line{flex:none;line-height:17px}
+#wall #national .matsu-sale-line{flex:1;min-height:0;align-items:center}
+#wall #national .matsu-sale-logos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:44px;align-content:center;align-items:stretch;gap:4px}
+#wall #national .matsu-sale-logos[data-count="1"],#wall #national .matsu-sale-logos[data-count="2"],#wall #national .matsu-sale-logos[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#wall #national .matsu-sale-logo{height:44px;max-width:none;width:100%;min-width:0;min-height:0}
+#wall #national .matsu-sale-logo img{padding:2px}
 
 /* Workplace iframe already reserves the desktop-icon area. Fill it once, without a second zoom or clock. */
 html.workplace-embedded,html.workplace-embedded body{width:100%;height:100%;margin:0;overflow:hidden;background:#09111c}
@@ -428,7 +434,8 @@ function fitVenuePanels(rows,now){
  });
  const board=el('national'),available=Math.max(0,board.clientHeight-34-24);
  const jraRows=p=>p.bands.filter(b=>b.key==='jra').reduce((sum,b)=>sum+b.rows,0);
- const base=plans.map(p=>p.g==='auto'?(p.n>3?142:102):(p.n?57:78)+34*jraRows(p)),weights=plans.map(p=>p.g==='auto'?0:p.n?Math.max(0,p.rows-jraRows(p)):0);
+ const saleCount=Number(el('matsu-info')?.dataset.saleCount||0);const bottomHeight=Math.max(102,saleCount>0?132:102,saleCount>5?174:102);
+ const base=plans.map(p=>p.g==='auto'?Math.max(p.n>3?142:102,bottomHeight):(p.n?57:78)+34*jraRows(p)),weights=plans.map(p=>p.g==='auto'?0:p.n?Math.max(0,p.rows-jraRows(p)):0);
  const remaining=Math.max(0,available-base.reduce((a,b)=>a+b,0)),sum=weights.reduce((a,b)=>a+b,0)||1;
  for(const p of plans){
   const root=el(p.g+'-venues');if(!root)return;
@@ -462,7 +469,8 @@ function matsuyamaInfo(rows,facilities,now){
 }
 function renderMatsuyama(rows,facilities,now){
  const info=matsuyamaInfo(rows,facilities,now),root=el('matsu-info'),key=JSON.stringify([info.homeText,info.saleText,info.sales]);
- if(root.dataset.key!==key){root.dataset.key=key;const home=node('div',info.homeText,'matsu-home-line'),sales=node('div','','matsu-sale-line');sales.append(node('strong','場外発売'));if(info.sales.length){const list=node('div','','matsu-sale-logos');for(const name of info.sales){const venue=norm(name),tile=node('div','','matsu-sale-logo');const logo=historicLogos.keirin?.[venue];tile.title=venue;if(logo){const img=new Image();img.alt=venue;img.onerror=()=>tile.replaceChildren(node('span',venue));tile.append(img);img.src=logo}else tile.append(node('span',venue));list.append(tile)}sales.append(list)}else sales.append(node('span',info.saleText));root.replaceChildren(home,sales)}
+ root.dataset.saleCount=String(info.sales.length);
+ if(root.dataset.key!==key){root.dataset.key=key;const home=node('div',info.homeText,'matsu-home-line'),sales=node('div','','matsu-sale-line');sales.append(node('strong','場外発売'));if(info.sales.length){const list=node('div','','matsu-sale-logos');list.dataset.count=String(info.sales.length);for(const name of info.sales){const venue=norm(name),tile=node('div','','matsu-sale-logo');const logo=historicLogos.keirin?.[venue];tile.title=venue;if(logo){const img=new Image();img.alt=venue;img.onerror=()=>tile.replaceChildren(node('span',venue));tile.append(img);img.src=logo}else tile.append(node('span',venue));list.append(tile)}sales.append(list)}else sales.append(node('span',info.saleText));root.replaceChildren(home,sales)}
  ticker(el('matsu-ticker'),info.tickerText);
 }
 async function refresh(){if(busy)return;busy=true;try{let date=day(new Date());let [xml,pl]=await Promise.all(['ganble/epg.xml','ganble/public_sports.m3u'].map(p=>fetch(base+p+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()})));let doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw Error('XML');let logos=new Map;for(let line of pl.split(/\r?\n/)){if(!line.startsWith('#EXTINF'))continue;let id=line.match(/tvg-id="([^"]+)"/)?.[1],logo=line.match(/tvg-logo="([^"]+)"/)?.[1];if(id&&logo&&logo.startsWith('https://'))logos.set(id,logo)}let map=new Map;for(let c of doc.querySelectorAll('channel')){let id=c.getAttribute('id'),g=type(id);if(!g||id.startsWith('jra.')||id.endsWith('.lq'))continue;let name=c.querySelector('display-name')?.textContent||id;name=norm(name);let logo=logos.get(id)||c.querySelector('icon')?.getAttribute('src')||(!id.startsWith('jra.')?base+'logos/public_sports/venues/'+id.replace('.','_')+(id.startsWith('boat.')?'.png':'.svg'):'');map.set(id,{id,group:g,name,logo,races:[],end:0,mode:'',start:Infinity})}
