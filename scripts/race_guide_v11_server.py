@@ -65,11 +65,11 @@ def jra():
         venues.append({"name": v["name"], "day_type": "デイ", "races": races})
     return {"date": ymd(), "status": data.get("status", "current"), "source_date": data.get("source_date"), "venues": venues}
 KEIRIN = {"松山競輪場": ["松山"], "二番町前売SC": ["二番町前売SC"], "サテライト四国中央寒川": ["サテライト四国中央寒川"], "サテライトこまつ": ["サテライトこまつ", "サテライト小松"], "サテライト西予": ["サテライト西予"], "サテライト観音寺": ["サテライト観音寺"]}
-OTHER = {"BTS朝倉": "https://www.marugameboat.jp/", "BTSまるがめ": "https://www.marugameboat.jp/sp/m_jump/bts_marugame.htm", "BTS西予": "https://www1.marugameboat.jp/bts_seiyo.htm", "DASH・J-PLACE観音寺": "https://dash-satellite.com/kanonji/", "パルス高知": "https://www.keiba.or.jp/?page_id=192"}
+OTHER = {"BTS朝倉": "https://bts-asakura.com/", "BTSまるがめ": "https://www.marugameboat.jp/sp/m_jump/bts_marugame.htm", "BTS西予": "https://www1.marugameboat.jp/bts_seiyo.htm", "DASH・J-PLACE観音寺": "https://dash-satellite.com/kanonji/", "パルス高知": "https://www.keiba.or.jp/?page_id=192", "オートレースこまつ":"https://stkomatsu.com/", "オートレース西予":"https://keirin-hiroba.com/"}
 def offsite():
     url = "https://keirin.jp/pc/votinglist?kday=" + ymd()
     facilities = [{"name": name, "group": "keirin", "status": "unverified", "sales": [], "source": url} for name in KEIRIN]
-    facilities += [{"name": name, "group": "boat" if name.startswith("BTS") else "horse", "status": "unimplemented_parser", "sales": [], "source": source} for name, source in OTHER.items()]
+    facilities += [{"name": name, "group": "boat" if name.startswith("BTS") else "auto" if name.startswith("オートレース") else "horse", "status": "unimplemented_parser", "sales": [], "source": source} for name, source in OTHER.items()]
     failure = ""
     try:
         response = requests.get(url, timeout=20, headers={"User-Agent": "MatsuyamaLiveWallpaper/1.0"})
@@ -207,7 +207,49 @@ def matsuyama_home():
         return "not_held"
     return "unverified"
 
+BOAT_NAMES = ("桐生","戸田","江戸川","平和島","多摩川","浜名湖","蒲郡","常滑","津","三国","びわこ","住之江","尼崎","鳴門","丸亀","児島","宮島","徳山","下関","若松","芦屋","福岡","唐津","大村")
+def asakura_sales(soup, today):
+    # The official page lists today, tomorrow and the day after with separate
+    # dated tables. Scope to the matching date; never take a different day.
+    marker = re.compile(r"^"+str(today.year)+r"/0?"+str(today.month)+r"/0?"+str(today.day)+r"(?:\([月火水木金土日]\))?$")
+    anydate = re.compile(r"^\d{4}/\d{1,2}/\d{1,2}(?:\([月火水木金土日]\))?$")
+    aliases = {"からつ":"唐津","まるがめ":"丸亀"}
+    for tag in soup.find_all(string=True):
+        if not marker.fullmatch(norm(tag)):
+            continue
+        sales = []
+        for e in tag.next_elements:
+            if isinstance(e,str):
+                if anydate.fullmatch(norm(e)):
+                    break
+                if norm(e) in {"明日のレース","明後日のレース","©2021btsasakura."}:
+                    break
+                continue
+            if getattr(e,"name",None)!="tr":
+                continue
+            row = norm(e.get_text(" ",strip=True))
+            if not re.search(r"(モーニング|デイ|ナイター|ミッドナイト)",row):
+                continue
+            for a in e.find_all("a"):
+                name = norm(a.get_text(" ",strip=True))
+                name = aliases.get(name,name)
+                if name in BOAT_NAMES and name not in sales:
+                    sales.append(name)
+        if sales:
+            return sales
+    return []
 def extra_sales(f):
+    if f["name"]=="BTS朝倉":
+        url="https://bts-asakura.com/"
+        sales=asakura_sales(get_soup(url),now())
+        if sales:
+            f.update(status="verified_row",sales=sales,source=url)
+        else:
+            f.update(status="unverified",source=url)
+        return
+    if f["name"] in {"オートレースこまつ","オートレース西予"}:
+        f.update(status="unimplemented_parser",note="施設公式の月間発売日程を要確認")
+        return
     if f["name"]=="DASH・J-PLACE観音寺":
         url = "https://www.sonoda-himeji.jp/schedule/other/9/"+str(now().year)+"/"+str(now().month)
         soup = get_soup(url)
