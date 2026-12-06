@@ -418,6 +418,34 @@ html.workplace-embedded #wall #national #auto-venues.venues[id]>.venue{
 html.workplace-embedded #wall #national #auto-ticker{
  height:18px;line-height:18px;
 }
+
+/* Workplace keirin: one logo row and a separate metadata row.
+   An existing logo already contains the venue name; the text fallback
+   becomes visible only when that logo is missing or fails to load. */
+html.workplace-embedded #wall #national #keirin-venues.venues[id] .horizontal-venue{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+ gap:2px;padding:1px 2px;box-sizing:border-box;overflow:hidden;align-items:stretch;
+}
+html.workplace-embedded #wall #national #keirin-venues.venues[id] .horizontal-venue.has-meeting-meta{
+ grid-template-rows:minmax(0,1fr) 14px;padding:1px 2px;
+}
+html.workplace-embedded #wall #national #keirin-venues.venues[id] .horizontal-venue>.venue-art{
+ grid-column:1;grid-row:1;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;
+}
+html.workplace-embedded #wall #national #keirin-venues.venues[id] .horizontal-venue>.venue-art img,
+html.workplace-embedded #wall #national #keirin-venues.venues[id] .horizontal-venue>.venue-art canvas{
+ width:100%;height:100%;max-width:100%;max-height:100%;min-height:0;object-fit:contain;transform:none;
+}
+html.workplace-embedded #wall #national #keirin-venues.venues[id] .horizontal-venue>.venue-info{
+ grid-column:1;grid-row:1;min-width:0;min-height:0;width:100%;overflow:hidden;
+}
+html.workplace-embedded #wall #national #keirin-venues.venues[id] .horizontal-venue:has(>.venue-art)>.venue-info{
+ display:none;
+}
+html.workplace-embedded #wall #national #keirin-venues.venues[id] .horizontal-venue>.meeting-meta{
+ position:static;grid-column:1;grid-row:2;width:100%;height:14px;line-height:14px;box-sizing:border-box;
+ font-size:11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
