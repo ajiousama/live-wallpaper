@@ -538,6 +538,46 @@ html.workplace-embedded #horse-venues .overseas-preview-card img{
  display:block;width:100%;height:100%;object-fit:contain;min-height:0;
 }
 .overseas-preview-note{font-size:10px;line-height:12px;color:#ffdf86;text-align:center;white-space:nowrap}
+
+/* On international race days, all three categories share a horizontal row.
+   Do not allocate an additional vertical band in the fixed-height horse panel. */
+html.workplace-embedded #wall #national #horse-venues.has-overseas-layout{
+ gap:5px;align-items:stretch;overflow:hidden;
+}
+html.workplace-embedded #wall #national #horse-venues.has-overseas-layout>.overseas-layout-band{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:14px minmax(0,1fr);
+ gap:2px;min-height:0;overflow:hidden;
+}
+html.workplace-embedded #wall #national #horse-venues.has-overseas-layout .band-label{
+ font-size:11px;line-height:14px;padding:0 3px;white-space:nowrap;justify-content:flex-start;
+}
+html.workplace-embedded #wall #national #horse-venues.has-overseas-layout .band-cards{
+ height:100%;min-height:0;gap:2px;align-items:stretch;
+}
+html.workplace-embedded #wall #national #horse-venues.has-overseas-layout .band-cards>.venue{
+ height:100%;min-height:0;min-width:0;max-height:none;overflow:hidden;
+}
+html.workplace-embedded #wall #national #horse-venues.has-overseas-layout .jra-simple .approved-jra{
+ grid-template-columns:34% minmax(0,1fr);padding:1px;gap:1px;
+}
+html.workplace-embedded #wall #national #horse-venues.has-overseas-layout .jra-simple .approved-jra strong{
+ font-size:clamp(10px,1.05vw,15px);white-space:nowrap;
+}
+html.workplace-embedded #wall #national #horse-venues.has-overseas-layout .overseas-day-local{
+ display:grid;grid-template-rows:minmax(0,1fr) 12px;padding:1px;gap:1px;
+}
+html.workplace-embedded #wall #national #horse-venues.has-overseas-layout .overseas-day-local>.venue-art{
+ min-height:0;width:100%;height:100%;grid-row:1;overflow:hidden;
+}
+html.workplace-embedded #wall #national #horse-venues.has-overseas-layout .overseas-day-local>.venue-info{
+ grid-row:1;min-height:0;overflow:hidden;
+}
+html.workplace-embedded #wall #national #horse-venues.has-overseas-layout .overseas-day-local:has(>.venue-art)>.venue-info,
+html.workplace-embedded #wall #national #horse-venues.has-overseas-layout .overseas-day-local>.meeting-meta{display:none}
+.overseas-local-label{grid-row:2;text-align:center;font-size:10px;line-height:12px;color:#fff;white-space:nowrap;overflow:hidden}
+html.workplace-embedded #wall #national #horse-venues.has-overseas-layout .overseas-preview-card{
+ grid-template-rows:minmax(0,1fr) 12px;
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="matsu-header" aria-label="本日の松山競輪発売案内"><strong id="matsu-header-label">🚴 本日の松山競輪発売案内</strong><div id="matsu-header-track"></div></div><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -743,7 +783,25 @@ function packedRows(active,cap,separateMidnight=false){
  });
 }
 function packedCapacity(g){return g==='boat'?10:g==='keirin'?9:9}
+
+function renderOverseasHorseBands(active){
+ const bands=sessionBands('horse',active);
+ return bands.map(b=>{
+  const band=node('div','','venue-band overseas-layout-band'),label=node('div',b.label,'band-label'),cards=node('div','','band-cards');
+  band.dataset.band=b.key;band.style.setProperty('--band-color',b.color);
+  cards.style.gridTemplateColumns='repeat('+Math.max(1,b.venues.length)+',minmax(0,1fr))';
+  cards.style.gridTemplateRows='minmax(0,1fr)';
+  const ordered=b.key==='local'?[...b.venues].sort((a,b)=>['🌅','☀️','🌙','⭐'].indexOf(a.mode)-['🌅','☀️','🌙','⭐'].indexOf(b.mode)):b.venues;
+  for(const v of ordered){
+   const c=card(v);
+   if(b.key==='local'){c.classList.add('overseas-day-local');c.append(node('div',[v.mode,norm(v.name)].filter(Boolean).join(' '),'overseas-local-label'))}
+   cards.append(c);
+  }
+  band.append(label,cards);return band;
+ });
+}
 function renderBands(g,active){
+ if(workplaceEmbedded&&g==='horse'&&active.some(v=>v.id.startsWith('overseas.')))return renderOverseasHorseBands(active);
  if(g==='boat'||g==='keirin')return packedRows(active,packedCapacity(g),workplaceEmbedded&&g==='keirin');
  const bands=sessionBands(g,active).map(b=>bandPlan(g,b));
  if(!bands.length)return active.map(card);
@@ -784,6 +842,14 @@ function fitVenuePanels(rows,now){
   root.style.gridAutoRows='minmax(0,1fr)';
   if(p.g==='auto'){root.style.gridTemplateColumns='repeat('+Math.max(1,Math.min(3,p.n))+',minmax(0,1fr))';root.style.gridTemplateRows='repeat('+Math.max(1,Math.ceil(p.n/3))+',minmax(0,1fr))';}
   root.dataset.count=String(p.n);root.dataset.compact=String(p.compact||p.bands.length>1);
+  if(p.g==='horse'){
+   const international=workplaceEmbedded&&p.bands.some(b=>b.key==='overseas');
+   root.classList.toggle('has-overseas-layout',international);
+   if(international){
+    root.style.gridTemplateColumns=p.bands.map(b=>'minmax(0,'+(b.key==='overseas'?2.2:Math.max(1,b.venues.length))+'fr)').join(' ');
+    root.style.gridTemplateRows='minmax(0,1fr)';
+   }
+  }
  }
  // Workplace panel geometry is determined solely by the viewport, never by
  // how many races are left. Only the cards inside each reserved panel change.
