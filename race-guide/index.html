@@ -235,6 +235,15 @@ html,body{background:#091217}
 #wall #national #horse-venues .jra-simple .approved-jra{grid-template-columns:32% minmax(0,1fr);gap:6px;padding:2px 8px}
 #wall #national #horse-venues .jra-simple .approved-jra strong{font-size:19px;font-weight:800;text-align:center}
 #wall #national #horse-venues .jra-simple .jra-landmark{display:none}
+
+/* Compact JRA strip: fixed short row, bounded venue widths. */
+#wall #national #horse-venues .venue-band[data-band="jra"]{align-items:stretch}
+#wall #national #horse-venues .venue-band[data-band="jra"] .band-cards{justify-content:start;gap:5px}
+#wall #national #horse-venues .jra-simple{padding:1px 2px;border-radius:3px}
+#wall #national #horse-venues .jra-simple .venue-art{border-radius:2px}
+#wall #national #horse-venues .jra-simple .approved-jra{grid-template-columns:44% minmax(0,1fr);gap:3px;padding:1px 4px}
+#wall #national #horse-venues .jra-simple .approved-jra strong{font-size:15px;font-weight:800;text-align:center}
+#wall #national #horse-venues .jra-simple .approved-jra .jra-head{max-width:100%;max-height:21px}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div><aside><h2>松山競輪場</h2><h3>本場開催</h3><div id="matsu" class="venues" style="flex:0;min-height:6vh"></div><h3>本日の場外発売</h3><p id="matsu-offsite">公式発売日程：取得中</p><h3>次回・月間開催予定</h3><p>公式日程：未接続</p><div class="spacer"></div><div class="ticker" id="mticker"></div></aside></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 function resizeWall(){document.documentElement.style.setProperty('--wall-scale',String(Math.min(.8,(innerHeight-24)/790,(innerWidth-24)/1180)));}resizeWall();addEventListener('resize',resizeWall);
@@ -354,6 +363,7 @@ function renderBands(g,active){
  return bands.map(b=>{
   const band=node('div','','venue-band'),label=node('div',b.label,'band-label'),cards=node('div','','band-cards');
   band.style.setProperty('--band-color',b.color);
+  band.dataset.band=b.key;
   if(b.key==='local'){
    cards.classList.add('local-packed');
    const lines=packedRows(b.venues,packedCapacity('horse'));
@@ -361,7 +371,7 @@ function renderBands(g,active){
    cards.style.gridTemplateRows='repeat('+Math.max(1,lines.length)+',minmax(0,1fr))';
    cards.append(...lines);
   }else{
-   cards.style.gridTemplateColumns='repeat('+Math.max(3,b.cols)+',minmax(0,1fr))';
+   cards.style.gridTemplateColumns='repeat('+Math.max(3,b.cols)+',minmax(0,150px))';
    cards.style.gridTemplateRows='repeat('+b.rows+',minmax(0,1fr))';
    cards.append(...b.venues.map(card));
   }
@@ -374,14 +384,15 @@ function fitVenuePanels(rows,now){
   return {g,n,...p,bands,packed,rows:bands.length?bands.reduce((a,b)=>a+b.rows,0):packed?Math.max(1,packedPlan(active,packedCapacity(g)).length):p.rows};
  });
  const board=el('national'),available=Math.max(0,board.clientHeight-34-24);
- const base=plans.map(p=>p.n?57:78),weights=plans.map(p=>p.n?p.rows:0);
+ const jraRows=p=>p.bands.filter(b=>b.key==='jra').reduce((sum,b)=>sum+b.rows,0);
+ const base=plans.map(p=>(p.n?57:78)+34*jraRows(p)),weights=plans.map(p=>p.n?Math.max(0,p.rows-jraRows(p)):0);
  const remaining=Math.max(0,available-base.reduce((a,b)=>a+b,0)),sum=weights.reduce((a,b)=>a+b,0)||1;
  for(const p of plans){
   const root=el(p.g+'-venues');if(!root)return;
   root.classList.toggle('grouped-venues',!!p.bands.length);
   root.classList.toggle('packed-sessions',p.g==='boat'||p.g==='keirin');
   root.style.gridTemplateColumns=p.bands.length||p.packed?'minmax(0,1fr)':'repeat('+p.cols+',minmax(0,1fr))';
-  root.style.gridTemplateRows=p.bands.length?p.bands.map(b=>'minmax(0,'+b.rows+'fr)').join(' '):'repeat('+p.rows+',minmax(0,1fr))';
+  root.style.gridTemplateRows=p.bands.length?p.bands.map(b=>b.key==='jra'?(30*b.rows)+'px':'minmax(0,'+b.rows+'fr)').join(' '):'repeat('+p.rows+',minmax(0,1fr))';
   root.style.gridAutoRows='minmax(0,1fr)';
   root.dataset.count=String(p.n);root.dataset.compact=String(p.compact||p.bands.length>1);
  }
