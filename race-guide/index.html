@@ -752,8 +752,9 @@ function payoutCombo(value){
  if(!numbers.length||!numbers.every(n=>Number.isInteger(Number(n))&&Number(n)>=1&&Number(n)<=20))return '';
  return numbers.map(n=>String.fromCodePoint(Number(n)<=10?0x2775+Number(n):0x24EB+Number(n)-11)).join('-');
 }
-function confirmedPayouts(g,r){
- const out=[],limit=g==='boat'?10000:100000;
+function payoutThreshold(g,venue){return g==='jra'||(g==='horse'&&String(venue?.channel||venue?.id||'').startsWith('jra.'))?100000:10000}
+function confirmedPayouts(g,r,venue){
+ const out=[],limit=payoutThreshold(g,venue);
  function add(kind,amount,combo){
   const amt=money(amount),c=payoutCombo(combo);if(amt<limit||!c)return;
   if(kind==='3連単'&&c.split('-').length!==3)return;
@@ -771,7 +772,7 @@ function payoutItems(g,venues){
   if(!/^(確定|終了)$/.test(race.status||''))continue;
   const name=v.name||v.venue,time=race.scheduled_time||race.time||v.race_meta?.[race.race]?.time||'';
   const m=String(time).match(/^(\d{1,2}):(\d{2})/),at=m?Number(m[1])*60+Number(m[2]):-1;
-  for(const {kind,amt,combo} of confirmedPayouts(g,race)){
+  for(const {kind,amt,combo} of confirmedPayouts(g,race,v)){
    const key=[name,race.race,kind,amt,combo].join('|');
    out.push({key,at,no:Number(race.race)||0,text:'本日 '+name+' '+race.race+'R '+combo+' '+kind+' '+amt.toLocaleString('ja-JP')+'円'});
   }
@@ -782,7 +783,7 @@ function previousPayoutItems(g,today,active){
  const d=resultData?.previous_high;
  if(!workplaceEmbedded||d?.date?.replace(/-/g,'')!==today||!d.source_date||d.source_date===today)return [];
  const activeNames=new Set(active.map(v=>norm(v.name)));
- return (d.items||[]).filter(p=>p.group===g&&activeNames.has(norm(p.name))&&Number(p.amount)>=(g==='boat'?10000:100000)).map(p=>({
+ return (d.items||[]).filter(p=>p.group===g&&activeNames.has(norm(p.name))&&Number(p.amount)>=payoutThreshold(p.group,p)).map(p=>({
   ...p,text:'昨日 '+p.name+' '+p.race+'R '+payoutCombo(p.combo)+' '+p.kind+' '+Number(p.amount).toLocaleString('ja-JP')+'円'
  })).filter(p=>payoutCombo(p.combo));
 }
