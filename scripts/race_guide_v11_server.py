@@ -44,7 +44,11 @@ def loop(key, func, interval):
             publish(key, func())
         except Exception as exc:
             error(key, exc)
-        time.sleep(max(15, interval - (time.monotonic() - started)))
+        with LOCK:
+            status = STATUS.get(key, {})
+            previous = CACHE.get(key, {}) if key == 'previous_high' else {}
+        retry = 30 if key == 'previous_high' and (not status.get('ok') or previous.get('coverage', {}).get('pending',0)>0) else interval
+        time.sleep(max(15, retry - (time.monotonic() - started)))
 def run_script(name, path, datekey):
     subprocess.run([sys.executable, str(ROOT / "scripts" / name)], cwd=ROOT, check=True, timeout=420)
     data = json.loads((ROOT / path).read_text(encoding="utf-8"))
@@ -556,6 +560,6 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 if __name__ == "__main__":
-    for key, func, interval in (("gamble", gamble, 180), ("jra", jra, 180), ("offsite", offsite, 900), ("auto", auto_meetings, 180), ("previous_high", previous_high, 1800)):
+    for key, func, interval in (("gamble", gamble, 180), ("jra", jra, 180), ("offsite", offsite, 900), ("auto", auto_meetings, 180), ("previous_high", previous_high, 300)):
         threading.Thread(target=loop, args=(key,func,interval), daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT","8080"))), Handler).serve_forever()
