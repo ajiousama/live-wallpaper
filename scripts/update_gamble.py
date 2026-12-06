@@ -573,13 +573,47 @@ def boat_pay_popularity(ymd: str) -> dict[tuple[str, int], str]:
     return out
 
 
+def boat_cancellations(ymd: str):
+    """Official daily status, scoped to each venue's own table row."""
+    url = f"https://www.boatrace.jp/owpc/pc/race/index?hd={ymd}"
+    try:
+        soup = BeautifulSoup(fetch(url), "html.parser")
+    except Exception as exc:
+        print("[BOAT] cancellation list unavailable:", exc)
+        return {}
+    out = {}
+    for row in soup.find_all("tr"):
+        codes = set()
+        for a in row.find_all("a", href=True):
+            q = parse_qs(urlparse(a["href"]).query)
+            for code in q.get("jcd", []):
+                if re.fullmatch(r"\d{2}", code):
+                    codes.add(code)
+        if len(codes) != 1:
+            continue
+        code = next(iter(codes))
+        for cell in row.find_all("td", recursive=False):
+            t = re.sub(r"\s+", "", unicodedata.normalize("NFKC", clean(cell)))
+            m = re.search(r"(\d{1,2})R以降(?:発売)?中止", t)
+            if m and 1 <= int(m[1]) <= 12:
+                out.setdefault(code,set()).update(range(int(m[1]),13))
+            elif re.fullmatch(r"(?:本日|全レース|開催|レース|発売)?中止", t):
+                out.setdefault(code,set()).update(range(1,13))
+            else:
+                m = re.fullmatch(r"(\d{1,2})R(?:発売)?中止",t)
+                if m and 1 <= int(m[1]) <= 12:
+                    out.setdefault(code,set()).add(int(m[1]))
+    print("[BOAT] official cancellations", {k:sorted(v) for k,v in out.items()})
+    return out
+
 def boat_results(ymd: str, target: dict, now_minutes: int, popularity_map: dict[tuple[str, int], str] | None = None):
     code = target["code"]
+    cancelled = set(target.get("cancelled_races", []))
     try:
         html = fetch(f"https://www.boatrace.jp/owpc/pc/race/resultlist?hd={ymd}&jcd={code}")
         soup = BeautifulSoup(html, "html.parser")
     except Exception:
-        return {**target,"event_name":target["fallback_event"],"grade":"","races":[],"last_time":"","active":True}
+        return {**target,"event_name":target["fallback_event"],"grade":"","races":[{"race":n,"status":"中止","scheduled_time":(target.get("race_meta") or {}).get(str(n),{}).get("time","")} for n in sorted(cancelled)],"last_time":"","active":True}
     event_name = boat_event_name(soup,target["fallback_event"])
     grade = boat_grade(event_name)
     race_types = {}
@@ -629,7 +663,7 @@ def boat_results(ymd: str, target: dict, now_minutes: int, popularity_map: dict[
             meta = (target.get("race_meta") or {}).get(str(no), {})
             races.append({
                 "race":no,
-                "status":"結果待ち" if final_done else "発走前",
+                "status":"中止" if no in cancelled else ("結果待ち" if final_done else "発走前"),
                 "order":[],
                 "payout":"",
                 "popularity":"",
@@ -797,7 +831,7 @@ def local_results_for_names(ymd: str, local_epg: list[dict], names: list[str], n
                 page_html = fetch(url)
             except Exception:
                 page_html = ""
-            if meta.get("cancelled") or (ymd=="20261206" and name=="高知" and no in (4,5)):
+            if meta.get("cancelled"):
                 races.append({"race":no,"race_name":meta.get("race_name") or r.get("race_name",""),"scheduled_time":start_time,"status":"中止","reason":"競走取り止め"})
                 continue
             if now_minutes >= (startm or 9999) and page_html:
@@ -1141,6 +1175,9 @@ def main():
 
     boats=[]
     boat_targets = boat_targets_today()
+    official_cancelled = boat_cancellations(ymd)
+    for target in boat_targets:
+        target["cancelled_races"] = sorted(official_cancelled.get(str(target["code"]).zfill(2), set()))
     boat_popularity = boat_pay_popularity(ymd)
     with ThreadPoolExecutor(max_workers=min(8,max(1,len(boat_targets)))) as ex:
         jobs=[ex.submit(boat_results,ymd,x,now_minutes,boat_popularity) for x in boat_targets]
