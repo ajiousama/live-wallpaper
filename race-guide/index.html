@@ -359,6 +359,18 @@ html.workplace-embedded #wall #national .session-line>.session-chunk:not(:last-c
 html.workplace-embedded #wall #national #boat-venues .session-line>.session-chunk:not(:last-child){
  margin-inline-end:7px;
 }
+
+/* Workplace: compact Matsuyama panel, larger auto race area; fixed across the day.
+   Keep all available sale-logo width and do not change the other three rows. */
+html.workplace-embedded #wall #national .bottom-pair{
+ grid-template-columns:minmax(0,60fr) minmax(0,40fr);
+}
+html.workplace-embedded #wall #national #matsuyama-today h2{
+ font-size:15px;line-height:18px;
+}
+html.workplace-embedded #wall #national #matsuyama-today .matsu-sale-logos{
+ flex:1 1 0;min-width:0;
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
