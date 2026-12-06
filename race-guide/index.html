@@ -607,8 +607,7 @@ function regionalItems(rows,facilities,now){
    if(!info.homeText.includes('未確認'))items.unshift('🚴 松山競輪場：'+info.homeText);
    unknown.unshift('松山競輪場');
   }
-  if(partial.length)items.push('一部未確認：'+partial.join('・'));
-  if(unknown.length)items.push('発売情報未確認：'+unknown.join('・'));
+  if(unknown.length||partial.length)items.push('発売情報未確認：'+[unknown.length?unknown.join('・'):'',partial.length?'一部のみ：'+partial.join('・'):''].filter(Boolean).join(' ／ '));
  }
  return items;
 }
