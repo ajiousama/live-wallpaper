@@ -591,6 +591,32 @@ html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-la
 html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-layout .overseas-layout-band>.band-cards{
  min-height:0;overflow:hidden;
 }
+
+/* International days: reserve a readable logo row, with no implicit narrow column. */
+html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-layout .band-cards>.overseas-day-local{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 16px;
+ align-items:stretch;justify-items:stretch;gap:2px;padding:2px;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-layout .overseas-day-local>.venue-art{
+ grid-column:1;grid-row:1;display:flex;align-items:center;justify-content:center;
+ width:100%;height:100%;min-width:0;min-height:0;max-width:none;max-height:none;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-layout .overseas-day-local>.venue-art img,
+html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-layout .overseas-day-local>.venue-art canvas{
+ width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;flex:0 1 auto;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-layout .overseas-day-local>.overseas-local-label{
+ grid-column:1;grid-row:2;font-size:12px;line-height:16px;text-align:center;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-layout .overseas-day-local>.venue-info{
+ grid-column:1;grid-row:1;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-layout .overseas-day-local .horse-mark-label{
+ width:100%;height:100%;min-height:0;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-layout .overseas-day-local .horse-mark-label strong{
+ font-size:clamp(12px,1.25vw,19px);
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="matsu-header" aria-label="本日の松山競輪発売案内"><strong id="matsu-header-label">🚴 本日の松山競輪発売案内</strong><div id="matsu-header-track"></div></div><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -862,7 +888,7 @@ function fitVenuePanels(rows,now){
     // The legacy grouped-venues class forces a single column with !important.
     // Remove it for the horizontal layout and explicitly set the track sizes.
     root.classList.remove('grouped-venues');
-    root.style.setProperty('grid-template-columns',p.bands.map(b=>'minmax(0,'+(b.key==='overseas'?2.2:Math.max(1,b.venues.length))+'fr)').join(' '),'important');
+    root.style.setProperty('grid-template-columns',p.bands.map(b=>'minmax(0,'+(b.key==='overseas'?1.6:b.key==='local'?Math.max(1,b.venues.length)*1.18:Math.max(1,b.venues.length))+'fr)').join(' '),'important');
     root.style.setProperty('grid-template-rows','minmax(0,1fr)','important');
     root.style.gridAutoFlow='column';
    }else{
@@ -873,7 +899,7 @@ function fitVenuePanels(rows,now){
  // Workplace panel geometry is determined solely by the viewport, never by
  // how many races are left. Only the cards inside each reserved panel change.
  board.style.gridTemplateRows=workplaceEmbedded
-  ?'minmax(0,1fr) minmax(0,calc((100% - 94px - 16px)/3.35 - 28px)) minmax(0,1.35fr) 88px 34px'
+  ?(plans.some(p=>p.g==='horse'&&p.bands.some(b=>b.key==='overseas'))?'minmax(0,1fr) minmax(0,calc((100% - 94px - 16px)/3.35 + 8px)) minmax(0,1.35fr) 88px 34px':'minmax(0,1fr) minmax(0,calc((100% - 94px - 16px)/3.35 - 28px)) minmax(0,1.35fr) 88px 34px')
   :plans.map((p,i)=>Math.floor(base[i]+remaining*weights[i]/sum)+'px').join(' ')+' 34px';
 }
 
