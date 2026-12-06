@@ -310,6 +310,14 @@ html.workplace-embedded #wall #national .matsu-sale-line>strong{align-self:cente
 html.workplace-embedded #wall #national .matsu-sale-line>span{align-self:center}
 
 #wall #national .ticker.cancellation-alert{background:#941e24;color:#fff;font-weight:1000;box-shadow:inset 0 0 0 1px #ff7272}
+
+/* The late-night workplace layout must preserve signboard proportions. */
+html.workplace-embedded #wall #national{align-content:start}
+html.workplace-embedded #wall #national .session-chunk>.venue{max-height:100px;align-self:start;width:100%}
+html.workplace-embedded #wall #national .venue-band .band-cards .venue{max-height:100px;align-self:start}
+html.workplace-embedded #wall #national .session-chunk>.venue .venue-art{min-height:0}
+html.workplace-embedded #wall #national .venues .warning{font-size:15px;line-height:19px;align-self:center;min-height:19px;white-space:normal}
+html.workplace-embedded #wall #national section:not(#regional){flex-shrink:0}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -470,7 +478,14 @@ function fitVenuePanels(rows,now){
   if(p.g==='auto'){root.style.gridTemplateColumns='repeat('+Math.max(1,Math.min(3,p.n))+',minmax(0,1fr))';root.style.gridTemplateRows='repeat('+Math.max(1,Math.ceil(p.n/3))+',minmax(0,1fr))';}
   root.dataset.count=String(p.n);root.dataset.compact=String(p.compact||p.bands.length>1);
  }
- board.style.gridTemplateRows=plans.map((p,i)=>Math.floor(base[i]+remaining*weights[i]/sum)+'px').join(' ')+' 34px';
+ const heights=plans.map((p,i)=>{
+  const h=base[i]+remaining*weights[i]/sum;
+  if(!workplaceEmbedded)return Math.floor(h);
+  // Never give a single surviving meeting every pixel released by completed sports.
+  const cap=p.g==='auto'?Math.max(base[i],saleCount?148:120):p.n?base[i]+96*weights[i]:base[i];
+  return Math.floor(Math.min(h,cap));
+ });
+ board.style.gridTemplateRows=heights.map(h=>h+'px').join(' ')+' 34px';
 }
 
 function render(){el('clock').textContent=jst.format(new Date());let now=Date.now(),today=day(new Date()),root=el('national');if(!root.children.length){for(let [id,label,color] of groups){let s=node('section');s.style.setProperty('--accent',color);let h=node('h2',label,'session-heading');if(id==='boat'||id==='keirin'){let legend=node('span','','session-legend');legend.id=id+'-legend';h.append(legend)}s.append(h);let v=node('div','','venues');v.id=id+'-venues';let t=node('div','','ticker');t.id=id+'-ticker';s.append(v,t);if(id==='auto'){let bottom=node('div','','bottom-pair');bottom.append(s);let home=node('section','','matsuyama-today');home.id='matsuyama-today';home.append(node('h2','🚴 本日の松山競輪場'));let info=node('div','','matsuyama-info');info.id='matsu-info';let homeLine=node('div','','ticker');homeLine.id='matsu-ticker';home.append(info,homeLine);bottom.append(home);root.append(bottom)}else root.append(s)}let r=node('section');r.id='regional';r.append(node('strong','近隣発売案内'));let t=node('div','','ticker');t.id='regional-ticker';r.append(t);root.append(r)}
