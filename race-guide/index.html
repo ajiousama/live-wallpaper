@@ -467,6 +467,10 @@ html.workplace-embedded #wall #national #keirin-venues.venues[id] .horizontal-ve
 html.workplace-embedded #wall #national #keirin-venues.venues[id] .horizontal-venue>.meeting-meta{
  height:17px;line-height:17px;font-size:13px;letter-spacing:0;
 }
+
+html.workplace-embedded #wall #national #keirin-venues.venues[id] .horizontal-venue>.meeting-meta{
+ font-size:clamp(10px,1.15vw,13px);letter-spacing:-.025em;
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -531,7 +535,7 @@ function meetingLabels(v){
   return [displayGrade,stage].filter(Boolean);
  }return [grade,day,final?(v.group==='boat'||v.group==='auto'?'優勝戦':'決勝'):''].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
 }
-function decorateCard(n,v){const labels=meetingLabels(v);if(labels.length){const meta=node('div',labels.join(v.group==='keirin'?'　':' · '),'meeting-meta');n.append(meta);n.classList.add('has-meeting-meta')}if(v.group==='keirin'&&norm(v.name)==='松山')n.classList.add('home-venue');return n}
+function decorateCard(n,v){const labels=meetingLabels(v);if(workplaceEmbedded&&v.group==='keirin')labels.unshift(norm(v.name).replace(/競輪場$|競輪$/g,''));if(labels.length){const meta=node('div',labels.join(v.group==='keirin'?'　':' · '),'meeting-meta');n.append(meta);n.classList.add('has-meeting-meta')}if(v.group==='keirin'&&norm(v.name)==='松山')n.classList.add('home-venue');return n}
 function card(v){
  const n=node('div','','venue historic-venue horizontal-venue');
  const name=norm(v.name).replace(/競輪場$|競馬場$|競輪$|競馬$/g,'').replace('京都向日町','向日町').replace(/^伊東$/,'伊東温泉').replace(/^かわさき$/,'川崎');
