@@ -312,7 +312,7 @@ html.workplace-embedded #wall #national .matsu-sale-line>span{align-self:center}
 #wall #national .ticker.cancellation-alert{background:#941e24;color:#fff;font-weight:1000;box-shadow:inset 0 0 0 1px #ff7272}
 
 /* The late-night workplace layout must preserve signboard proportions. */
-html.workplace-embedded #wall #national{align-content:stretch;grid-template-rows:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr) 60px 34px}
+html.workplace-embedded #wall #national{align-content:stretch;grid-template-rows:minmax(0,1fr) minmax(0,calc((100% - 94px - 16px)/3.35 - 28px)) minmax(0,1.35fr) 88px 34px}
 html.workplace-embedded #wall #national .session-chunk>.venue{max-height:100px;align-self:start;width:100%}
 html.workplace-embedded #wall #national .venue-band .band-cards .venue{max-height:100px;align-self:start}
 html.workplace-embedded #wall #national .session-chunk>.venue .venue-art{min-height:0}
@@ -406,6 +406,18 @@ html.workplace-embedded #wall #national #auto-venues.venues[id]{
 }
 html.workplace-embedded #wall #national #auto-venues.venues[id]>.venue{max-height:34px;height:100%}
 html.workplace-embedded #wall #national #auto-ticker{grid-column:1/-1;grid-row:2;height:16px;line-height:16px;font-size:12px}
+
+/* Workplace: transfer 28px of the horse row to auto, keep the other
+   race boards' allocation fixed. Auto now has room for full logo tiles. */
+html.workplace-embedded #wall #national section:has(>#auto-venues){
+ grid-template-columns:110px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 18px;
+}
+html.workplace-embedded #wall #national #auto-venues.venues[id]>.venue{
+ max-height:60px;height:100%;
+}
+html.workplace-embedded #wall #national #auto-ticker{
+ height:18px;line-height:18px;
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -572,7 +584,7 @@ function fitVenuePanels(rows,now){
  // Workplace panel geometry is determined solely by the viewport, never by
  // how many races are left. Only the cards inside each reserved panel change.
  board.style.gridTemplateRows=workplaceEmbedded
-  ?'minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr) 60px 34px'
+  ?'minmax(0,1fr) minmax(0,calc((100% - 94px - 16px)/3.35 - 28px)) minmax(0,1.35fr) 88px 34px'
   :plans.map((p,i)=>Math.floor(base[i]+remaining*weights[i]/sum)+'px').join(' ')+' 34px';
 }
 
