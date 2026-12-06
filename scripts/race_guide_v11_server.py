@@ -433,7 +433,7 @@ def high_payouts(group,name,races):
             entries.append(("3連単",r.get("trifecta") or r.get("payout"),r.get("order")))
         for kind,amount,combo in entries:
             amt=norm(amount or "").replace(",","").removesuffix("円").lstrip("¥￥")
-            if not amt.isdigit() or int(amt)<100000:
+            if not amt.isdigit() or int(amt)<(10000 if group=="boat" else 100000):
                 continue
             nums=[str(n) for n in combo] if isinstance(combo,list) else re.findall(r"\d+",norm(combo or ""))
             if not nums or not all(n.isdigit() and 1<=int(n)<=20 for n in nums):
@@ -477,7 +477,12 @@ def previous_venue(group,v,today,yesterday):
         code=v.get("code") or ug.KEIRIN_CODES.get(name)
         if not code:return None
         prior=ug.keirin_meta(yesterday,{"venue":name})
-        if not prior.get("meeting_day") or not prior.get("last_confirmed"):return None
+        prior_day=norm(prior.get("meeting_day",""))
+        if not prior_day or not prior.get("last_confirmed"):return None
+        def ordinal(d):
+            return 1 if d=="初日" else int(d[:-2]) if re.fullmatch(r"\d+日目",d) else None
+        a,b=ordinal(day),ordinal(prior_day)
+        if a is not None and b is not None and a!=b+1:return []
         result=ug.fill_keirin_results(yesterday,[prior],1800)
         races=result[0].get("races",[]) if result else []
         if not races or any(r.get("status")!="確定" for r in races):return None
