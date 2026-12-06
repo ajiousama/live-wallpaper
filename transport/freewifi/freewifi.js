@@ -24,12 +24,14 @@
   const shiftPage = {id:'shift-screen', shift:true, duration:30000, title:'勤務予定・本日／翌日'};
   const rawPages = companyPc
     ? [...transportPages,cinemaPage,shiftPage]
-    : [...transportPages,cinemaPage,{id:'gamble-screen', gamble:true, duration:20000, title:'ギャンブル'}];
+    : [...transportPages,cinemaPage,{id:'gamble-screen', gamble:true, duration:20000, title:'ギャンブル'},{id:'race-guide-screen', raceGuide:true, duration:30000, title:'公営競技総合開催案内'}];
   const pages = rawPages.map((p,i)=>({...p,label:`${String(i+1).padStart(2,'0')} / ${String(rawPages.length).padStart(2,'0')}　${p.title}`}));
 
   const TRANSPORT_IDS = ['panel-rail','panel-air','panel-bus','panel-port'];
   const gambleScreen = document.getElementById('gamble-screen');
   const gambleFrame = document.getElementById('gamble-frame');
+  const raceGuideScreen = document.getElementById('race-guide-screen');
+  const raceGuideFrame = document.getElementById('race-guide-frame');
   const shiftScreen = document.getElementById('shift-screen');
   const cinemaScreen = document.getElementById('cinema-screen');
   const cinemaFrame = document.getElementById('cinema-frame');
@@ -86,7 +88,7 @@
 
   function scanFullTickerCycles() {
     const page=pages[pageIndex];
-    if(!page || page.cinema || page.shift || page.gamble) return;
+    if(!page || page.cinema || page.shift || page.gamble || page.raceGuide) return;
     const panel=document.getElementById(page.id);
     if(!panel || !panel.classList.contains('freewifi-active')) return;
     const activeRoot=[panel];
@@ -205,7 +207,7 @@
     // The large hero title must follow the ACTUAL visible board, not the
     // initial HTML placeholder. JR north/south are both departures.
     const heroDirection = document.querySelector('.transport-hero-title h1 span');
-    if(heroDirection && !page.cinema && !page.gamble){
+    if(heroDirection && !page.cinema && !page.gamble && !page.raceGuide){
       const inbound = page.id !== 'panel-rail' && page.mode === 1;
       heroDirection.textContent = inbound ? 'ARRIVALS' : 'DEPARTURES';
     }
@@ -231,12 +233,17 @@
       gambleScreen.classList.toggle('freewifi-active', !!page.gamble);
     }
 
+    if(raceGuideScreen){
+      raceGuideScreen.hidden = !page.raceGuide;
+      raceGuideScreen.classList.toggle('freewifi-active', !!page.raceGuide);
+      if(page.raceGuide && raceGuideFrame && !raceGuideFrame.hasAttribute('src')) raceGuideFrame.src='../../race-guide/';
+    }
     syncJrLed(page);
     const isAir = page.id === 'panel-air' && !page.gamble;
     document.body.classList.toggle('air-board-page', isAir);
     document.body.classList.toggle('air-board-arrival', isAir && page.mode === 1);
 
-    if(!page.gamble && !page.cinema && !page.shift){
+    if(!page.gamble && !page.cinema && !page.shift && !page.raceGuide){
       const controller = ui();
       if(controller && typeof controller.setMode === 'function'){
         // The transport renderer may fail on one record. Never allow that

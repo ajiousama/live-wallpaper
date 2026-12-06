@@ -3116,3 +3116,9 @@ body.freewifi-tv.air-board-page #air-note .air-bottom-livery-notice{
 @media (prefers-reduced-motion: reduce) {
   .special-aircraft-confirmed, .special-aircraft-possible { animation: none; }
 }
+
+/* Web-only page 11, preserve the shared header and existing workplace rotation. */
+body.freewifi-tv .race-guide-screen{position:absolute;inset:84px 0 0;z-index:70;background:#09111c;min-height:0}
+body.freewifi-tv .race-guide-screen[hidden]{display:none!important}
+body.freewifi-tv .race-guide-screen.freewifi-active{display:block!important}
+body.freewifi-tv .race-guide-screen iframe{width:100%;height:100%;display:block;border:0;background:#09111c}
