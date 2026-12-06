@@ -235,10 +235,14 @@ def association_meeting(url,today):
     index=(today.date()-start).days
     day_count=(end-start).days+1
     results={}
+    bts_rows=0
+    invalid=set()
     for tr in soup.find_all("tr"):
         cells=tr.find_all(["th","td"],recursive=False)
         for i,cell in enumerate(cells):
             name=norm(cell.get_text(" ",strip=True))
+            if name.startswith("BTS"):
+                bts_rows+=1
             if name not in {"BTS朝倉","BTSまるがめ","BTS西予"}:
                 continue
             vals=[]
@@ -248,10 +252,18 @@ def association_meeting(url,today):
                     v=norm("".join(img.get("alt","") for img in c.find_all("img")))
                 vals.extend([v]*int(c.get("colspan",1)))
             if len(vals)!=day_count:
+                invalid.add(name)
                 continue
             val=vals[index]
             if val in {"○","〇","◎","◇","●","♪○","♪●","▼○","▼●","-","−","ー"}:
                 results[name]=val not in {"-","−","ー"}
+            else:
+                invalid.add(name)
+    # Omission from a valid participant list is distinct from an unreadable row.
+    if bts_rows>=5 and "場間場外発売参加予定" in t and "発売なし" in t:
+        for name in ("BTS朝倉","BTSまるがめ","BTS西予"):
+            if name not in invalid and name not in results:
+                results[name]=False
     return venue,results
 
 def association_boat_sales(facilities):
@@ -276,7 +288,8 @@ def association_boat_sales(facilities):
     # Never mark a facility fully verified from a partial meeting list.
     with LOCK:
         g=CACHE.get("gamble")
-    expected={norm(v.get("name","")) for v in g.get("boats",[]) if v.get("name")} if g and norm(g.get("date","")).replace("-","")==ymd() else set()
+    expected={norm(v.get("name","")).removeprefix("ボートレース").removeprefix("BOATRACE").removesuffix("競艇場") for v in g.get("boats",[]) if v.get("name")} if g and norm(g.get("date","")).replace("-","")==ymd() else set()
+    print("boat association expected",sorted(expected),"records",sorted({v for v,_ in records}),flush=True)
     for f in facilities:
         if f["name"] not in {"BTS朝倉","BTSまるがめ","BTS西予"} or f["status"]=="verified_row":
             continue
@@ -285,7 +298,7 @@ def association_boat_sales(facilities):
             continue
         sales=[v for v in BOAT_NAMES if known.get(v)]
         complete=bool(expected) and expected.issubset(known)
-        f.update(status="verified_row" if complete else "partial",sales=sales,source=url,checked_venues=sorted(known),expected_venues=sorted(expected))
+        f.update(status="verified_row" if complete else "partial",sales=sales,source=url,checked_venues=sorted(known),expected_venues=sorted(expected),missing_venues=sorted(expected-set(known)),verification="official_participation_schedule")
     print("boat association matched",len(records),[(f["name"],f["status"],f["sales"]) for f in facilities if f["group"]=="boat"],flush=True)
 
 def asakura_sales(soup, today):
