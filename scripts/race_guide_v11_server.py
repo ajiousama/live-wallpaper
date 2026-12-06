@@ -437,7 +437,7 @@ def high_payouts(group,name,races):
             entries.append(("3連単",r.get("trifecta") or r.get("payout"),r.get("order")))
         for kind,amount,combo in entries:
             amt=norm(amount or "").replace(",","").removesuffix("円").lstrip("¥￥")
-            if not amt.isdigit() or int(amt)<(10000 if group=="boat" else 100000):
+            if not amt.isdigit() or int(amt)<(100000 if group=="jra" else 10000):
                 continue
             nums=[str(n) for n in combo] if isinstance(combo,list) else re.findall(r"\d+",norm(combo or ""))
             if not nums or not all(n.isdigit() and 1<=int(n)<=20 for n in nums):
