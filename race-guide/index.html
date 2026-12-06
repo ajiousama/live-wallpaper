@@ -578,6 +578,19 @@ html.workplace-embedded #wall #national #horse-venues.has-overseas-layout .overs
 html.workplace-embedded #wall #national #horse-venues.has-overseas-layout .overseas-preview-card{
  grid-template-rows:minmax(0,1fr) 12px;
 }
+
+/* Override legacy grouped-venues single-column rules, including the 9-card
+   descendant-count selectors. All category bands occupy the same grid row. */
+html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-layout{
+ display:grid;grid-auto-flow:column;align-content:stretch;align-items:stretch;
+ min-width:0;min-height:0;gap:5px;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-layout>.overseas-layout-band{
+ grid-row:1;min-height:0;height:100%;box-sizing:border-box;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-layout .overseas-layout-band>.band-cards{
+ min-height:0;overflow:hidden;
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="matsu-header" aria-label="本日の松山競輪発売案内"><strong id="matsu-header-label">🚴 本日の松山競輪発売案内</strong><div id="matsu-header-track"></div></div><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -846,8 +859,14 @@ function fitVenuePanels(rows,now){
    const international=workplaceEmbedded&&p.bands.some(b=>b.key==='overseas');
    root.classList.toggle('has-overseas-layout',international);
    if(international){
-    root.style.gridTemplateColumns=p.bands.map(b=>'minmax(0,'+(b.key==='overseas'?2.2:Math.max(1,b.venues.length))+'fr)').join(' ');
-    root.style.gridTemplateRows='minmax(0,1fr)';
+    // The legacy grouped-venues class forces a single column with !important.
+    // Remove it for the horizontal layout and explicitly set the track sizes.
+    root.classList.remove('grouped-venues');
+    root.style.setProperty('grid-template-columns',p.bands.map(b=>'minmax(0,'+(b.key==='overseas'?2.2:Math.max(1,b.venues.length))+'fr)').join(' '),'important');
+    root.style.setProperty('grid-template-rows','minmax(0,1fr)','important');
+    root.style.gridAutoFlow='column';
+   }else{
+    root.style.removeProperty('grid-auto-flow');
    }
   }
  }
