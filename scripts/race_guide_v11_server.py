@@ -530,6 +530,76 @@ def previous_high():
     print("previous high",yesterday,"items",len(items),"groups",{g:sum(x["group"]==g for x in items) for g in ("keirin","boat","horse","auto")},"checked",len(PREVIOUS_CACHE),"pending",sum(key not in PREVIOUS_CACHE for key,_,_ in jobs),flush=True)
     return {"date":today,"source_date":yesterday,"items":items,"coverage":{"checked":len(PREVIOUS_CACHE),"pending":sum(key not in PREVIOUS_CACHE for key,_,_ in jobs),"groups":["keirin","boat","horse"]}}
 
+
+# Read the home and offsite rows of the official Matsuyama calendar.
+# KST is the meeting start date in the calendar's KEIRIN.JP programme links.
+def matsuyama_calendar_entries(soup,today):
+    entries={}
+    for table in soup.find_all("table"):
+        if "本場開催" not in norm(table.get_text(" ",strip=True)) or "場外開催" not in norm(table.get_text(" ",strip=True)):
+            continue
+        section=None
+        for tr in table.find_all("tr"):
+            cells=tr.find_all(["th","td"],recursive=False)
+            if not cells:continue
+            label=norm(cells[0].get_text(" ",strip=True))
+            if "本場開催" in label:section="home"
+            elif "場外開催" in label and "サテライト" not in label:section="offsite"
+            elif "サテライト" in label:section=None
+            if section is None:continue
+            for a in tr.find_all("a",href=True):
+                href=a["href"]
+                c=re.search(r"[?&]KCD=(\d{2})(?:&|$)",href,re.I)
+                d=re.search(r"[?&]KST=(\d{8})(?:&|$)",href,re.I)
+                if not c or not d:continue
+                start=d[1]
+                if not today<start<=(datetime.strptime(today,"%Y%m%d")+timedelta(days=62)).strftime("%Y%m%d"):continue
+                raw=unicodedata.normalize("NFKC",a.get_text(" ",strip=True))
+                grade=re.search(r"(?:GIII|GII|GI|G[123]|FII|FI|F[12]|GP)(?![A-Z0-9])",raw,re.I)
+                if not grade:continue
+                g={"GI":"GⅠ","GII":"GⅡ","GIII":"GⅢ","FI":"FⅠ","FII":"FⅡ","G1":"GⅠ","G2":"GⅡ","G3":"GⅢ","F1":"FⅠ","F2":"FⅡ"}.get(grade[0].upper(),grade[0].upper())
+                name=raw[:grade.start()].strip()
+                if not name:continue
+                attrs=" ".join(str(i.get("alt","")) for i in a.find_all("img"))
+                detail=raw[grade.end():].strip()
+                mode="ミッドナイト" if "ミッドナイト" in detail+attrs else "モーニング" if "モーニング" in detail+attrs else "ナイター" if "ナイター" in detail+attrs else ""
+                title=re.sub(r"^(?:昼開催|モーニング|ナイター|ミッドナイト|ガールズ|\s)+","",detail).strip()
+                if title and norm(title)==norm(name):title=""
+                entries[(section,c[1],start)]={"kind":section,"code":c[1],"start":start,"name":name,"grade":g,"mode":mode,"title":title}
+    return list(entries.values())
+
+def matsuyama_upcoming():
+    today=ymd()
+    source="https://www.matsuyamakeirin.jp/race/"
+    entries=matsuyama_calendar_entries(get_soup(source),today)
+    if not entries:raise ValueError("no future Matsuyama calendar links verified")
+    selected=[]
+    for kind in ("home","offsite"):
+        group=sorted((e for e in entries if e["kind"]==kind),key=lambda e:e["start"])
+        if group:selected.extend(e for e in group if e["start"]==group[0]["start"])
+    known={("85","20261210"):("九十九島賞争奪戦","20261213"),("75","20261218"):("RNC杯","20261220")}
+    for e in selected:
+        k=(e["code"],e["start"])
+        if k in known:
+            e["title"],e["end"]=known[k]
+            e["title_source"]="confirmed December 2026 race programme"
+            continue
+        # The calendar may list only a generic label. Resolve the dated race programme.
+        try:
+            html=ug.fetch("https://keirin.netkeiba.com/race/entry/?race_id="+e["start"]+e["code"]+"01")
+            venue=next((n for n,c in ug.KEIRIN_CODES.items() if c==e["code"]),e["name"])
+            title=ug.keirin_event_name(venue,html)
+            if title:
+                e["title"]=title
+                e["title_source"]="dated netkeirin race programme"
+        except Exception as exc:
+            print("matsuyama title",e["name"],str(exc)[:100],flush=True)
+        if not e.get("title") or re.fullmatch(r"高松F(?:II|I|[12])モーニングin松山",e.get("title",""),re.I):
+            e["title"]=""
+            e["title_status"]="unverified"
+    print("matsuyama upcoming",[(e["kind"],e["name"],e["start"],e["title"]) for e in selected],flush=True)
+    return {"date":today,"source":source,"items":selected}
+
 def current(key):
     data = CACHE.get(key)
     if data and str(data.get("date", "")).replace("-", "") == ymd():
@@ -544,7 +614,7 @@ class Handler(BaseHTTPRequestHandler):
             elif path in ("/data.json", "/gamble/data.json"):
                 data = current("gamble")
                 if data:
-                    data = {**data, "jra": current("jra"), "offsite": current("offsite"), "source_status": STATUS, "previous_high": current("previous_high"), "auto": current("auto") or {"status": "unverified", "venues": []}}
+                    data = {**data, "jra": current("jra"), "offsite": current("offsite"), "source_status": STATUS, "previous_high": current("previous_high"), "matsuyama_upcoming": current("matsuyama_upcoming"), "auto": current("auto") or {"status": "unverified", "venues": []}}
             elif path == "/jra/data.json":
                 data = current("jra")
             elif path == "/offsite/data.json":
@@ -562,6 +632,6 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 if __name__ == "__main__":
-    for key, func, interval in (("gamble", gamble, 180), ("jra", jra, 180), ("offsite", offsite, 900), ("auto", auto_meetings, 180), ("previous_high", previous_high, 300)):
+    for key, func, interval in (("gamble", gamble, 180), ("jra", jra, 180), ("offsite", offsite, 900), ("auto", auto_meetings, 180), ("previous_high", previous_high, 300), ("matsuyama_upcoming", matsuyama_upcoming, 3600)):
         threading.Thread(target=loop, args=(key,func,interval), daemon=True).start()
     ThreadingHTTPServer(("0.0.0.0", int(os.environ.get("PORT","8080"))), Handler).serve_forever()
