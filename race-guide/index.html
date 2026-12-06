@@ -371,6 +371,18 @@ html.workplace-embedded #wall #national #matsuyama-today h2{
 html.workplace-embedded #wall #national #matsuyama-today .matsu-sale-logos{
  flex:1 1 0;min-width:0;
 }
+
+/* Workplace page 11: Matsuyama belongs to the existing regional ticker.
+   Auto uses the entire fourth row. Keep its cards in signboard proportions. */
+html.workplace-embedded #wall #national #auto-venues.venues[id]{
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;align-content:start;
+}
+html.workplace-embedded #wall #national #auto-venues.venues[id]>.venue{
+ max-height:78px;align-self:start;min-height:0;
+}
+html.workplace-embedded #wall #national #auto-venues.venues[id] .warning{
+ grid-column:1/-1;
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -541,11 +553,24 @@ function fitVenuePanels(rows,now){
   :plans.map((p,i)=>Math.floor(base[i]+remaining*weights[i]/sum)+'px').join(' ')+' 34px';
 }
 
-function render(){el('clock').textContent=jst.format(new Date());let now=Date.now(),today=day(new Date()),root=el('national');if(!root.children.length){for(let [id,label,color] of groups){let s=node('section');s.style.setProperty('--accent',color);let h=node('h2',label,'session-heading');if(id==='boat'||id==='keirin'){let legend=node('span','','session-legend');legend.id=id+'-legend';h.append(legend)}s.append(h);let v=node('div','','venues');v.id=id+'-venues';let t=node('div','','ticker');t.id=id+'-ticker';s.append(v,t);if(id==='auto'){let bottom=node('div','','bottom-pair');bottom.append(s);let home=node('section','','matsuyama-today');home.id='matsuyama-today';home.append(node('h2','🚴 本日の松山競輪場'));let info=node('div','','matsuyama-info');info.id='matsu-info';let homeLine=node('div','','ticker');homeLine.id='matsu-ticker';home.append(info,homeLine);bottom.append(home);root.append(bottom)}else root.append(s)}let r=node('section');r.id='regional';r.append(node('strong','近隣発売案内'));let t=node('div','','ticker');t.id='regional-ticker';r.append(t);root.append(r)}
-let off=latestOffsite(today), facilities=off?.date?.replace(/-/g,'')===today?off.facilities||[]:[];let saleText=f=>f.closed?'休館日':f.status==='verified_row'&&Array.isArray(f.sales)?(f.sales.length?f.sales.join('・'):'発売なし'):f.status==='partial'&&f.sales?.length?f.sales.join('・')+'（その他未確認）':'発売情報未確認';ticker(el('regional-ticker'),facilities.filter(f=>f.name!=='松山競輪場').map(f=>({keirin:'🚴',boat:'🚤',horse:'🏇',auto:'🏍'}[f.group]||'')+f.name+'：'+saleText(f)).join('　◆　')||'近隣施設の発売情報：取得中／未確認');
+function render(){el('clock').textContent=jst.format(new Date());let now=Date.now(),today=day(new Date()),root=el('national');if(!root.children.length){for(let [id,label,color] of groups){let s=node('section');s.style.setProperty('--accent',color);let h=node('h2',label,'session-heading');if(id==='boat'||id==='keirin'){let legend=node('span','','session-legend');legend.id=id+'-legend';h.append(legend)}s.append(h);let v=node('div','','venues');v.id=id+'-venues';let t=node('div','','ticker');t.id=id+'-ticker';s.append(v,t);if(id==='auto'&&!workplaceEmbedded){let bottom=node('div','','bottom-pair');bottom.append(s);let home=node('section','','matsuyama-today');home.id='matsuyama-today';home.append(node('h2','🚴 本日の松山競輪場'));let info=node('div','','matsuyama-info');info.id='matsu-info';let homeLine=node('div','','ticker');homeLine.id='matsu-ticker';home.append(info,homeLine);bottom.append(home);root.append(bottom)}else root.append(s)}let r=node('section');r.id='regional';r.append(node('strong','近隣発売案内'));let t=node('div','','ticker');t.id='regional-ticker';r.append(t);root.append(r)}
+let off=latestOffsite(today), facilities=off?.date?.replace(/-/g,'')===today?off.facilities||[]:[];
 let rows=stressMode?stressRows():combined(today);if(stressMode){el('status').textContent='負荷試験：44場（架空開催）';el('national').dataset.test='true';document.querySelector('h1').textContent='公営競技総合開催案内｜44場 TEST';}fitVenuePanels(rows,now);for(let [g] of groups){let all=rows.filter(v=>v.group===g),active=all.filter(v=>!v.confirmed&&(v.end>now||v.pending)),vroot=el(g+'-venues');let key=JSON.stringify([active,failed,!!data,data?.date,resultData?.date,resultData?.auto?.status]);if(vroot.dataset.key!==key){vroot.dataset.key=key;vroot.replaceChildren(...renderBands(g,active));let legend=el(g+'-legend');if(legend){legend.replaceChildren(...sessionBands(g,active).map(b=>{let item=node('span',b.label+' '+b.venues.length);item.style.setProperty('--session-color',b.color);return item}))}if(!active.length)vroot.append(node('div',g==='auto'&&resultData?.auto?.status==='not_implemented'?'開催・結果取得：未接続':failed&&!resultData?'取得異常':!data||data.date!==today?'本日データ取得中':all.length?(all.every(v=>v.confirmed)?'本日の開催は終了しました':'掲載レース終了（開催終了未確認）'):'開催情報未確認','warning'))}let races=active.flatMap(v=>v.races.filter(r=>r.at>now&&!r.finished).map(r=>({...r,name:emoji(v.id)+norm(v.name)}))).sort((a,b)=>a.at-b.at);const nextText=races.map(r=>r.name+' '+r.no+'R '+r.time+r.kind).join('　◆　');const cancelled=all.flatMap(v=>v.races.filter(r=>r.cancelled).map(r=>norm(v.name)+' '+r.no+'R 中止'));const cancellationText=cancelled.length?'⚠ 競走中止情報　'+cancelled.join('　◆　'):'';const payoutText=alertText(g)||todayPayoutText(g,today);const showPayout=!!payoutText&&(!nextText||Math.floor(now/30000)%2===1||!!alertText(g));const line=el(g+'-ticker');const showCancelled=!!cancellationText&&(!nextText&&!payoutText||Math.floor(now/30000)%3===0);line.classList.toggle('cancellation-alert',showCancelled);line.classList.toggle('payout-alert',showPayout&&!showCancelled);ticker(line,showCancelled?cancellationText:showPayout?payoutText:nextText||'次のレース情報なし／未取得')}
-renderMatsuyama(rows,facilities,now);
+renderRegional(rows,facilities,now);
+if(!workplaceEmbedded)renderMatsuyama(rows,facilities,now);
 if(!stressMode&&lastDay!==today){lastDay=today;refresh();refreshResults();refreshOffsite()}}
+function regionalSaleText(f){
+ return f.closed?'休館日':f.status==='verified_row'&&Array.isArray(f.sales)?(f.sales.length?f.sales.join('・'):'発売なし'):f.status==='partial'&&f.sales?.length?f.sales.join('・')+'（その他未確認）':'発売情報未確認';
+}
+function renderRegional(rows,facilities,now){
+ const items=facilities.filter(f=>f.name!=='松山競輪場').map(f=>({keirin:'🚴',boat:'🚤',horse:'🏇',auto:'🏍'}[f.group]||'')+f.name+'：'+regionalSaleText(f));
+ if(workplaceEmbedded){
+  const info=matsuyamaInfo(rows,facilities,now);
+  const facility=facilities.find(f=>f.name==='松山競輪場');
+  items.unshift('🚴 松山競輪場：'+(facility?.closed?'休館日':info.homeText+'／'+(info.sales.length?'場外発売 '+info.saleText:info.saleText)));
+ }
+ ticker(el('regional-ticker'),items.join('　◆　')||'近隣施設の発売情報：取得中／未確認');
+}
 function matsuyamaInfo(rows,facilities,now){
  const home=rows.find(v=>v.group==='keirin'&&norm(v.name)==='松山');
  const facility=facilities.find(f=>f.name==='松山競輪場');
