@@ -430,9 +430,11 @@ function venuePlan(g,n){
  const cols=Math.max(1,Math.ceil(n/rows),g==='boat'?Math.min(5,max):g==='horse'||g==='keirin'?Math.min(5,max):1);
  return {cols,rows,compact};
 }
-function packedPlan(active,cap){
+function packedPlan(active,cap,separateMidnight=false){
  const bands=sessionBands('boat',active);const lines=[];let line=[],used=0;
  for(const band of bands){
+  // Workplace keirin: keep all midnight venues together on a fresh row.
+  if(separateMidnight&&band.label==='ミッドナイト'&&line.length){lines.push(line);line=[];used=0}
   let remaining=band.venues.slice();
   while(remaining.length){
    // A new session gets a visible text heading plus a gap, rather than a full-width row.
@@ -446,8 +448,8 @@ function packedPlan(active,cap){
  if(line.length)lines.push(line);
  return lines;
 }
-function packedRows(active,cap){
- return packedPlan(active,cap).map(line=>{
+function packedRows(active,cap,separateMidnight=false){
+ return packedPlan(active,cap,separateMidnight).map(line=>{
   const row=node('div','','session-line');
   row.style.gridTemplateColumns='repeat('+cap+',minmax(0,1fr))';
   for(const b of line){
@@ -464,7 +466,7 @@ function packedRows(active,cap){
 }
 function packedCapacity(g){return g==='boat'?10:g==='keirin'?9:9}
 function renderBands(g,active){
- if(g==='boat'||g==='keirin')return packedRows(active,packedCapacity(g));
+ if(g==='boat'||g==='keirin')return packedRows(active,packedCapacity(g),workplaceEmbedded&&g==='keirin');
  const bands=sessionBands(g,active).map(b=>bandPlan(g,b));
  if(!bands.length)return active.map(card);
  return bands.map(b=>{
@@ -488,7 +490,7 @@ function renderBands(g,active){
 function fitVenuePanels(rows,now){
  const plans=groups.map(([g])=>{
   const active=rows.filter(v=>v.group===g&&!v.confirmed&&(v.end>now||v.pending)),n=active.length,bands=g==='horse'?sessionBands(g,active).map(b=>({...bandPlan(g,b),rows:b.key==='local'?Math.max(1,packedPlan(b.venues,packedCapacity('horse')).length):bandPlan(g,b).rows})):[],p=venuePlan(g,n),packed=g==='boat'||g==='keirin';
-  return {g,n,...p,bands,packed,rows:bands.length?bands.reduce((a,b)=>a+b.rows,0):packed?Math.max(1,packedPlan(active,packedCapacity(g)).length):p.rows};
+  return {g,n,...p,bands,packed,rows:bands.length?bands.reduce((a,b)=>a+b.rows,0):packed?Math.max(1,packedPlan(active,packedCapacity(g),workplaceEmbedded&&g==='keirin').length):p.rows};
  });
  const board=el('national'),available=Math.max(0,board.clientHeight-34-24);
  const jraRows=p=>p.bands.filter(b=>b.key==='jra').reduce((sum,b)=>sum+b.rows,0);
