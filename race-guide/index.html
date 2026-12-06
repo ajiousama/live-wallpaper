@@ -214,6 +214,10 @@ html,body{background:#091217}
 #wall #national #horse-venues .band-cards{justify-content:start}
 #wall #national #horse-venues .band-cards>.venue{max-width:none}
 #wall #national #auto-venues .warning{line-height:17px;font-size:13px;white-space:normal;grid-column:1/-1}
+
+/* Reduce boat wordmark visual weight without changing approved image assets. */
+#wall #national #boat-venues .approved-wordmark canvas{transform:scale(.80);transform-origin:center center}
+#wall #national #boat-venues .approved-wordmark .venue-art>.venue-name{font-size:15px;font-weight:800}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div><aside><h2>松山競輪場</h2><h3>本場開催</h3><div id="matsu" class="venues" style="flex:0;min-height:6vh"></div><h3>本日の場外発売</h3><p id="matsu-offsite">公式発売日程：取得中</p><h3>次回・月間開催予定</h3><p>公式日程：未接続</p><div class="spacer"></div><div class="ticker" id="mticker"></div></aside></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 function resizeWall(){document.documentElement.style.setProperty('--wall-scale',String(Math.min(.8,(innerHeight-24)/790,(innerWidth-24)/1180)));}resizeWall();addEventListener('resize',resizeWall);
