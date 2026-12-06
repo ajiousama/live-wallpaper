@@ -489,7 +489,8 @@ def previous_venue(group,v,today,yesterday):
         if a is not None and b is not None and a!=b+1:return []
         result=ug.fill_keirin_results(yesterday,[prior],1800)
         races=result[0].get("races",[]) if result else []
-        if not races or any(r.get("status")!="確定" for r in races):return None
+        if not races or not any(r.get("status")=="確定" for r in races):return None
+        # Publish known confirmed payouts even if another race is unreadable.
         return high_payouts(group,name,races)
     if group=="boat":
         code=str(v.get("code","")).zfill(2)
@@ -523,9 +524,10 @@ def previous_high():
     with ThreadPoolExecutor(max_workers=4) as pool:
         for key,items in pool.map(work,jobs):
             if items is not None:PREVIOUS_CACHE[key]=items
+            else:print("previous payout pending",key[1],key[2],flush=True)
     items=[x for values in PREVIOUS_CACHE.values() for x in values]
     items.sort(key=lambda x:(x["group"],-x["amount"],x["name"],int(x["race"] or 0)))
-    print("previous high",yesterday,"items",len(items),"checked",len(PREVIOUS_CACHE),"pending",sum(key not in PREVIOUS_CACHE for key,_,_ in jobs),flush=True)
+    print("previous high",yesterday,"items",len(items),"groups",{g:sum(x["group"]==g for x in items) for g in ("keirin","boat","horse","auto")},"checked",len(PREVIOUS_CACHE),"pending",sum(key not in PREVIOUS_CACHE for key,_,_ in jobs),flush=True)
     return {"date":today,"source_date":yesterday,"items":items,"coverage":{"checked":len(PREVIOUS_CACHE),"pending":sum(key not in PREVIOUS_CACHE for key,_,_ in jobs),"groups":["keirin","boat","horse"]}}
 
 def current(key):
