@@ -526,7 +526,7 @@
   function arrivalOriginDeparted(item,now) {
     // Arrival times and changed times are schedules, not evidence of departure.
     const status=String(item?.status||'').trim();
-    if(/欠航|運休|取消|キャンセル/.test(status) || /欠航/.test(String(item?.originDepartureStatus||''))) return false;
+    if(airportAdverseStatus(item)?.terminal) return false;
     // Ground-truth departure status from the origin airport's official board.
     // Accept only a fresh, date-matched independent report.
     const originObserved=Date.parse(String(item?.originDepartedObservedAt||''));
@@ -720,12 +720,12 @@
   // Official same-day arrival records take priority over the 22:00 cutoff.
   function airportOfficialArrivalState(item,now) {
     const status=String(item?.status||'').trim();
-    const cancelled=/欠航|運休|取消|キャンセル/.test(status+' '+String(item?.changeText||''));
+    const cancelled=!!airportAdverseStatus(item)?.terminal;
     const completed=/到着済み|ただいま到着|着陸済み|到着完了/.test(status);
     const time=padTime(item?.changed||item?.scheduled||'');
     const minute=/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time)?toMinutes(time):NaN;
     const since=Number.isFinite(minute)?now.minutes-minute:Infinity;
-    const pendingText=/遅れ|遅延|到着予定|まもなく到着|飛行中|接近中/.test(status);
+    const pendingText=!!airportAdverseStatus(item)||/遅れ|遅延|到着予定|まもなく到着|飛行中|接近中/.test(status);
     const unfinished=!cancelled&&!completed&&Number.isFinite(since)&&since>=-240&&
       (since<=90||(pendingText&&since<=240));
     const recentlyCompleted=completed&&Number.isFinite(since)&&since>=-15&&since<=30;
@@ -850,9 +850,7 @@
       // Official Matsuyama arrivals remain visible as a FORECAST even when
       // we have not yet verified departure at the origin airport.
       // Only explicitly verified evidence can assert departure or location.
-      if(!dep && /欠航|運休|取消|キャンセル/.test(
-        [x.status,x.changeText,x.originDepartureStatus].map(v=>String(v||'')).join(' ')
-      )) return;
+      if(!dep && airportAdverseStatus(x)?.terminal) return;
       const departureVerified=!dep && arrivalOriginDeparted(x,now);
       const forecastOnly=!dep && !departureVerified;
       const nums=Array.isArray(x.numbers)?x.numbers.map(String):[];
@@ -3339,6 +3337,18 @@
   }
 
 
+  // Official disruption text may occur in either the remarks or change field.
+  function airportAdverseStatus(item) {
+    const fields=[item?.status,item?.changeText,item?.originDepartureStatus].map(v=>String(v||'').trim());
+    const cancel=/欠航|運休|取消|キャンセル/;
+    const returned=/引き返|引返|出発地(?:に|へ)戻|出発空港(?:に|へ)戻|目的地変更|他空港(?:に|へ)?(?:着陸|変更)|ダイバート/;
+    const weather=/天候調査|天候確認|天候不良|悪天候|条件付(?:き)?(?:運航|運行)|視界不良|霧のため|強風のため|雪のため/;
+    for(const [type,pattern] of [['cancel',cancel],['cancel',returned],['delay',weather]]){
+      const matched=fields.find(v=>pattern.test(v));
+      if(matched)return {type,detail:matched,terminal:type==='cancel'};
+    }
+    return null;
+  }
   function airportDisruptionItems(now, direction) {
     const airport=slowLive.airport;
     if(!airport?.ok) return [{type:'loading',text:'運航情報取得中'}];
@@ -3347,25 +3357,23 @@
 
     const arrival=direction==='arrival';
     const activeRows=liveFlightRows(now) || nextRows('air',now);
-    if(!Array.isArray(activeRows) || !activeRows.length){
-      if(arrival && airportArrivalBoardState(now)!=='complete')
-        return [{type:'loading',text:'公式到着情報を確認中（終了未確定）'}];
-      return [{type:'ended',text:arrival?'本日の到着便は終了しました':'本日の出発便は終了しました'}];
-    }
     const rows=arrival
       ? (Array.isArray(airport.arrivals)?airport.arrivals:[])
       : (Array.isArray(airport.departures)?airport.departures:[]);
     const items=[];
     rows.forEach(x=>{
-      if(!arrival && airportDepartureCompleted(x,now))return;
-      if(arrival && delayedArrivalNoticeExpired(x,now))return;
-      if(arrival && completedTurnaroundDeparted(x,airport.departures,now))return;
+      const adverse=airportAdverseStatus(x);
+      if(!adverse?.terminal){
+        if(!arrival && airportDepartureCompleted(x,now))return;
+        if(arrival && adverse && /到着済み|ただいま到着|着陸済み|到着完了/.test(String(x?.status||'')))return;
+        if(arrival && !adverse && delayedArrivalNoticeExpired(x,now))return;
+        if(arrival && !adverse && completedTurnaroundDeparted(x,airport.departures,now))return;
+      }
       const status=String(x?.status||'').trim();
       const delta=Number(x?.deltaMinutes);
-      const isCancel=!arrival && /欠航|運休/.test(status);
       const isDelay=(Number.isFinite(delta)&&delta>0)||/遅延|遅れ/.test(status);
       const isArrivalChange=arrival && /変更|到着予定/.test(status);
-      if(!isCancel&&!isDelay&&!isArrivalChange) return;
+      if(!adverse&&!isDelay&&!isArrivalChange) return;
 
       const nums=Array.isArray(x?.numbers)?x.numbers.map(String).filter(Boolean):[];
       const flight=nums[0]||'便名不明';
@@ -3373,16 +3381,23 @@
       const airline=staticRow?parseAirService(staticRow.service).airline:'';
       const carrier=airline?airline.replace('エアラインズ',''):'';
       const place=String(x?.place||'').replace(/[（(].*?[）)]/g,'').trim();
-      let detail=status;
-      if(isDelay && Number.isFinite(delta)&&delta>0 && !/[0-9]+分/.test(detail)) detail=`遅れ +${delta}分`;
-      if(!detail) detail=isCancel?'欠航':(arrival?'到着遅延':'遅延');
+      let detail=adverse?.detail||status;
+      if(!adverse && isDelay && Number.isFinite(delta)&&delta>0 && !/[0-9]+分/.test(detail)) detail=`遅れ +${delta}分`;
+      if(!detail) detail=arrival?'到着遅延':'遅延';
+      detail=detail.replace(/[<>&"'\x60]/g,'');
       items.push({
-        type:isCancel?'cancel':'delay',
+        type:adverse?.type||'delay',
         text:`${carrier?carrier+' ':''}${flight}${place?' '+place:''}　${detail}`
       });
     });
-    const clearText=arrival?'現在、到着便の遅延情報なし':'現在、出発便の欠航・遅延情報なし';
-    return items.length?items.slice(0,3):[{type:'ok',text:clearText}];
+    // Scroll every disruption, even if all remaining flights are cancelled.
+    if(items.length)return items;
+    if(!Array.isArray(activeRows) || !activeRows.length){
+      if(arrival && airportArrivalBoardState(now)!=='complete')
+        return [{type:'loading',text:'公式到着情報を確認中（終了未確定）'}];
+      return [{type:'ended',text:arrival?'本日の到着便は終了しました':'本日の出発便は終了しました'}];
+    }
+    return [{type:'ok',text:arrival?'現在、到着便の運航異常情報なし':'現在、出発便の運航異常情報なし'}];
   }
 
   function airportNextTimes(now) {
@@ -3471,7 +3486,7 @@
     const limoText=twoDepartureText(bus.limo);
     const ordinaryText=twoDepartureText(bus.ordinary.map(x=>x[0]));
     const directionMark=arrival?'⭐到着⭐':'💎出発💎';
-    const disruptionLabel=arrival?'遅延・到着変更':'欠航・遅延';
+    const disruptionLabel='欠航・遅延・天候等';
 
     const busHtml=`
       <span class="air-bottom-bus air-bottom-limo"><b>リムジン</b><span>松山空港発　${limoText}</span></span>
@@ -4870,7 +4885,7 @@
   // Approximate flight phase, not a tracked aircraft position.
   function airportApproximatePosition(r, departure, now) {
     const status=String(r.liveStatus||r.info||'');
-    if(/欠航|運休|取消|キャンセル/.test(status)) return '';
+    if(airportAdverseStatus(r.liveRaw||{status}) || /欠航|運休|取消|キャンセル/.test(status)) return '';
     const arrivalOrDeparture=padTime(r.liveChangedTime||r.time||'');
     if(!/^\d{2}:\d{2}$/.test(arrivalOrDeparture) || r.isNextDayStart) return '';
     if(departure){
@@ -5110,12 +5125,13 @@
       const changed=r.liveChangedTime||r.time;
       const scheduled=r.liveScheduled||r.time;
       const delta=Number(r.liveDelta);
-      const guidanceBase=status||'—';
+      const adverse=airportAdverseStatus(r.liveRaw||{status});
+      const guidanceBase=adverse?.detail||status||'—';
       let guidance=(Number.isFinite(delta)&&delta!==0 && !new RegExp(`[+-]${Math.abs(delta)}分`).test(guidanceBase))
         ? `${guidanceBase}　${delta>0?'遅れ':'早着'} ${delta>0?'+':''}${delta}分`
         : guidanceBase;
 
-      if(!dep){
+      if(!dep&&!adverse?.terminal){
         const raw=r.liveRaw||{};
         const originAirport=String(raw.originDepartureAirport||raw.originAirport||'').trim();
         const scheduledOrigin=padTime(raw.originDepartureScheduled||'');
@@ -5132,8 +5148,8 @@
           guidance = guidance && guidance!=='—' ? `${guidance}　｜　${originInfo}` : originInfo;
         }
       }
-      const confirmedLivery=confirmedSpecialAircraftGuidance(r);
-      const possibleLivery=confirmedLivery?'':possibleSpecialAircraftGuidance(r,japanNow());
+      const confirmedLivery=adverse?.terminal?'':confirmedSpecialAircraftGuidance(r);
+      const possibleLivery=(confirmedLivery||adverse?.terminal)?'':possibleSpecialAircraftGuidance(r,japanNow());
       const specialLivery=confirmedLivery||possibleLivery;
       if(specialLivery)guidance=guidance&&guidance!=='—'
         ?guidance+'　｜　'+specialLivery:specialLivery;
@@ -5145,7 +5161,7 @@
         ? guidance.replace(possibleLivery,
             '<span class="air-livery-possible">'+possibleLivery+'</span>')
         : guidance;
-      const guidanceAlert=/遅|欠航|運休|変更|受付|保安|搭乗|まもなく|到着/.test(guidance);
+      const guidanceAlert=!!adverse||/遅|欠航|運休|変更|受付|保安|搭乗|まもなく|到着/.test(guidance);
       const statusClass=`cell air-guidance${guidanceAlert?' air-guidance-alert':''}${guidance.length>14?' long-status':''}`;
       const deltaHtml=Number.isFinite(delta)&&delta!==0?`<span class="air-delay-minutes ${delta<0?'air-early':''}">${delta>0?'+':''}${delta}分</span>`:'';
       const timeHtml=changed!==scheduled
