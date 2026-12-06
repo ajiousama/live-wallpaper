@@ -459,6 +459,14 @@ html.workplace-embedded #wall #national .ticker.payout-alert .payout-track>span{
  from{transform:translateX(var(--payout-start,100%))}
  to{transform:translateX(calc(-1 * var(--payout-travel,100%)))}
 }
+
+/* Concise keirin grade and stage: no redundant day number on final day. */
+html.workplace-embedded #wall #national #keirin-venues.venues[id] .horizontal-venue.has-meeting-meta{
+ grid-template-rows:minmax(0,1fr) 17px;
+}
+html.workplace-embedded #wall #national #keirin-venues.venues[id] .horizontal-venue>.meeting-meta{
+ height:17px;line-height:17px;font-size:13px;letter-spacing:0;
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -517,9 +525,13 @@ function trimmedBoatLogo(url){
  });boatCropCache.set(url,task);return task;
 }
 function meetingLabels(v){
- const grade=String(v.grade||'').normalize('NFKC').trim();const day=String(v.meetingDay||'').normalize('NFKC').trim();const names=(v.races||[]).map(r=>String(r.raceName||'').replace(/\s/g,''));const final=names.some(n=>/優勝戦|決勝/.test(n)&&!/準(?:々)?(?:優勝|決勝)/.test(n));return [grade,day,final?(v.group==='boat'||v.group==='auto'?'優勝戦':'決勝'):''].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
+ const grade=String(v.grade||'').normalize('NFKC').trim();const day=String(v.meetingDay||'').normalize('NFKC').trim();const names=(v.races||[]).map(r=>String(r.raceName||'').replace(/\s/g,''));const final=names.some(n=>/優勝戦|決勝/.test(n)&&!/準(?:々)?(?:優勝|決勝)/.test(n));if(v.group==='keirin'){
+  const displayGrade=({F1:'FⅠ',FI:'FⅠ',F2:'FⅡ',FII:'FⅡ',G1:'GⅠ',GI:'GⅠ',G2:'GⅡ',GII:'GⅡ',G3:'GⅢ',GIII:'GⅢ'})[grade.toUpperCase()]||grade;
+  const stage=final?'決勝戦':day;
+  return [displayGrade,stage].filter(Boolean);
+ }return [grade,day,final?(v.group==='boat'||v.group==='auto'?'優勝戦':'決勝'):''].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
 }
-function decorateCard(n,v){const labels=meetingLabels(v);if(labels.length){const meta=node('div',labels.join(' · '),'meeting-meta');n.append(meta);n.classList.add('has-meeting-meta')}if(v.group==='keirin'&&norm(v.name)==='松山')n.classList.add('home-venue');return n}
+function decorateCard(n,v){const labels=meetingLabels(v);if(labels.length){const meta=node('div',labels.join(v.group==='keirin'?'　':' · '),'meeting-meta');n.append(meta);n.classList.add('has-meeting-meta')}if(v.group==='keirin'&&norm(v.name)==='松山')n.classList.add('home-venue');return n}
 function card(v){
  const n=node('div','','venue historic-venue horizontal-venue');
  const name=norm(v.name).replace(/競輪場$|競馬場$|競輪$|競馬$/g,'').replace('京都向日町','向日町').replace(/^伊東$/,'伊東温泉').replace(/^かわさき$/,'川崎');
