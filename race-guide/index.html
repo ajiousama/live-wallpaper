@@ -517,6 +517,18 @@ html.workplace-embedded #matsu-header-track .matsu-closed-blink{
 @media(prefers-reduced-motion:reduce){
  html.workplace-embedded #matsu-header-track .matsu-closed-blink{animation:none}
 }
+
+html.workplace-embedded #matsu-header-track .matsu-admission-blink{
+ color:#ffde33;font-weight:1000;padding:0 3px;
+ animation:matsu-admission-blink 1.4s ease-in-out infinite;
+}
+@keyframes matsu-admission-blink{
+ 0%,100%{color:#ffde33;background:transparent}
+ 50%{color:#342900;background:#ffdf36}
+}
+@media(prefers-reduced-motion:reduce){
+ html.workplace-embedded #matsu-header-track .matsu-admission-blink{animation:none}
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="matsu-header" aria-label="本日の松山競輪発売案内"><strong id="matsu-header-label">🚴 本日の松山競輪発売案内</strong><div id="matsu-header-track"></div></div><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -795,9 +807,17 @@ function matsuyamaHeaderText(rows,facilities,now){
 }
 function matsuyamaUpcomingNotices(date){
  const notices=[];
+ const supplied=resultData?.matsuyama_upcoming;
+ const records=supplied?.date?.replace(/-/g,'')===date?(supplied.items||[]).filter(e=>e.start>date):[];
+ const md=d=>Number(d.slice(4,6))+'/'+Number(d.slice(6,8));
+ const dates=e=>md(e.start)+(e.end?'〜'+md(e.end):'から');
+ const future=kind=>records.filter(e=>e.kind===kind);
+ const display=e=>[dates(e),e.name,e.grade,e.title?'「'+e.title+'」':'（開催名未確認）'].filter(Boolean).join(' ');
  if(date<'20261210')notices.push('次回は、12/10から佐世保GⅢ「九十九島賞争奪戦」の場外発売を行います。');
- if(date<'20261218')notices.push('また、次回の本場開催は12月18日（金）〜12月20日（日）高松FⅡ IN 松山の開催を行いますが、場内には10:00までご入場いただけません。前売発売所をご利用ください。');
+ else for(const e of future('offsite'))notices.push('次回の場外発売：'+display(e));
+ if(date<'20261218')notices.push('また、次回の本場開催は12月18日（金）〜12月20日（日）高松FⅡ IN 松山'+(records.find(e=>e.kind==='home'&&e.start==='20261218'&&e.title)?'「'+records.find(e=>e.kind==='home'&&e.start==='20261218'&&e.title).title+'」':'')+'の開催を行いますが、場内には10:00までご入場いただけません。前売発売所をご利用ください。');
  else if(date<='20261220')notices.push('12月18日（金）〜12月20日（日）高松FⅡ IN 松山開催。場内には10:00までご入場いただけません。前売発売所をご利用ください。');
+ else for(const e of future('home'))notices.push('次回の本場開催：'+display(e)+(e.mode==='ミッドナイト'?'。ご入場・観覧はできません。':''));
  return notices;
 }
 function matsuyamaMidnightNotice(rows,facilities){
@@ -819,9 +839,13 @@ function renderMatsuyamaHeader(rows,facilities,now){
  const span=node('span','');
  const closed=facilities.some(f=>f.name==='松山競輪場'&&f.closed);
  const phrase='本日は休館日';
- if(closed&&txt.startsWith(phrase)){
-  span.append(node('strong',phrase,'matsu-closed-blink'),document.createTextNode(txt.slice(phrase.length)));
- }else span.textContent=txt;
+ const parts=txt.split(/(本日は休館日|場内には10:00までご入場いただけません)/g);
+ for(const part of parts){
+  if(!part)continue;
+  if(part===phrase&&closed)span.append(node('strong',part,'matsu-closed-blink'));
+  else if(part==='場内には10:00までご入場いただけません')span.append(node('strong',part,'matsu-admission-blink'));
+  else span.append(document.createTextNode(part));
+ }
  track.replaceChildren(span);
  const w=Math.max(span.scrollWidth,1),view=Math.max(track.clientWidth,1);
  span.style.setProperty('--payout-start',view+'px');
@@ -867,7 +891,7 @@ async function refreshOffsite(){
  }catch(e){console.warn('Offsite source unavailable',e)}
  finally{offsiteBusy=false;render()}
 }
-async function loadResult(){try{let d=await loadResultJSON(resultAPI);resultSource='Railway';return d}catch(e){let d=await loadResultJSON('../gamble/data.json');resultSource='GitHub予備';if(resultData?.date===d.date){d={...d,jra:resultData.jra,offsite:resultData.offsite,auto:resultData.auto,previous_high:resultData.previous_high};}return d}}
+async function loadResult(){try{let d=await loadResultJSON(resultAPI);resultSource='Railway';return d}catch(e){let d=await loadResultJSON('../gamble/data.json');resultSource='GitHub予備';if(resultData?.date===d.date){d={...d,jra:resultData.jra,offsite:resultData.offsite,auto:resultData.auto,previous_high:resultData.previous_high,matsuyama_upcoming:resultData.matsuyama_upcoming};}return d}}
 function alertText(g){let a=alerts[g];return a&&a.date===day(new Date())&&a.until>Date.now()?a.text:''}
 function payoutCombo(value){
  const numbers=Array.isArray(value)?value:String(value||'').normalize('NFKC').match(/\d+/g)||[];
