@@ -787,6 +787,11 @@ function matsuyamaUpcomingNotices(date){
  else if(date<='20261220')notices.push('12月18日（金）〜12月20日（日）高松FⅡ IN 松山開催。場内には10:00までご入場いただけません。前売発売所をご利用ください。');
  return notices;
 }
+function matsuyamaMidnightNotice(rows,facilities){
+ if(facilities.some(f=>f.name==='松山競輪場'&&f.closed))return '';
+ const midnight=rows.some(v=>v.group==='keirin'&&norm(v.name)==='松山'&&(v.mode==='⭐'||/ミッドナイト/.test(v.mode||'')));
+ return midnight?'なお、ミッドナイト開催はご入場・観覧はできません。':'';
+}
 function renderMatsuyamaHeader(rows,facilities,now){
  if(new URLSearchParams(location.search).get('matsuLogo')==='trial'&&!document.documentElement.classList.contains('matsu-logo-preview')){
   document.documentElement.classList.add('matsu-logo-preview');
@@ -795,7 +800,7 @@ function renderMatsuyamaHeader(rows,facilities,now){
   label.replaceChildren(img);img.src='logos/'+encodeURIComponent('keirin-松山.png');
  }
 
- const track=el('matsu-header-track'),txt=[matsuyamaHeaderText(rows,facilities,now),...matsuyamaUpcomingNotices(day(new Date(now)))].filter(Boolean).join('　◆　');
+ const track=el('matsu-header-track'),txt=[matsuyamaHeaderText(rows,facilities,now),...matsuyamaUpcomingNotices(day(new Date(now))),matsuyamaMidnightNotice(rows,facilities)].filter(Boolean).join('　◆　');
  if(track.dataset.text===txt&&track.dataset.width===String(track.clientWidth))return;
  track.dataset.text=txt;track.dataset.width=String(track.clientWidth);
  const span=node('span',txt);track.replaceChildren(span);
