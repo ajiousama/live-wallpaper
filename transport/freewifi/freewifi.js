@@ -8,8 +8,7 @@
   const autoRotationPaused = companyPc && (PAUSE_WORKPLACE_PAGE_ROTATION || testMode);
   const pausedPageKey = testMode ? 'matsuyama-workplace-test-page' : 'matsuyama-workplace-paused-page';
 
-  // Web/FreeWiFi: eight transport screens + cinema + gamble.
-  // Workplace PC: transport and cinema only; do not load or rotate into gamble.
+  // Both variants have 11 pages. Workplace keeps the staff rota instead of the old gamble page.
   const transportPages = [
     {id:'panel-rail', mode:0, duration:15000, title:'JR 松山駅　宇和島方面'},
     {id:'panel-rail', mode:1, duration:15000, title:'JR 松山駅　今治方面'},
@@ -23,7 +22,7 @@
   const cinemaPage = {id:'cinema-screen', cinema:true, duration:30000, title:'映画・プラネタリウム（映画6館＋2施設）'};
   const shiftPage = {id:'shift-screen', shift:true, duration:30000, title:'勤務予定・本日／翌日'};
   const rawPages = companyPc
-    ? [...transportPages,cinemaPage,shiftPage]
+    ? [...transportPages,cinemaPage,shiftPage,{id:'race-guide-screen', raceGuide:true, duration:30000, title:'公営競技総合開催案内'}]
     : [...transportPages,cinemaPage,{id:'gamble-screen', gamble:true, duration:20000, title:'ギャンブル'},{id:'race-guide-screen', raceGuide:true, duration:30000, title:'公営競技総合開催案内'}];
   const pages = rawPages.map((p,i)=>({...p,label:`${String(i+1).padStart(2,'0')} / ${String(rawPages.length).padStart(2,'0')}　${p.title}`}));
 
@@ -42,7 +41,7 @@
 
 
 
-  // Workplace PC does not use gamble at all; avoid loading the iframe.
+  // Workplace PC excludes the old gamble page, not the new race guide.
   if(companyPc){
     if(gambleFrame){
       gambleFrame.removeAttribute('src');
