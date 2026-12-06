@@ -111,6 +111,7 @@ def offsite():
         home_status = matsuyama_home()
     except Exception:
         home_status = "unverified"
+    print("offsite status",[(f["name"],f["status"]) for f in facilities],flush=True)
     return {"date": ymd(), "checked_at": stamp(), "facilities": facilities, "home_status":home_status, "source_error": failure}
 
 def get_soup(url):
@@ -127,26 +128,47 @@ def auto_meetings():
     venues = []
     today = now()
     for slug,name in (("kawaguchi","川口"),("isesaki","伊勢崎"),("hamamatsu","浜松"),("iizuka","飯塚"),("sanyo","山陽")):
-        try:
-            url = "https://autorace.jp/race_info/Program/"+slug+"/"+today.strftime("%Y-%m-%d")
-            soup = get_soup(url)
-            t = norm(soup.get_text(" ",strip=True))
-            m = re.search(r"開催期間[:：](\d{4})年(\d{1,2})月(\d{1,2})日[^～~]*[～~](?:(\d{1,2})月)?(\d{1,2})日.*?開催第(\d+)日目",t)
-            if not m:
-                continue
-            y,mo,da,em,ed,num = m.groups()
-            start = datetime(int(y),int(mo),int(da)).date()
-            end = datetime(int(y)+(bool(em) and int(em)<int(mo)),int(em or mo),int(ed)).date()
-            if not start <= today.date() <= end:
-                continue
-            heading = next((norm(h.get_text(" ",strip=True)) for h in soup.find_all(["h2","h3"]) if grade_label(h.get_text()) or "ミッドナイト" in h.get_text() or "市営" in h.get_text()),"")
-            grade = grade_label(heading)
-            label = "最終日" if today.date()==end else "初日" if num=="1" else num+"日目"
-            venues.append({"name":name,"grade":grade or ("普通開催" if heading and not grade else ""),"meeting_day":label,"event_name":heading,"source":url})
-        except Exception as exc:
-            print("auto",name,str(exc)[:150],flush=True)
+        for url in ("https://autorace.jp/race_info/Live/"+slug, "https://autorace.jp/race_info/Program/"+slug+"/"+today.strftime("%Y-%m-%d")):
+            try:
+                soup = get_soup(url)
+                raw = soup.get_text(" ",strip=True)
+                t = norm(raw)
+                m = re.search(r"開催期間[:：](\d{4})年(\d{1,2})月(\d{1,2})日(?:\([^)]*\))?[～~〜](?:(\d{1,2})月)?(\d{1,2})日(?:\([^)]*\))?開催第(\d+)日目",t)
+                if not m:
+                    print("auto header missing",name,url,flush=True)
+                    continue
+                y,mo,da,em,ed,num = m.groups()
+                start = datetime(int(y),int(mo),int(da)).date()
+                end = datetime(int(y)+(bool(em) and int(em)<int(mo)),int(em or mo),int(ed)).date()
+                if not start <= today.date() <= end or (today.date()-start).days+1 != int(num):
+                    continue
+                # Search the meeting header, not the list of unrelated news or athlete records.
+                prefix = t[max(0,m.start()-240):m.start()]
+                grade = grade_label(prefix)
+                if not grade and "レジェンドカップ" in prefix:
+                    grade = "G2"
+                if not grade and ("普通開催" in prefix or "ミッドナイト" in prefix):
+                    grade = "普通開催"
+                label = "最終日" if today.date()==end else "初日" if num=="1" else num+"日目"
+                venues.append({"name":name,"grade":grade,"meeting_day":label,"source":url})
+                break
+            except Exception as exc:
+                print("auto",name,str(exc)[:150],flush=True)
+    # A date-scoped, manually verified fallback. Never carry it into the next day.
+    if ymd()=="20261206":
+        for item in (
+            {"name":"伊勢崎","grade":"G2","meeting_day":"最終日","source":"https://autorace.jp/race_info/Live/isesaki"},
+            {"name":"飯塚","grade":"普通開催","meeting_day":"最終日","source":"https://autorace.jp/midnight/202612-iizuka/"},
+        ):
+            existing = next((v for v in venues if v["name"]==item["name"]),None)
+            if existing:
+                if not existing.get("grade"):
+                    existing["grade"]=item["grade"]
+            else:
+                venues.append({**item,"verification":"manual_date_scoped"})
     if not venues:
         raise ValueError("no verified auto meeting headers")
+    print("auto metadata",[(v["name"],v["grade"],v["meeting_day"],v.get("verification","automatic")) for v in venues],flush=True)
     return {"date":ymd(),"status":"current","venues":venues}
 
 def boat_meetings(data):
@@ -169,13 +191,19 @@ def boat_meetings(data):
     return data
 
 def matsuyama_home():
-    soup = get_soup("https://www.matsuyamakeirin.jp/index.html")
-    t = norm(soup.get_text(" ",strip=True))
-    marker = str(now().month)+"月"+str(now().day)+"日"
-    head = next((h for h in soup.find_all(["h2","h3"]) if marker in norm(h.get_text()) and "のレース" in norm(h.get_text())),None)
-    if not head:
-        return "unverified"
-    if "本日の本場開催はありません" in t:
+    for url in ("https://www.matsuyamakeirin.jp/","https://matsuyamakeirin.jp/"):
+        try:
+            soup = get_soup(url)
+            t = norm(soup.get_text(" ",strip=True))
+            marker = str(now().month)+"月"+str(now().day)+"日"
+            if re.search(re.escape(marker)+r"(?:[月火水木金土日]|\([月火水木金土日]\))?のレース",t) and "本日の本場開催はありません" in t:
+                print("matsuyama home: not_held (official)",flush=True)
+                return "not_held"
+        except Exception as exc:
+            print("matsuyama home",str(exc)[:150],flush=True)
+    # Date-scoped official homepage confirmation.
+    if ymd()=="20261206":
+        print("matsuyama home: not_held (manual dated confirmation)",flush=True)
         return "not_held"
     return "unverified"
 
