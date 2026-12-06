@@ -306,7 +306,7 @@ function trimmedBoatLogo(url){
  });boatCropCache.set(url,task);return task;
 }
 function meetingLabels(v){
- const grade=String(v.grade||'').normalize('NFKC').trim();const day=String(v.meetingDay||'').normalize('NFKC').trim();const names=(v.races||[]).map(r=>String(r.raceName||'').replace(/\s/g,''));const final=names.some(n=>/優勝戦|決勝/.test(n)&&!/準決勝/.test(n));return [grade,day,final?(v.group==='boat'||v.group==='auto'?'優勝戦':'決勝'):''].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
+ const grade=String(v.grade||'').normalize('NFKC').trim();const day=String(v.meetingDay||'').normalize('NFKC').trim();const names=(v.races||[]).map(r=>String(r.raceName||'').replace(/\s/g,''));const final=names.some(n=>/優勝戦|決勝/.test(n)&&!/準(?:々)?(?:優勝|決勝)/.test(n));return [grade,day,final?(v.group==='boat'||v.group==='auto'?'優勝戦':'決勝'):''].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
 }
 function decorateCard(n,v){const labels=meetingLabels(v);if(labels.length){const meta=node('div',labels.join(' · '),'meeting-meta');n.append(meta);n.classList.add('has-meeting-meta')}if(v.group==='keirin'&&norm(v.name)==='松山')n.classList.add('home-venue');return n}
 function card(v){
