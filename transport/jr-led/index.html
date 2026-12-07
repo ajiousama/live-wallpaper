@@ -314,13 +314,22 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
       dow:new Date(iso+'T12:00:00+09:00').getDay(),clock:p.hour+':'+p.minute+':'+p.second};
   }
   function available(r,n){
+    if(n.iso>='2026-12-07'&&n.iso<='2026-12-10'&&/^宇和海(?:7|9|11|13|15|17)号$/.test(r.service))return false;
     return (!r.start||n.iso>=r.start)&&(!r.end||n.iso<=r.end)&&
       (!r.dates||r.dates.includes(n.iso))&&(!r.exclude||!r.exclude.includes(n.iso))&&
       (!r.days||r.days.includes(n.dow));
   }
   function depRecord(r,n){
     var t=r.timeByDow&&r.timeByDow[String(n.dow)]||r.time;
-    return Object.assign({},r,{time:t});
+    var out=Object.assign({},r,{time:t});
+    var shiokaze=Number(String(r.service||'').match(/^しおかぜ(\d+)号$/)?.[1]);
+    if(n.iso>='2026-12-25'&&n.iso<='2027-01-04'&&shiokaze>=6&&shiokaze<=28&&shiokaze%2===0){
+      out.dest='岡山';
+      out.info=String(r.info||'').replace(/・いしづち\d+号/,'');
+    }
+    if(['2027-01-12','2027-01-13','2027-01-18','2027-01-19'].includes(n.iso)&&/^宇和海(?:7|9|11|13|15|17)号$/.test(r.service))
+      out.dest='八幡浜';
+    return out;
   }
   function readMovements(n){
     if(ledTestClock())return []; // Real movements cannot be replayed as simulated movements.
@@ -381,7 +390,8 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
     var rows=Array.isArray(live.scheduledArrivals)?live.scheduledArrivals:[];
     var passengers=rows.filter(function(x){
       var t=timeNumber(x.arrival);
-      if(x.side!==direction||!Number.isFinite(t))return false;
+      if(x.side!==direction||!Number.isFinite(t)||
+         (n.iso>='2026-12-07'&&n.iso<='2026-12-10'&&/^10(?:58|60|62|64|66|68)D$/i.test(String(x.trainNum||''))))return false;
       var delay=x.position&&Number.isFinite(Number(x.delayMinutes))
         ?Math.max(0,Math.min(60,Number(x.delayMinutes))):0;
       return t+delay>=n.minutes && t+delay<=n.minutes+180;

@@ -14,6 +14,24 @@
   const data = window.MATSUYAMA_DATA;
   const $ = (id) => document.getElementById(id);
   const FREEWIFI_TV = document.body.classList.contains('freewifi-tv');
+  // Aero K's winter service begins Jan 2. The international month importer
+  // can see the recurring weekdays but not the separate launch-date notice.
+  function normalizeCheongjuWinter(records) {
+    const first='2027-01-02', last='2027-03-27';
+    const dates=[];
+    for(let ms=Date.parse(first), end=Date.parse(last); ms<=end; ms+=86400000) {
+      const day=new Date(ms);
+      if([2,4,6].includes(day.getUTCDay())) dates.push(day.toISOString().slice(0,10));
+    }
+    const result=records.filter(r=>!(r.board==='air' && r.source==='air_int' &&
+      /^RF36[34]$/.test(String(r.service||'').replace(/\s/g,'')) && (!r.start||r.start<=last)));
+    const common={board:'air',kind:'flight',dest:'清州',info:'国際線',source:'air_int',start:first,end:last,dates};
+    return result.concat(
+      {...common,id:'air-int-RF363-winter-2027',direction:'departure',time:'17:25',service:'RF 363',destinationArrivalScheduled:'19:00'},
+      {...common,id:'air-int-RF364-winter-2027',direction:'arrival',time:'16:25',service:'RF 364',originDepartureTime:'14:50'}
+    );
+  }
+  if(Array.isArray(data?.records)) data.records=normalizeCheongjuWinter(data.records);
 
   // A per-view virtual clock. Only enabled by explicit workplace ?test=1.
   // No system clock, live feeds, browser storage, or normal-wallpaper state is altered.
@@ -184,20 +202,25 @@
     const d = minutesUntil(record.time, now.minutes);
     return d >= 0 && d <= 3;
   }
+  function winterKirara(iso){return iso>='2026-12-25'&&iso<='2027-01-11';}
+  function kobeExtraRuns(iso){return iso>='2026-12-26'&&iso<='2027-01-03'?iso!=='2027-01-01':ferryWeekend(iso);}
+  function tokyoOrangeRuns(iso){const d=Number(iso.slice(-2));return (iso.startsWith('2026-12-')&&((d>=4&&d<=7)||d>=11))||(iso.startsWith('2027-01-')&&(d<=11||(d>=15&&d<=18)||(d>=22&&d<=25)||d>=28));}
   function validRecord(r, iso) {
     // Use explicit operator-specific business rules before generic weekday
     // filters. Weekend/holiday bus service must also run on national holidays.
-    if(r.suspended===true)return false;
-    if(r.busCalendar==='weekendHoliday' && !ferryWeekend(iso))return false;
+    if(r.suspended===true&&!(r.source==='kirara_202609'&&winterKirara(iso)))return false;
+    if(r.busCalendar==='weekendHoliday'&&!(r.source==='iyotetsu_kobe_202609'?kobeExtraRuns(iso):ferryWeekend(iso)))return false;
     if(r.busCalendar==='weekdayOnly' && ferryWeekend(iso))return false;
     // If the monthly aviation data has expired, keep the last verified recurring
     // timetable visible as a clearly dated fallback until the user updates it.
     const verifiedMonth = data.verifiedMonth || String(data.checked || '').slice(0,7);
     const staleAirFallback = r.board === 'air' && verifiedMonth && iso.slice(0,7) > verifiedMonth && !Array.isArray(r.dates) && !data.records.some(n => n.board==='air' && n.direction===r.direction && n.service===r.service && n.dest===r.dest && n.start && n.start<=iso && n.end && n.end>=iso);
     if (r.start && iso < r.start) return false;
-    if (r.end && iso > r.end && !staleAirFallback) return false;
+    const recordEnd=r.source==='koto'&&r.end==='2026-11-30'?'2027-01-31':r.end;
+    if (recordEnd && iso > recordEnd && !staleAirFallback) return false;
     if (Array.isArray(r.exclude) && r.exclude.includes(iso)) return false;
     if (Array.isArray(r.dates) && !r.dates.includes(iso) &&
+      !(r.source==='iyotetsu_tokyo_202609'&&tokyoOrangeRuns(iso)) &&
       !(r.source==='koku94' && r.time==='13:30' && koku94NewYearExtra(iso))) return false;
     if (r.board==='port' && !ferryCalendarAllows(r,iso)) return false;
     if (Array.isArray(r.days) && !['weekday','holiday','geiyoHoliday','geiyoWeekday'].includes(r.ferryCalendar)) {
@@ -208,6 +231,10 @@
     return true;
   }
   function effectiveTime(r, now) {
+    if(now.iso>='2027-02-01'){
+      if(r.source==='nagoya')return '19:40';
+      if(r.source==='iyo_city_nagoya')return '19:48';
+    }
     if (r.timeByDow && Object.prototype.hasOwnProperty.call(r.timeByDow, String(now.dow))) return r.timeByDow[String(now.dow)];
     return r.time;
   }
@@ -319,6 +346,24 @@
   function boardDisplayIso(board, now) {
     if (board !== 'rail' && board !== 'air' && board !== 'bus') return now.iso;
     return now.minutes < TRANSPORT_DAY_START_MINUTE ? shiftIso(now.iso,-1) : now.iso;
+  }
+  function jrDecTrackWork(iso) {
+    return document.documentElement.classList.contains('company-pc') && iso>='2026-12-07' && iso<='2026-12-10';
+  }
+  function jrDecCancelledTrain(num,iso) {
+    return jrDecTrackWork(iso) && /^10(?:5[7-9]|6[0-8])D$/i.test(String(num||'').trim());
+  }
+  function jrHolidayThrough(n,iso) {
+    return document.documentElement.classList.contains('company-pc') &&
+      iso>='2026-12-25' && iso<='2027-01-04' && n>=5 && n<=28;
+  }
+  function jrDecRailWorkRows(now) {
+    if(!jrDecTrackWork(now.iso)||currentRailDir()!=='south')return [];
+    const dep=[['09:10',7],['10:30',9],['11:30',11],['12:30',13],['13:30',15],['14:30',17,'松山発は運休・代行なし']];
+    const arr=[['11:20',8],['12:15',10],['13:15',12],['14:15',14],['15:15',16],['15:19',18,'松山着は運休・代行なし']];
+    const rows=(trip,message)=>trip.map(([time,n,label])=>({_jrWork:true,_sortMinutes:toMinutes(time),
+      data:{time,service:`宇和海${n}号`,label:label||message}}));
+    return [...rows(dep,'八幡浜行・代行バス'),...rows(arr,'松山着・代行バス')];
   }
   function recordsForDay(board, iso) {
     const ctx=dayContext(iso);
@@ -1418,13 +1463,11 @@
         info:'松山エクスプレス／京阪神ドリーム松山・2026年5月19日減便ダイヤ',
         timetableReference:'https://www.jr-shikokubus.co.jp/news/2026/05/82d2a07ba7df0e45584aa4eaa4845505f79ebfd5.pdf'});
     });
-    // Kirara Express Fukuyama -> Matsuyama: 2 daily trains, NOT
-    // the currently suspended 08:30 and 14:20 departures.
-    // All buses are suspended for Cycling Shimanami on 2026-10-25.
+    // Cycling Shimanami day was a full suspension; winter peak restores two arrivals.
     if(iso!=='2026-10-25'){
-      [['10:30','13:10','中国バス／本四バス'],
-       ['16:40','19:25','しまなみバス／伊予鉄バス']]
-        .forEach(([depart,arrive,operator],i)=>{
+      const kirara=[['10:30','13:10','本四バス'],['16:40','19:25','伊予鉄バス']];
+      if(winterKirara(iso))kirara.push(['08:30','11:15','中国バス'],['14:20','17:00','しまなみバス']);
+      kirara.forEach(([depart,arrive,operator],i)=>{
           out.push({id:'verified-kirara-in-'+iso+'-'+i,
             board:'bus',kind:'bus',direction:'arrival',
             source:'kirara_official_in',service:operator,
@@ -1454,8 +1497,6 @@
       ['10:11','14:20','18:05','22:11'],
       'https://www.iyotetsu.co.jp/kousoku/kochi.html');
     // 神戸三宮発・ハーバーライナー：運休中の便は含めない。
-    const dow=new Date(iso+'T12:00:00+09:00').getDay();
-    const weekend=dow===0||dow===6;
     const kobe=[
       ['07:20','11:32','神姫バス',true],
       ['08:15','12:27','神姫バス',false],
@@ -1464,7 +1505,7 @@
       ['16:20','20:32','伊予鉄バス',false],
       ['18:20','22:32','伊予鉄バス',false]
     ];
-    kobe.filter(x=>!x[3]||weekend).forEach(([departure,arrival,operator],i)=>{
+    kobe.filter(x=>!x[3]||kobeExtraRuns(iso)).forEach(([departure,arrival,operator],i)=>{
       out.push({id:`verified-kobe-in-${i}`,board:'bus',kind:'bus',
         source:'iyotetsu_kobe_official_in',service:operator,direction:'arrival',
         origin:'神戸三宮',dest:'松山市駅',time:arrival,
@@ -1474,10 +1515,14 @@
         timetableReference:'https://www.iyotetsu.co.jp/kousoku/kobe.html'});
     });
     // 名古屋・福岡は出発日の翌朝に松山へ到着する夜行便。
+    const departureIso=shiftIso(iso,-1);
+    const nagoya2027=departureIso>='2027-02-01';
     const nightly=[
-      ['名古屋駅（新幹線口）','nagoya_official_in','伊予鉄バス／名鉄バス／JRバス','23:10','09:03','JR松山駅','https://www.iyotetsu.co.jp/kousoku/nagoya.html'],
+      ['名古屋駅（新幹線口）',nagoya2027?'nagoya_official_in_202702':'nagoya_official_in','伊予鉄バス／名鉄バス／JRバス','23:10',nagoya2027?'08:55':'09:03','JR松山駅','https://www.iyotetsu.co.jp/kousoku/nagoya.html'],
       ['西鉄天神高速BT','fukuoka_official_in','伊予鉄南予バス／瀬戸内運輸','21:10','07:25','松山市駅','https://www.iyotetsu.co.jp/kousoku/fukuoka.html']
     ];
+    if(tokyoOrangeRuns(departureIso))nightly.push(
+      ['バスタ新宿','iyotetsu_tokyo_official_in','伊予鉄バス／西東京バス','19:50','07:55','松山市駅','https://www.iyotetsu.co.jp/kousoku/tokyo.html']);
     nightly.forEach(([origin,source,service,departure,arrival,terminal,reference])=>{
       out.push({id:`verified-${source}-${iso}`,board:'bus',kind:'bus',
         source,service,direction:'arrival',origin,dest:terminal,
@@ -1557,7 +1602,16 @@
       // physical train is observed. They must not imply a confirmed location.
       const withIcons=Array.isArray(approachLive.ichitsubo?.matsuyamaSchedule)
         ? approachLive.ichitsubo.matsuyamaSchedule : [];
-      return rows.map(r => {
+      return rows.filter(r=>!jrDecTrackWork(displayIso)||!/^宇和海(?:7|9|11|13|15|17)号$/.test(r.service)).map(base => {
+          let r=base;
+          const n=Number(String(r.service).match(/^しおかぜ(\d+)号$/)?.[1]);
+          if(jrHolidayThrough(n,displayIso)&&n%2===0)
+            r={...r,dest:'岡山',info:String(r.info||'').replace(/・いしづち\d+号/,''),jrTransfer:'高松方面は宇多津で乗換'};
+          if(['2027-01-12','2027-01-13','2027-01-18','2027-01-19'].includes(displayIso) &&
+            document.documentElement.classList.contains('company-pc') && /^宇和海(?:7|9|11|13|15|17)号$/.test(r.service)){
+            const bus={'宇和海9号':'11:35','宇和海13号':'13:35','宇和海17号':'15:35'}[r.service];
+            r={...r,dest:'八幡浜',jrTransfer:bus?`宇和島へは八幡浜${bus}発 代行バス`:'八幡浜止まり・代行なし'};
+          }
           const destText = String(r.dest || '');
           // 方面は列車名ではなく行先で照合。データ側の誤設定を表示時に防止する。
           const correctedDirection = railDirectionByDestination(destText) || r.direction;
@@ -2005,7 +2059,7 @@
             const sourceDirection=String(x.direction||'');
             const destination=cleanStation(x.destination||'');
             const destinationDirection=railDirectionByDestination(destination);
-            if(!num || specialNums.has(num) || !(/^[0-9]{2}:[0-9]{2}$/.test(time)) ||
+            if(!num || jrDecCancelledTrain(num,now.iso) || specialNums.has(num) || !(/^[0-9]{2}:[0-9]{2}$/.test(time)) ||
                 !['north','south'].includes(sourceDirection) ||
                 // Live-only extra services must NEVER leak into the opposite page.
                 sourceDirection!==displayedRailDirection ||
@@ -3026,8 +3080,11 @@
     const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
     const stamp=Date.parse(officialJR.checked_at||'');
     const stale=!Number.isFinite(stamp)||Date.now()-stamp>20*60000||officialJR.status==='error';
-    const items=(officialJR.items||[]).filter(x=>x.date===today);
-    if(!items.length)return stale?['JR四国 運行情報取得未確認']: [];
+    const todayItems=(officialJR.items||[]).filter(x=>x.date===today);
+    const items=todayItems.filter(x=>!(jrDecTrackWork(today) &&
+      /工事/.test(String(x.message||'')) && /内子/.test(String(x.message||'')) &&
+      /松山|八幡浜/.test(String(x.message||''))));
+    if(!items.length)return stale&&!todayItems.length?['JR四国 運行情報取得未確認']: [];
     return items.map(x=>(stale?'【JR運行情報・前回確認】':'【JR運行情報】')+x.message+'（'+x.time+'発表）');
   }
 
@@ -3752,7 +3809,7 @@
       const suffix=String(m[2]||'').toUpperCase();
       if (suffix==='M' && n>=1 && n<=40) {
         const name=`しおかぜ${n}号`;
-        const joined=Array.isArray(data.records) && data.records.some(r=>
+        const joined=!jrHolidayThrough(n,japanNow().iso) && Array.isArray(data.records) && data.records.some(r=>
           r.board==='rail' && r.service===name &&
           String(r.info||'').includes(`いしづち${n}号`));
         return {kind:'limited',service:joined?name+`・いしづち${n}号`:name};
@@ -3828,7 +3885,7 @@
         position:'',delayMinutes:0,source:'official_timetable',
         isOfficialScheduled:true
       }));
-    const observed=raw.map(x=>{
+    const observed=raw.filter(x=>!jrDecCancelledTrain(x?.trainNum,now.iso)).map(x=>{
       const arrival=padTime(x.arrival||'');
       // Today-only arrival: never roll a train that already arrived today
       // into the next day. Midnight services require explicit dated records.
@@ -4232,7 +4289,7 @@
     const data=fresh && Array.isArray(approachLive.ichitsubo?.matsuyamaInboundArrivalAlerts)
       ? approachLive.ichitsubo.matsuyamaInboundArrivalAlerts : [];
     const arrivals=data.filter(x=>
-      x?.confirmedApproach===true &&
+      x?.confirmedApproach===true && !jrDecCancelledTrain(x.trainNum,now.iso) &&
       x.source==='live_position_and_today_diagram' &&
       ['south','north'].includes(x.side) &&
       /^\d{1,2}:\d{2}$/.test(String(x.arrival||'')) &&
@@ -4279,7 +4336,7 @@
       return distinct.length===1?distinct[0]:'';
     };
     const scheduledArrivals=inbound.filter(x=>
-      x?.source==='today_diagram' &&
+      !jrDecCancelledTrain(x?.trainNum,now.iso) && x?.source==='today_diagram' &&
       ['north','south'].includes(x.side) &&
       /^\d{1,5}[MD]$/i.test(String(x.trainNum||'')) &&
       /^\d{1,2}:\d{2}$/.test(String(x.arrival||''))
@@ -4469,7 +4526,7 @@
        Date.now()-stamp< -15000||Date.now()-stamp>90000)return [];
     const list=approachLive.ichitsubo.matsuyamaPassengerArrivals;
     if(!Array.isArray(list))return [];
-    return list.filter(x=>x?.source==='today_diagram'&&
+    return list.filter(x=>!jrDecCancelledTrain(x?.trainNum,now.iso)&&x?.source==='today_diagram'&&
         x.side===currentRailDir()&&/^\d{1,5}[MD]$/i.test(String(x.trainNum||''))&&
         /^\d{1,2}:\d{2}$/.test(String(x.arrival||''))&&
         toMinutes(x.arrival)>=now.minutes&&toMinutes(x.arrival)<=now.minutes+180)
@@ -4693,7 +4750,7 @@
         const confirmed=nextLimited.railPositionConfirmed && nextLimited.livePosition;
         const status=railDepartureLocationText(nextLimited);
         const details=railRowDetailItems(nextLimited);
-        reconcileRailFeaturedCard(nextCard,`<div class="rail-next-main"><span class="rail-next-label">次の特急は？</span><span class="rail-next-service">${railVehicleIconHtml(nextLimited)}${railServiceBadgeHtml('limited',nextLimited.service,nextLimited.info)}</span><span class="rail-next-time">${nextLimited.time}発</span><span class="rail-next-dest">${railDestLabel(nextLimited)}行</span>${delayBadge(nextLimited,'rail')}</div><div class="rail-next-details">${tickerHtml(details.length?details:[status])}</div>`);
+        reconcileRailFeaturedCard(nextCard,`<div class="rail-next-main"><span class="rail-next-label">次の特急は？</span><span class="rail-next-service">${railVehicleIconHtml(nextLimited)}${railServiceBadgeHtml('limited',nextLimited.service,nextLimited.info)}</span><span class="rail-next-time">${nextLimited.time}発</span><span class="rail-next-dest">${railDestLabel(nextLimited)}行${nextLimited.jrTransfer?` ［${nextLimited.jrTransfer}］`:""}</span>${delayBadge(nextLimited,'rail')}</div><div class="rail-next-details">${tickerHtml(details.length?details:[status])}</div>`);
       } else {
         reconcileRailFeaturedCard(nextCard,'<span class="rail-next-label">次の特急は？</span><span class="rail-next-status">この方面の本日の特急は終了しました</span>');
       }
@@ -4767,7 +4824,7 @@
     const uniqueTerminalArrivals=terminalArrivals.filter(item=>
       !diagramArrivals.some(other=>padTime(other.data.arrival)===padTime(item.data.arrival) &&
         (!other.data.trainNum||!item.data.trainNum||String(other.data.trainNum)===String(item.data.trainNum))));
-    const candidates=[...services,...diagramArrivals,...uniqueTerminalArrivals, ...deadheads, ...freights, ...observedSpecials]
+    const candidates=[...services,...jrDecRailWorkRows(now),...diagramArrivals,...uniqueTerminalArrivals, ...deadheads, ...freights, ...observedSpecials]
       // Departures, arrivals and passes are removed as soon as their actual
       // displayed minute has elapsed. Stale live positions NEVER keep an
       // already-passed train on the six-row board. Unconfirmed times omitted.
@@ -4851,6 +4908,12 @@
       root.insertAdjacentHTML('beforeend',`<div class="rail-end-state"><div class="rail-end-mode">🚆 ${mode}</div><div class="rail-end-message">現在表示できる列車はありません</div></div>`);
     } else {
       visible.forEach(item => {
+        if(item._jrWork){
+          const r=item.data,row=document.createElement('div');
+          row.className='row rail-row';
+          row.innerHTML=`<div class="rail-primary"><div class="cell rail-service limited"><span class="kindtxt">${railServiceBadgeHtml('limited',r.service)}</span></div><div class="cell time">${r.time}</div><div class="cell main">${r.label}</div></div><div class="rail-detail"></div>`;
+          root.appendChild(row);return;
+        }
         if(item._diagramArrival){appendMatsuyamaDiagramArrivalRow(root,item.data);return;}
         if(item._special){
           appendObservedSpecialTrainRow(root,item.data);
@@ -4883,7 +4946,7 @@
           <div class="rail-primary">
             <div class="cell rail-service ${kind}"><span class="kindtxt">${serviceBadge}</span></div>
             <div class="cell time">${r.time}</div>
-            <div class="cell main">${departureMark}${railDestLabel(r)}行 ${badges}${delayBadge(r,'rail')}</div>
+            <div class="cell main">${departureMark}${railDestLabel(r)}行${r.jrTransfer?` ［${r.jrTransfer}］`:""} ${badges}${delayBadge(r,'rail')}</div>
           </div>
           <div class="rail-detail">${tickerHtml(railRowDetailItems(r))}</div>`;
         root.appendChild(row);
@@ -5593,7 +5656,8 @@
     } else if (/jr_osaka|takamatsu|tokushima|kochi|okayama|nagoya|iyo_city_(?:osaka|takamatsu|tokushima|kochi|okayama|nagoya)/.test(src)
       || /大阪|京都|神戸|高松|徳島|高知|岡山|名古屋/.test(dest)) {
       if (stop==='JR松山駅') parts.push('松山市駅');
-      parts.push('松山インター口','川内インター');
+      parts.push('松山インター口');
+      if(!(/^(?:nagoya|iyo_city_nagoya)$/.test(src)&&['19:40','19:48'].includes(r.time)))parts.push('川内インター');
     } else if (/新尾道|福山/.test(dest)) {
       parts.push('松山インター口','川内インター','来島海峡BS','大島BS');
     }
@@ -5757,6 +5821,8 @@
         "松山市駅"
       ],
       "times": {
+        "08:30": ["09:05","09:17","09:20","09:24","09:27","09:33","09:38","09:52","10:03","10:50","11:00","11:15"],
+        "14:20": ["14:50","15:02","15:05","15:09","15:12","15:18","15:23","15:37","15:48","16:35","16:45","17:00"],
         "10:30": [
           "11:00",
           "11:12",
@@ -5786,6 +5852,14 @@
           "19:25"
         ]
       }
+    },
+    "iyotetsu_tokyo_official_in": {
+      names:['横浜駅西口','川内インター','松山インター口','余戸南インター','松山市駅'],
+      times:{'19:50':['20:50','07:20','07:30','07:35','07:55']}
+    },
+    "nagoya_official_in_202702": {
+      names:['松茂（徳島とくとくターミナル）','徳島駅','高松中央インターBT','高松駅高速BT','松山インター口','大街道','松山市駅','JR松山駅'],
+      times:{'23:10':['04:35','04:50','05:53','06:14','08:25','08:40','08:47','08:55']}
     },
     "nagoya_official_in": {
       "names": [
@@ -6201,7 +6275,10 @@
       const stops=[];
       stopTimes.forEach((t,i)=>{
         const formatted=padTime(t||'');
-        if(closed && /^(土成BS|脇町BS|三好BS（吉野川SA）)$/.test(String(official.names[i]||'')))return;
+        const checkpoint=String(official.names[i]||'');
+        if(closed&&/^(土成BS|脇町BS|三好BS（吉野川SA）)$/.test(checkpoint))return;
+        if(r.source==='okayama_official_in'&&serviceDate==='2026-12-20'&&announcedDeparture==='11:10'&&checkpoint==='津高')return;
+        if(r.source==='iyo_city_osaka_arrival'&&serviceDate>='2026-12-26'&&serviceDate<='2027-01-03'&&announcedDeparture==='14:10'&&/^(名神大山崎|名神高槻)$/.test(checkpoint))return;
         if(!/^[0-9]{2}:[0-9]{2}$/.test(formatted))return;
         let minute=toMinutes(formatted);
         if(previousDay && minute>=departureClock)minute-=1440;
