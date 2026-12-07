@@ -197,7 +197,8 @@
     if (r.start && iso < r.start) return false;
     if (r.end && iso > r.end && !staleAirFallback) return false;
     if (Array.isArray(r.exclude) && r.exclude.includes(iso)) return false;
-    if (Array.isArray(r.dates) && !r.dates.includes(iso)) return false;
+    if (Array.isArray(r.dates) && !r.dates.includes(iso) &&
+      !(r.source==='koku94' && r.time==='13:30' && koku94NewYearExtra(iso))) return false;
     if (r.board==='port' && !ferryCalendarAllows(r,iso)) return false;
     if (Array.isArray(r.days) && !['weekday','holiday','geiyoHoliday','geiyoWeekday'].includes(r.ferryCalendar)) {
       const dow = r.board==='port' ? new Date(iso+'T12:00:00Z').getUTCDay()
@@ -228,6 +229,12 @@
   function ferryWeekend(iso) {
     return [0,6].includes(new Date(iso+'T12:00:00Z').getUTCDay()) || ferryHoliday(iso);
   }
+  function koku94NewYearExtra(iso) {
+    return iso>='2026-12-29' && iso<='2027-01-04';
+  }
+  function koku94Dock(iso) {
+    return (iso>='2027-01-13' && iso<='2027-01-21') || (iso>='2027-01-26' && iso<='2027-02-04');
+  }
   function ferryCalendarAllows(r,iso) {
     // 今治市営フェリー「第二せきぜん」: 2026-04-01 onwards all
     // Monday/Thursday sailings suspended due to crew shortage, until
@@ -256,8 +263,11 @@
       }
       if(allowed&&!allowed.includes(departure))return false;
     }
-    if(['port','port_cruise_official_in'].includes(r.source)&&iso>='2026-12-01'&&iso<='2026-12-25'&&
-      !ferryWeekend(iso)&&(inward?['08:05','13:40']:['11:00','15:30']).includes(departure))return false;
+    // Hiroshima–Kure cruise ferry: December reduction is weekdays only; the winter dock reduction is daily.
+    if(['port','port_cruise_official_in'].includes(r.source)&&
+      ((iso>='2026-12-01'&&iso<='2026-12-25'&&!ferryWeekend(iso))||
+       (iso>='2027-01-06'&&iso<='2027-03-12'))&&
+      (inward?['08:05','13:40']:['11:00','15:30']).includes(departure))return false;
     if(r.source==='uwajima_usuki') {
       const dock=(iso>='2026-11-30'&&iso<='2026-12-09') || (iso>='2027-01-12'&&iso<='2027-01-20');
       if(dock) {
@@ -273,9 +283,17 @@
       (!inward&&['11:50','17:35'].includes(departure))||
       (inward&&['09:00','14:45'].includes(departure))
     ))return false;
+    // Boyo's two all-direct early sailings are also absent from the dock timetable.
     if(r.source==='boyo'&&iso>='2026-12-08'&&iso<='2026-12-23'&&
-      (r.calls||[]).some(c=>c[0]==='伊保田港'))return false;
+      ((r.calls||[]).some(c=>c[0]==='伊保田港') || departure===(inward?'01:00':'03:35')))return false;
+    if(r.source==='koku94'&&koku94Dock(iso)&&
+      ['08:30','11:30','13:30','16:30','19:30','22:30'].includes(departure))return false;
     const cal=r.ferryCalendar;
+    // Orange Hope's notice is expressed in each origin port's local departure date.
+    if(cal==='niihama-out' && ((iso>='2026-12-25'&&iso<='2027-01-03')||
+      (iso>='2027-01-06'&&iso<='2027-01-20')))return false;
+    if(cal==='niihama-in' && ((iso>='2026-12-26'&&iso<='2027-01-04')||
+      (iso>='2027-01-07'&&iso<='2027-01-21')))return false;
     if(cal==='geiyoHoliday')return ferryWeekend(iso);
     if(cal==='geiyoWeekday')return !ferryWeekend(iso);
     if(cal==='weekday'||cal==='holiday') {
@@ -1781,7 +1799,7 @@
   function koku94InboundPortRows(iso) {
     const extraDates=['2026-09-19','2026-09-20','2026-09-21','2026-09-22','2026-09-23',
       '2026-10-10','2026-10-12','2026-11-21','2026-11-23'];
-    const extra=extraDates.includes(iso);
+    const extra=extraDates.includes(iso)||koku94NewYearExtra(iso);
     const stamp=x=>String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
     const make=(id,departure,arrival,previousDay=false)=>({
       id:`koku94-in-${iso}-${id}`,board:'port',kind:'ferry',
@@ -1794,7 +1812,7 @@
     });
     const today=[make('previous-night','23:00','00:10',true)];
     for(let hour=7;hour<=22;hour++){
-      if(hour===12&&!extra)continue;
+      if((hour===12&&!extra)||(koku94Dock(iso)&&[8,10,12,15,18,21].includes(hour)))continue;
       const departure=hour*60;
       today.push(make(String(hour),stamp(departure),stamp(departure+70)));
     }
