@@ -1557,8 +1557,9 @@
       'https://www.uwajima-bus.co.jp/matsuyama'));
     // 新居浜駅 -> JR松山駅前. The two early arrivals 08:25 are alternate
     // operating-day slots at the same time; show them as one display event.
-    const niihamaWeekend=[0,6].includes(new Date(iso+'T12:00:00+09:00').getDay());
-    const niihamaDep=[niihamaWeekend?'06:10':'06:00','07:30','09:00','10:30','12:30','14:00','16:00'];
+    // https://www.setouchibus.co.jp/news/2026/nenmatsu.html
+    const niihamaHolidaySchedule=ferryWeekend(iso)||(iso>='2026-12-28'&&iso<='2027-01-03');
+    const niihamaDep=[niihamaHolidaySchedule?'06:10':'06:00','07:30','09:00','10:30','12:30','14:00','16:00'];
     const niihamaArr=['08:25','09:45','11:15','12:45','14:45','16:15','18:15'];
     niihamaDep.forEach((t,i)=>add('setouchi_niihama_official_in',
       i===4?'伊予鉄バス':'せとうちバス','新居浜駅','JR松山駅',
