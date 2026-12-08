@@ -13639,7 +13639,7 @@ window.MATSUYAMA_DATA = {
     }
   },
   "airportDailyUpdate": {
-    "lastAttempt": "2026-12-08",
+    "lastAttempt": "2026-12-09",
     "successfulRoutes": [
       [
         "chubu",
@@ -13670,6 +13670,6 @@ window.MATSUYAMA_DATA = {
         "2026-12"
       ]
     ],
-    "lastSuccess": "2026-12-08"
+    "lastSuccess": "2026-12-09"
   }
 };
