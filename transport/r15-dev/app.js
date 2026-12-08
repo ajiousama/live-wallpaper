@@ -217,7 +217,15 @@
     const staleAirFallback = r.board === 'air' && verifiedMonth && iso.slice(0,7) > verifiedMonth && !Array.isArray(r.dates) && !data.records.some(n => n.board==='air' && n.direction===r.direction && n.service===r.service && n.dest===r.dest && n.start && n.start<=iso && n.end && n.end>=iso);
     if (r.start && iso < r.start) return false;
     const recordEnd=r.source==='koto'&&r.end==='2026-11-30'?'2027-01-31':r.end;
-    if (recordEnd && iso > recordEnd && !staleAirFallback) return false;
+    // January booking listings for these exact services. An unlisted day is
+    // not a confirmed cancellation. Kyoto departures arrive on the next day.
+    // JH7252: https://www.bushikaku.net/bus/1166767/202701/
+    // JH7153: https://www.bushikaku.net/bus/2342327/202701/
+    //         https://www.bushikaku.net/bus/2342328/202701/
+    const willerExtra=(r.id==='bus-willer-jh7252' &&
+      (iso==='2027-01-01'||(iso>='2027-01-07'&&iso<='2027-01-31'))) ||
+      (r.id==='bus-willer-jh7153-arr' && iso>='2027-01-01'&&iso<='2027-02-01');
+    if (recordEnd && iso > recordEnd && !staleAirFallback && !willerExtra) return false;
     if (Array.isArray(r.exclude) && r.exclude.includes(iso)) return false;
     if (Array.isArray(r.dates) && !r.dates.includes(iso) &&
       !(r.source==='iyotetsu_tokyo_202609'&&tokyoOrangeRuns(iso)) &&
