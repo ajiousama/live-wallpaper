@@ -3084,7 +3084,8 @@
     const items=todayItems.filter(x=>!(jrDecTrackWork(today) &&
       /工事/.test(String(x.message||'')) && /内子/.test(String(x.message||'')) &&
       /松山|八幡浜/.test(String(x.message||''))));
-    if(!items.length)return stale&&!todayItems.length?['JR四国 運行情報取得未確認']: [];
+    // A missing or stale feed is not a service disruption; do not occupy the approach ticker.
+    if(!items.length)return [];
     return items.map(x=>(stale?'【JR運行情報・前回確認】':'【JR運行情報】')+x.message+'（'+x.time+'発表）');
   }
 
