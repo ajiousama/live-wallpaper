@@ -244,14 +244,17 @@
     approachLive.lastError=approachLive.ok?'':String(cloud.reason||legacy.reason||'');
   }
   const AIRPORT_BOARD_URL=new URL('../../data/matsuyama-airport-board.json',document.currentScript?.src||location.href);
+  const AIRPORT_DIRECT_URL='https://matsuyama-airport-board.malleable-bugle.workers.dev/board';
+  const AIRPORT_DIRECT_TTL_MS=3*60000;
   const AIRPORT_BACKUP_TTL_MS=20*60000;
+  let airportDirect=null;
   let airportBackup=null;
-  function selectAirportBackup(json, clock=Date.now()) {
+  function selectAirportBackup(json, clock=Date.now(), ttl=AIRPORT_BACKUP_TTL_MS) {
     const ap=json?.airport;
     const stamp=String(json?.generatedAtJst||'');
     const at=Date.parse(stamp);
     const jstIso=new Date(clock+9*3600000).toISOString().slice(0,10);
-    if(ap?.ok!==true||!Number.isFinite(at)||clock-at< -15000||clock-at>AIRPORT_BACKUP_TTL_MS||
+    if(ap?.ok!==true||!Number.isFinite(at)||clock-at< -15000||clock-at>ttl||
        stamp.slice(0,10)!==jstIso||!stamp.endsWith('+09:00')||
        !Array.isArray(ap.departures)||ap.departures.length<10||
        !Array.isArray(ap.arrivals)||ap.arrivals.length<10)return null;
@@ -260,17 +263,26 @@
       /^(まもなく|ただいま|搭乗|保安検査)/.test(String(row.status||''))
         ?(Number(row.deltaMinutes)>0?'遅れ':'') :row.status}));
     return { ...ap,departures:sanitize(ap.departures),arrivals:sanitize(ap.arrivals),
-      fallback:true,fetchedAt:stamp };
+      fallback:true,fetchedAt:stamp,ttl };
+  }
+  function fetchAirportSource(url) {
+    return useCloudflareJr?fetch(url,{cache:'no-store',signal:AbortSignal.timeout(8000)})
+      .then(r=>{if(!r.ok)throw new Error('Airport source HTTP '+r.status);return r.json();})
+      :Promise.resolve(null);
   }
   async function loadSlowLive() {
-    const [legacy,backup]=await Promise.allSettled([fetchLiveScope('slow'),
-      useCloudflareJr?fetch(AIRPORT_BOARD_URL,{cache:'no-store',signal:AbortSignal.timeout(8000)})
-        .then(r=>{if(!r.ok)throw new Error('Airport snapshot HTTP '+r.status);return r.json();})
-        :Promise.resolve(null)]);
+    const [legacy,direct,backup]=await Promise.allSettled([fetchLiveScope('slow'),
+      fetchAirportSource(AIRPORT_DIRECT_URL),fetchAirportSource(AIRPORT_BOARD_URL)]);
+    if(direct.status==='fulfilled'&&selectAirportBackup(direct.value,Date.now(),AIRPORT_DIRECT_TTL_MS))airportDirect=direct.value;
     const json=legacy.status==='fulfilled'?legacy.value:null;
     if(backup.status==='fulfilled'&&selectAirportBackup(backup.value))airportBackup=backup.value;
     const official=json?.ok&&json?.airport?.ok?json.airport:null;
-    slowLive.airport=official||selectAirportBackup(airportBackup);
+    const primaryAt=Date.parse(String(json?.generatedAtJst||''));
+    const clock=Date.now();
+    const primaryFresh=Number.isFinite(primaryAt)&&clock-primaryAt>=-15000&&clock-primaryAt<=150000&&
+      new Date(primaryAt+9*3600000).toISOString().slice(0,10)===new Date(clock+9*3600000).toISOString().slice(0,10);
+    slowLive.airport=(useCloudflareJr&&!primaryFresh?null:official)||
+      selectAirportBackup(airportDirect,clock,AIRPORT_DIRECT_TTL_MS)||selectAirportBackup(airportBackup,clock);
     slowLive.ok=!!json?.ok;
     // Do not populate ferry/highway from airport-only snapshots.
     if(json){slowLive.ferry=json.ferry||null;slowLive.highway=json.highway||null;}
@@ -282,7 +294,7 @@
     const ap=slowLive.airport;
     const age=Date.now()-Date.parse(String(ap?.fallback?ap.fetchedAt:slowLive.generatedAtJst||''));
     return !!ap?.ok&&(ap.fallback||slowLive.ok)&&Number.isFinite(age)&&age>=-15000&&
-      age<=(ap.fallback?AIRPORT_BACKUP_TTL_MS:150000);
+      age<=(ap.fallback?ap.ttl:150000);
   }
   function loadDisasterLive() {
     return fetchLiveScope('disaster').then(json => {
@@ -3655,7 +3667,7 @@
   }
   function airportDisruptionItems(now, direction) {
     const airport=slowLive.airport;
-    if(!airportDataFresh()) return [{type:'loading',text:'運航情報取得中'}];
+    if(!airportDataFresh()) return [{type:'loading',text:'運航情報を確認できません｜時刻表を表示中',officialLink:true}];
     if(airportLiveHasPreviousDayStatuses(now))
       return [{type:'loading',text:'公式サイトの当日運航情報切替待ち｜時刻表を表示中'}];
 
@@ -3770,7 +3782,7 @@
     const disruption=airportDisruptionItems(now,direction);
     const bus=airportNextTimes(now);
     const ended=disruption.length===1 && disruption[0]?.type==='ended';
-    const disruptionHtml=disruption.map(x=>`<span class="air-bottom-alert air-bottom-${x.type}">${x.type==='delay'?delayBadge({status:x.text},'air'):''}${x.text}</span>`).join('<span class="air-bottom-dot">・</span>');
+    const disruptionHtml=disruption.map(x=>`<span class="air-bottom-alert air-bottom-${x.type}">${x.type==='delay'?delayBadge({status:x.text},'air'):''}${x.officialLink?`${x.text}　<a href="https://www.matsuyama-airport.co.jp/flight/timetable.html" target="_blank" rel="noopener noreferrer" style="color:inherit">公式運航情報</a>`:x.text}</span>`).join('<span class="air-bottom-dot">・</span>');
     const specialItems=airportSpecialLiveryBottomItems(now);
     const specialHtml=specialItems.map(item=>
       '<span class="air-bottom-livery-notice">'+item+'</span>'
