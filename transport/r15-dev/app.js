@@ -148,13 +148,46 @@
   const slowLive = { ok:false, airport:null, ferry:null, highway:null, generatedAtJst:'', lastError:'' };
   const disasterLive = { ok:false, data:null, generatedAtJst:'', lastError:'' };
 
-  function fetchLiveScope(scope) {
-    return fetch(`${APPROACH_API_URL}?scope=${scope}&t=${Date.now()}`, { cache:'no-store' })
-      .then(r => { if (!r.ok) throw new Error(`${scope} HTTP ${r.status}`); return r.json(); });
+  // The fast response always carries live alerts; reuse unchanged timetable lists.
+  const JR_REPEAT_FIELDS=["matsuyamaSchedule","matsuyamaPassengerArrivals","matsuyamaFreightSchedules","matsuyamaJoinedPortions","matsuyamaTerminatingArrivals"];
+  let jrRepeatCache=Object.create(null);
+  let liveQuotaUntil=0;
+  async function fetchLiveScope(scope) {
+    if(Date.now()<liveQuotaUntil) throw new Error('Supabase HTTP 402 (paused)');
+    const url=new URL(APPROACH_API_URL);
+    url.searchParams.set('scope',scope);
+    url.searchParams.set('t',String(Date.now()));
+    if(scope==='fast'){
+      url.searchParams.set('jr_v','1');
+      JR_REPEAT_FIELDS.forEach((k,i)=>{
+        if(jrRepeatCache[k])url.searchParams.set('jr_'+i,jrRepeatCache[k].tag);
+      });
+    }
+    const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(15000)});
+    if(r.status===402)liveQuotaUntil=Math.max(liveQuotaUntil,Date.now()+30*60000);
+    if(!r.ok)throw new Error(scope+' HTTP '+r.status);
+    return r.json();
+  }
+  function rehydrateJrLists(jr,tags){
+    const next=Object.create(null);
+    if(jr?.ok===true&&Array.isArray(tags)){
+      jr={...jr};
+      JR_REPEAT_FIELDS.forEach((k,i)=>{
+        const tag=tags[i];
+        if(!/^[a-f0-9]{16}$/.test(String(tag||'')))return;
+        const cached=jrRepeatCache[k];
+        if(!Array.isArray(jr[k])&&cached?.tag===tag)jr[k]=cached.rows;
+        if(Array.isArray(jr[k]))next[k]={tag,rows:jr[k]};
+      });
+    }
+    jrRepeatCache=next;
+    return jr;
   }
   function loadApproach() {
     return fetchLiveScope('fast').then(json => {
-      approachLive.ok=!!json?.ok; approachLive.ichitsubo=json?.ichitsubo||null; approachLive.madonna=json?.madonna||null;
+      approachLive.ok=!!json?.ok;
+      approachLive.ichitsubo=rehydrateJrLists(json?.ichitsubo||null,json?.jrRepeatTags);
+      approachLive.madonna=json?.madonna||null;
       approachLive.generatedAtJst=String(json?.generatedAtJst||''); approachLive.lastError=''; return json;
     }).catch(err => { approachLive.ok=false; approachLive.ichitsubo=null; approachLive.madonna=null; approachLive.lastError=String(err); return null; });
   }
@@ -442,11 +475,11 @@
     const p=cleanStation(pos);
     return !!p && !/^(?:-|—|不明|未取得|取得中|確認中|データなし|位置情報なし)$/.test(p);
   }
-  function jrPositionFeedFresh() {
+  function jrPositionFeedFresh(maxAge=75000) {
     const ts=Date.parse(String(approachLive.generatedAtJst||''));
     const age=Date.now()-ts;
     return approachLive.ok && approachLive.ichitsubo?.ok === true &&
-      Number.isFinite(ts) && age>=-15000 && age<=45000;
+      Number.isFinite(ts) && age>=-15000 && age<=maxAge;
   }
   function liveRailPassengerRows(rows,now) {
     if(workplaceTestClock.hasOverride())return []; // Never label a virtual departure as live.
@@ -3069,7 +3102,7 @@
   }
   function ichitsuboTakeover(now) {
     const generatedAt=Date.parse(String(approachLive.generatedAtJst||''));
-    if(!jrPositionFeedFresh()) return null;
+    if(!jrPositionFeedFresh(45000)) return null;
     const rawList=Array.isArray(approachLive.ichitsubo?.approaching)?approachLive.ichitsubo.approaching:[];
     const list=rawList.filter(x=>{
       if(jrDecCancelledTrain(x?.trainNum,now.iso)||!jrPositionUsable(x?.position))return false;
@@ -4772,7 +4805,7 @@
   // iframes. Use the exact live-position + TODAY-diagram conditions here and
   // present the warning once in the attached, full-width panorama strip.
   function railPanoramaConfirmedApproach(now){
-    if(!FREEWIFI_TV||workplaceTestClock.hasOverride()||!jrPositionFeedFresh()||
+    if(!FREEWIFI_TV||workplaceTestClock.hasOverride()||!jrPositionFeedFresh(45000)||
        !approachLive.ok||approachLive.ichitsubo?.ok!==true||
        String(approachLive.generatedAtJst||'').slice(0,10)!==now.iso)return null;
     const side=currentRailDir();
@@ -7643,18 +7676,48 @@
     window.addEventListener('matsuyama-test-clock-changed',()=>renderAll());
   }
 
-  // FINAL polling: fast approach 15s / disaster 10s / slower service status 60s.
-  Promise.all([loadApproach(),loadSlowLive(),loadDisasterLive()]).then(()=>renderAll());
-  // Fast unofficial-train detection: visible boards refresh on every live
-  // result (roughly 10s). Source/CDN latency may add further delay.
-  setInterval(()=>{loadApproach().then(()=>{
-    // Refresh visible JR rows on every success/failure, not just the ticker.
+  // Hold off between the end of overnight service and the 04:30 board rollover.
+  // Weather/disaster polling is independent (except while Supabase rejects all scopes).
+  function railFastQuiet(now){
+    return now.minutes>=60&&now.minutes<TRANSPORT_DAY_START_MINUTE;
+  }
+  function railFastInterval(now){
+    const jr=approachLive.ichitsubo;
+    if(!jrPositionFeedFresh()||!jr)return 60000;
+    const live=(Array.isArray(jr.approaching)?jr.approaching:[]).some(x=>
+      jrPositionUsable(x?.position)&&
+      x.minutesToIchitsubo!=null&&Number(x.minutesToIchitsubo)>=0&&Number(x.minutesToIchitsubo)<=6);
+    const inbound=(Array.isArray(jr.matsuyamaPassengerArrivals)?jr.matsuyamaPassengerArrivals:[]).some(x=>{
+      if(!jrPositionUsable(x?.position)||!/^\d{1,2}:\d{2}$/.test(String(x.arrival||'')))return false;
+      const rem=toMinutes(padTime(x.arrival))+Math.max(0,Number(x.delayMinutes)||0)-now.minutes;
+      return rem>=0&&rem<=6;
+    });
+    return live||inbound?30000:60000;
+  }
+  let fastInFlight=false,fastLastStart=-Infinity;
+  async function pollApproach(){
     const now=japanNow();
-    renderRail(nextRows('rail',now));
-    cachedNotes.rail=railTickerItems(now);
-    cachedNotes.bus=busTickerItems(now);
-    updateNotes();
-  });},10000);
+    if(railFastQuiet(now)){
+      if(approachLive.ok){
+        Object.assign(approachLive,{ok:false,ichitsubo:null,madonna:null,generatedAtJst:''});
+        renderAll();
+      }
+      return;
+    }
+    if(fastInFlight||Date.now()<liveQuotaUntil||Date.now()-fastLastStart<railFastInterval(now))return;
+    fastInFlight=true;
+    fastLastStart=Date.now();
+    try{
+      await loadApproach();
+      const current=japanNow();
+      renderRail(nextRows('rail',current));
+      cachedNotes.rail=railTickerItems(current);
+      cachedNotes.bus=busTickerItems(current);
+      updateNotes();
+    }finally{fastInFlight=false;}
+  }
+  Promise.all([pollApproach(),loadSlowLive(),loadDisasterLive()]).then(()=>renderAll());
+  setInterval(pollApproach,5000);
   setInterval(()=>{loadSlowLive().then(()=>renderAll());},60000);
   // Forecast crawler commits the data file independently; poll for updates
   // without a full wallpaper reload. Date and age checks prevent stale hints.

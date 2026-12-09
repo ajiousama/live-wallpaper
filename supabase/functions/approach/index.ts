@@ -2395,6 +2395,23 @@ async function getDisasterLive() {
 
 
 
+// Clients opting in can reuse a list only when its exact content tag matches.
+// Older clients still receive the complete response. Live alerts are never elided.
+const JR_REPEAT_FIELDS=["matsuyamaSchedule","matsuyamaPassengerArrivals","matsuyamaFreightSchedules","matsuyamaJoinedPortions","matsuyamaTerminatingArrivals"];
+async function reuseJrLists(body: any, params: URLSearchParams) {
+  if(params.get("jr_v")!=="1"||body.ichitsubo?.ok!==true)return;
+  const jr={...body.ichitsubo};
+  const tags=await Promise.all(JR_REPEAT_FIELDS.map(async (name,i)=>{
+    if(!Array.isArray(jr[name]))return null;
+    const data=new TextEncoder().encode(JSON.stringify(jr[name]));
+    const digest=await crypto.subtle.digest("SHA-256",data);
+    const tag=Array.from(new Uint8Array(digest).slice(0,8),x=>x.toString(16).padStart(2,"0")).join("");
+    if(params.get("jr_"+i)===tag)delete jr[name];
+    return tag;
+  }));
+  body.ichitsubo=jr;
+  body.jrRepeatTags=tags;
+}
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders() });
   if (req.method !== "GET") {
@@ -2405,7 +2422,8 @@ Deno.serve(async (req) => {
   }
 
   const now = jstNow();
-  const scope = new URL(req.url).searchParams.get("scope") || "all";
+  const params = new URL(req.url).searchParams;
+  const scope = params.get("scope") || "all";
   const body: any = {
     ok: true,
     generatedAtJst: now.iso,
@@ -2459,6 +2477,7 @@ Deno.serve(async (req) => {
     );
   }
 
+  if(scope==="fast")await reuseJrLists(body,params);
   return new Response(JSON.stringify(body), {
     status: body.ok ? 200 : 502,
     headers: corsHeaders(),
