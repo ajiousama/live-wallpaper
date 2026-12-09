@@ -3084,7 +3084,18 @@
       if(Array.isArray(d.items))officialJR=d;
     }catch(e){console.warn('JR official operation fetch failed',e)}
   }
-  function officialJRItems(){
+  // The city station ticker is local; the Matsuyama board retains the full Yosan notices.
+  function affectsIchitsuboNotice(message){
+    const t=String(message||'').normalize('NFKC').replace(/\s+/g,'');
+    if(/市坪/.test(t))return true;
+    const south='(?:北伊予|南伊予|伊予横田|鳥ノ木|伊予市|向井原|伊予大洲|内子|伊予長浜|八幡浜|卯之町|宇和島)';
+    const sep='(?:[~〜～–—―\\-]|から|と)';
+    if(new RegExp('松山(?:駅)?'+sep+south+'|'+south+'(?:駅)?'+sep+'松山').test(t))return true;
+    if(/松山(?:駅)?(?:以南|南方)|予讃線全線/.test(t))return true;
+    if(/松山(?:方面|駅発|駅行き|駅行)|伊予市方面|宇和島方面/.test(t)&&/普通列車|各駅停車/.test(t)&&/松山|北伊予|南伊予|伊予市/.test(t)&&!/高松|宇多津|坂出|今治|伊予西条/.test(t))return true;
+    return false;
+  }
+  function officialJRItems(scope='rail'){
     if(!officialJR)return [];
     const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
     const stamp=Date.parse(officialJR.checked_at||'');
@@ -3095,7 +3106,7 @@
       /松山|八幡浜/.test(String(x.message||''))));
     // A missing or stale feed is not a service disruption; do not occupy the approach ticker.
     if(!items.length)return [];
-    return items.map(x=>(stale?'【JR運行情報・前回確認】':'【JR運行情報】')+x.message+'（'+x.time+'発表）');
+    return items.filter(x=>scope!=='ichitsubo'||affectsIchitsuboNotice(x.message)).map(x=>(stale?'【JR運行情報・前回確認】':'【JR運行情報】')+x.message+'（'+x.time+'発表）');
   }
 
   function renderTopLiveAlert(now) {
@@ -3115,7 +3126,7 @@
 
     // Return to the original behavior: the top marquee only runs for live approach
     // / imminent-departure alerts. Routine next-service information stays out.
-    const official=document.documentElement.classList.contains('company-pc')?officialJRItems():[];
+    const official=document.documentElement.classList.contains('company-pc')?officialJRItems('ichitsubo'):[];
     if(official.length){
       cls='hero-alert top-live-alert active stop-live fast-scroll';
       html=tickerHtml(official);
