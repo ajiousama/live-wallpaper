@@ -380,6 +380,45 @@
     out.push('代行バス乗り場：松山駅旧駅舎南側・伊予市駅前｜乗車券で利用可');
     return out;
   }
+  // Date-limited regular trains within the unaffected Matsuyama–Iyo-shi segment.
+  // JR timetable (2026-12-07, same four-day work period), checked against station PDF.
+  // https://timetable.jr-odekake.net/line-timetable/2469?day=7&month=12&year=2026
+  // https://www.city.uwajima.ehime.jp/uploaded/attachment/69192.pdf page 4.
+  function jrDecIchitsuboConnections(now) {
+    if(!jrDecTrackWork(now.iso)||now.minutes<TRANSPORT_DAY_START_MINUTE||now.minutes>15*60+15)return [];
+    const buses=[
+      ['09:10','09:40','10:10','10:30','10:55','9','11:29'],
+      ['10:30','11:00','11:30','11:50','12:15','11','12:29'],
+      ['11:30','12:00','12:30','12:50','13:15','13','13:29'],
+      ['12:30','13:00','13:30','13:50','14:15','15','14:29'],
+      ['13:30','14:00','14:30','14:50','15:15','17','15:29']
+    ];
+    const routes=[
+      {station:'伊予市',platform:'1',dir:'south',idx:1,minTransfer:10,trains:[
+        ['05:28','05:42'],['05:56','06:10'],['06:17','06:35'],['07:01','07:19'],['07:38','07:55'],['08:23','08:40'],['08:49','09:12'],['09:50','10:07'],['10:23','10:35'],['10:50','11:07'],['11:50','12:07'],['12:50','13:07'],['13:50','14:07']
+      ]},
+      {station:'松山',platform:'2',dir:'north',idx:0,minTransfer:10,trains:[
+        ['06:27','06:31'],['07:12','07:16'],['07:38','07:42'],['07:50','07:54'],['08:23','08:27'],['08:34','08:38'],['09:00','09:04'],['09:30','09:33'],['09:49','09:53'],['10:58','11:03'],['11:33','11:38'],['11:58','12:02'],['13:33','13:37']
+      ]}
+    ];
+    const options=[];
+    for(const route of routes){
+      // Use the board's operating-day filter as an additional check.
+      const validTimes=new Set(auxRows('ichitsubo',route.dir,now).map(r=>r.time));
+      for(const bus of buses){
+        const depart=toMinutes(bus[route.idx]);
+        const train=route.trains.filter(([d,a])=>validTimes.has(d)&&toMinutes(d)>now.minutes&&toMinutes(a)+route.minTransfer<=depart).at(-1);
+        if(train){options.push({route,bus,train});break;}
+      }
+    }
+    // Prefer direct southward travel on equal arrival; offer the other route as an alternative.
+    options.sort((a,b)=>toMinutes(a.bus[4])-toMinutes(b.bus[4])||b.route.idx-a.route.idx);
+    const out=options.map(({route,bus,train},i)=>
+      (i===0?'【市坪発・代行バス乗継案内】':'【別の乗継方法】')+
+      '市坪 '+train[0]+'発（'+route.platform+'番のりば）→ '+route.station+' '+train[1]+'着／'+bus[route.idx]+'発 代行バス → 八幡浜 '+bus[4]+'着｜宇和島方面は八幡浜 '+bus[6]+'発 宇和海'+bus[5]+'号へ（予定）');
+    if(options.length)out.push('内子・伊予大洲・八幡浜方面の代行バス｜乗り場：松山駅旧駅舎南側・伊予市駅前｜乗継は所定時刻・乗継保証なし');
+    return out;
+  }
   function jrDecRailWorkRows(now) {
     if(!jrDecTrackWork(now.iso)||currentRailDir()!=='south')return [];
     const dep=[['09:10',7],['10:30',9],['11:30',11],['12:30',13],['13:30',15],['14:30',17,'松山発は運休・代行なし']];
@@ -3151,9 +3190,9 @@
     } else if(bus){
       cls='hero-alert top-live-alert active bus-live fast-scroll';
       html=tickerHtml(bus.items);
-    } else if(jrDecReplacementBusItems(now).length){
+    } else if(jrDecIchitsuboConnections(now).length){
       cls='hero-alert top-live-alert active bus-live fast-scroll';
-      html=tickerHtml(jrDecReplacementBusItems(now));
+      html=tickerHtml(jrDecIchitsuboConnections(now));
     }
 
     if(el.dataset.alertClass===cls && el.dataset.alertHtml===html) return;
