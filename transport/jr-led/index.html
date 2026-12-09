@@ -411,6 +411,7 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
         name='いしづち'+(number-940)+'号';
       else if(x.trainClass==='limited' && suffix==='M'&&number>=1000&&number<=1199)
         name='いしづち'+(number-1000)+'号';
+      if(x.trainClass==='limited'&&x.officialServiceName)name=String(x.officialServiceName);
       return {
         id:'led-arrival-'+num+'-'+x.arrival,kind:x.trainClass==='limited'?'limited':'local',
         trainNum:num,service:name,time:String(x.arrival),dest:String(x.origin||''),

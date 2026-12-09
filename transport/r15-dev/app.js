@@ -4404,16 +4404,71 @@
     ["1082D","22:47","宇和島","松山","limited"],
     ["4660D","23:45","伊予市","松山","local"],
   ];
+  // JR's dated north-side arrivals (2469, down); paired train portions are
+  // one arrival. Vehicle inspection notice on Dec 9 overrides No. 11 below.
+  // https://timetable.jr-odekake.net/line-timetable/2469?day=9&month=12&year=2026
+  // https://timetable.jr-odekake.net/line-timetable/2469?day=10&month=12&year=2026
+  const JR_DEC_NORTH_ARRIVAL_TIMES = [
+    ["4511M","06:11","伊予北条","松山","local",""],
+    ["1091M","07:09","新居浜","松山","limited","モーニングEXP松山"],
+    ["5513M","07:15","今治","松山","local",""],
+    ["515M","07:40","伊予西条","松山","local",""],
+    ["1041M","07:57","高松","松山","limited","いしづち101号"],
+    ["517M","08:09","伊予西条","松山","local",""],
+    ["1043M","08:36","高松","松山","limited","いしづち103号"],
+    ["4521M","08:56","伊予北条","松山","local",""],
+    ["523M","09:23","新居浜","松山","local",""],
+    ["5101M","10:01","伊予西条","松山","local",""],
+    ["1M","10:06","岡山・高松","松山","limited","しおかぜ1号・いしづち1号"],
+    ["3M","11:15","岡山・高松","松山","limited","しおかぜ3号・いしづち3号"],
+    ["4527M","11:23","今治","松山","local",""],
+    ["5M","12:10","岡山・高松","松山","limited","しおかぜ5号・いしづち5号"],
+    ["4529M","12:16","伊予西条","松山","local",""],
+    ["4533M","13:07","伊予北条","松山","local",""],
+    ["7M","13:16","岡山・高松","松山","limited","しおかぜ7号・いしづち7号"],
+    ["4535M","13:25","伊予西条","松山","local",""],
+    ["9M","14:13","岡山・高松","松山","limited","しおかぜ9号・いしづち9号"],
+    ["4537M","14:21","観音寺","松山","local",""],
+    ["4645M","14:58","伊予北条","伊予市","local",""],
+    ["11M","15:17","岡山・高松","松山","limited","しおかぜ11号・いしづち11号"],
+    ["4541M","15:25","伊予西条","松山","local",""],
+    ["13M","16:16","岡山・高松","松山","limited","しおかぜ13号・いしづち13号"],
+    ["5545M","16:24","伊予西条","松山","local",""],
+    ["4547M","17:20","観音寺","松山","local",""],
+    ["15M","17:24","岡山・高松","松山","limited","しおかぜ15号・いしづち15号"],
+    ["4649M","17:58","伊予北条","伊予市","local",""],
+    ["4549M","18:21","観音寺","松山","local",""],
+    ["17M","18:26","岡山・高松","松山","limited","しおかぜ17号・いしづち17号"],
+    ["5551M","18:48","伊予北条","松山","local",""],
+    ["4555M","19:19","伊予西条","松山","local",""],
+    ["19M","19:23","岡山・高松","松山","limited","しおかぜ19号・いしづち19号"],
+    ["559M","20:16","伊予西条","松山","local",""],
+    ["21M","20:28","岡山・高松","松山","limited","しおかぜ21号・いしづち21号"],
+    ["561M","21:24","観音寺","松山","local",""],
+    ["23M","21:34","岡山・高松","松山","limited","しおかぜ23号・いしづち23号"],
+    ["25M","22:35","岡山・高松","松山","limited","しおかぜ25号・いしづち25号"],
+    ["4565M","22:58","観音寺","松山","local",""],
+    ["27M","23:34","岡山・高松","松山","limited","しおかぜ27号・いしづち27号"],
+    ["4571M","23:54","伊予北条","松山","local",""],
+  ];
   function matsuyamaInboundTimetable(now, liveRows) {
     const valid=Array.isArray(liveRows)?liveRows.filter(x=>x?.source==='today_diagram'&&
       ['north','south'].includes(x.side)&&/^\d{1,5}[MD]$/i.test(String(x.trainNum||''))&&
       /^\d{1,2}:\d{2}$/.test(String(x.arrival||''))):[];
-    if(!['2026-12-09','2026-12-10'].includes(now.iso)||valid.some(x=>x.side==='south'))return valid;
-    return valid.concat(JR_DEC_SOUTH_ARRIVAL_TIMES.map(([trainNum,arrival,origin,destination,trainClass])=>({
-      trainNum,arrival,origin,destination,trainClass,side:'south',source:'official_timetable',
-      terminating:destination==='松山',position:'',delayMinutes:0,
-      scheduledPreDeparture:'所定時刻・現在位置不明'
-    })));
+    if(!['2026-12-09','2026-12-10'].includes(now.iso))return valid;
+    const present=new Set(valid.map(x=>x.side));
+    const fallback=[];
+    for(const [side,rows] of [['south',JR_DEC_SOUTH_ARRIVAL_TIMES],['north',JR_DEC_NORTH_ARRIVAL_TIMES]]){
+      if(present.has(side))continue;
+      for(const [trainNum,arrival,from,destination,trainClass,name] of rows){
+        const splitNotice=now.iso==='2026-12-09'&&side==='north'&&trainNum==='11M';
+        fallback.push({trainNum,arrival,origin:splitNotice?'岡山':from,destination,
+          trainClass,side,source:'official_timetable',terminating:destination==='松山',
+          officialServiceName:splitNotice?'しおかぜ11号':name,
+          position:'',delayMinutes:0,scheduledPreDeparture:'所定時刻・現在位置不明'});
+      }
+    }
+    return valid.concat(fallback);
   }
 
   function syncJrLedArrivals(now) {
@@ -4481,6 +4536,7 @@
     ).slice(0,180).map(x=>({
       trainNum:String(x.trainNum),trainClass:x.trainClass==='limited'?'limited':'local',
       arrival:String(x.arrival),side:x.side,
+      officialServiceName:x.source==='official_timetable'?String(x.officialServiceName||''):'',
       origin:String(x.origin||'').slice(0,48),
       destination:String(x.destination||'').slice(0,48),
       // Preserve verified timetable checkpoints for the same inbound train.
@@ -4694,7 +4750,7 @@
     const info=railLiveTrainLabel(x);
     const kind=x.trainClass==='limited'?'limited':'local';
     const label=railVehicleIconHtml(arrivalVehicleImages(x))+(kind==='limited'
-      ?railServiceBadgeHtml('limited',info.service):railServiceBadgeHtml('local'));
+      ?railServiceBadgeHtml('limited',x.officialServiceName||info.service):railServiceBadgeHtml('local'));
     const origin=railSpecialText(cleanStation(x.origin||'')||'発駅確認中');
     const time=padTime(x.arrival);
     const onward=x.terminating===true?'この列車は松山止まりです':
