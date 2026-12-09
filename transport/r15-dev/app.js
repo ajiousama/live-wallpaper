@@ -4363,6 +4363,59 @@
     restoreRailTickerProgress(newlyMounted);
   }
 
+  // Same dated south-side trains for Dec 9 and 10 from the JR official
+  // work-period timetables (2470, up). Bus arrivals are handled separately.
+  // https://timetable.jr-odekake.net/line-timetable/2470?day=9&month=12&year=2026
+  // https://timetable.jr-odekake.net/line-timetable/2470?day=10&month=12&year=2026
+  const JR_DEC_SOUTH_ARRIVAL_TIMES = [
+    ["4618D","06:31","伊予市","松山","local"],
+    ["1052D","06:55","宇和島","松山","limited"],
+    ["4620D","07:16","伊予市","松山","local"],
+    ["622D","07:42","八幡浜","松山","local"],
+    ["912D","07:54","八幡浜","松山","local"],
+    ["1054D","08:04","宇和島","松山","limited"],
+    ["4624D","08:27","伊予市","松山","local"],
+    ["4626D","08:38","伊予市","松山","local"],
+    ["628D","09:04","宇和島","松山","local"],
+    ["1056D","09:06","宇和島","松山","limited"],
+    ["4630M","09:33","伊予市","松山","local"],
+    ["4916D","09:53","伊予大洲","松山","local"],
+    ["4634M","11:03","伊予市","伊予北条","local"],
+    ["4636D","11:38","伊予市","松山","local"],
+    ["4918D","12:02","伊予大洲","松山","local"],
+    ["4638D","13:37","伊予市","松山","local"],
+    ["4920D","14:37","伊予大洲","松山","local"],
+    ["4640D","15:37","伊予市","松山","local"],
+    ["4642M","16:02","伊予市","伊予北条","local"],
+    ["1070D","16:19","宇和島","松山","limited"],
+    ["9922D","16:37","伊予大洲","松山","local"],
+    ["1072D","17:17","宇和島","松山","limited"],
+    ["4644D","17:30","伊予大洲","松山","local"],
+    ["4924D","18:02","宇和島","松山","local"],
+    ["1074D","18:18","宇和島","松山","limited"],
+    ["4646M","19:01","伊予市","松山","local"],
+    ["1076D","19:17","宇和島","松山","limited"],
+    ["4650D","19:30","伊予大洲","松山","local"],
+    ["1078D","20:18","宇和島","松山","limited"],
+    ["4926D","20:36","宇和島","松山","local"],
+    ["4652M","21:08","伊予市","松山","local"],
+    ["1080D","21:19","宇和島","松山","limited"],
+    ["4658M","22:26","伊予市","松山","local"],
+    ["1082D","22:47","宇和島","松山","limited"],
+    ["4660D","23:45","伊予市","松山","local"],
+  ];
+  function matsuyamaInboundTimetable(now, liveRows) {
+    const valid=Array.isArray(liveRows)?liveRows.filter(x=>x?.source==='today_diagram'&&
+      ['north','south'].includes(x.side)&&/^\d{1,5}[MD]$/i.test(String(x.trainNum||''))&&
+      /^\d{1,2}:\d{2}$/.test(String(x.arrival||''))):[];
+    if(!['2026-12-09','2026-12-10'].includes(now.iso)||valid.some(x=>x.side==='south'))return valid;
+    return valid.concat(JR_DEC_SOUTH_ARRIVAL_TIMES.map(([trainNum,arrival,origin,destination,trainClass])=>({
+      trainNum,arrival,origin,destination,trainClass,side:'south',source:'official_timetable',
+      terminating:destination==='松山',position:'',delayMinutes:0,
+      scheduledPreDeparture:'所定時刻・現在位置不明'
+    })));
+  }
+
   function syncJrLedArrivals(now) {
     if(!FREEWIFI_TV)return;
     const frames=['jr-led-frame','jr-led-frame-arr'].map(id=>document.getElementById(id)).filter(frame=>frame?.contentWindow);
@@ -4402,8 +4455,8 @@
     // The existing JR operating diagram already supplies actual Matsuyama
     // arrival times, origin/destination and tentative turnbacks. Forward them
     // to the replica LED without guessing any platform number.
-    const inbound=scheduleFresh && Array.isArray(approachLive.ichitsubo?.matsuyamaPassengerArrivals)
-      ? approachLive.ichitsubo.matsuyamaPassengerArrivals : [];
+    const inbound=matsuyamaInboundTimetable(now,scheduleFresh
+      ? approachLive.ichitsubo?.matsuyamaPassengerArrivals : []);
     // Inbound diagram entries can lack a position while the separate
     // active-train feed has one. Match by train number and inbound side.
     const inboundLive=Array.isArray(approachLive.ichitsubo?.matsuyamaActiveTrains)
@@ -4420,7 +4473,8 @@
       return distinct.length===1?distinct[0]:'';
     };
     const scheduledArrivals=inbound.filter(x=>
-      !jrDecCancelledTrain(x?.trainNum,now.iso) && x?.source==='today_diagram' &&
+      !jrDecCancelledTrain(x?.trainNum,now.iso) &&
+      ['today_diagram','official_timetable'].includes(x?.source) &&
       ['north','south'].includes(x.side) &&
       /^\d{1,5}[MD]$/i.test(String(x.trainNum||'')) &&
       /^\d{1,2}:\d{2}$/.test(String(x.arrival||''))
@@ -4448,7 +4502,7 @@
       })(),
       terminating:x.terminating===true,
       scheduledPreDeparture:String(x.scheduledPreDeparture||'').slice(0,64),
-      position:inboundPosition(x).slice(0,64),
+      position:x.source==='today_diagram'?inboundPosition(x).slice(0,64):'',
       delayMinutes:jrPositionUsable(x.position)&&Number.isFinite(Number(x.delayMinutes))&&
         Number(x.delayMinutes)>0&&Number(x.delayMinutes)<=60?Number(x.delayMinutes):0,
       turnback:x.turnback&&/^\d{1,2}:\d{2}$/.test(String(x.turnback.departure||''))
@@ -4605,12 +4659,11 @@
   // Do not imply that a through train terminates at Matsuyama.
   function matsuyamaDiagramArrivalRows(now){
     const stamp=Date.parse(String(approachLive.generatedAtJst||''));
-    if(workplaceTestClock.hasOverride()||!approachLive.ok||
-       approachLive.ichitsubo?.ok!==true||!Number.isFinite(stamp)||
-       Date.now()-stamp< -15000||Date.now()-stamp>90000)return [];
-    const list=approachLive.ichitsubo.matsuyamaPassengerArrivals;
-    if(!Array.isArray(list))return [];
-    return list.filter(x=>!jrDecCancelledTrain(x?.trainNum,now.iso)&&x?.source==='today_diagram'&&
+    const fresh=!workplaceTestClock.hasOverride()&&approachLive.ok&&
+       approachLive.ichitsubo?.ok===true&&Number.isFinite(stamp)&&
+       Date.now()-stamp>= -15000&&Date.now()-stamp<=90000;
+    const list=matsuyamaInboundTimetable(now,fresh?approachLive.ichitsubo.matsuyamaPassengerArrivals:[]);
+    return list.filter(x=>!jrDecCancelledTrain(x?.trainNum,now.iso)&&
         x.side===currentRailDir()&&/^\d{1,5}[MD]$/i.test(String(x.trainNum||''))&&
         /^\d{1,2}:\d{2}$/.test(String(x.arrival||''))&&
         toMinutes(x.arrival)>=now.minutes&&toMinutes(x.arrival)<=now.minutes+180)
@@ -4647,7 +4700,7 @@
     const onward=x.terminating===true?'この列車は松山止まりです':
       x.destination&&cleanStation(x.destination)!=='松山'
         ?'松山から'+railSpecialText(cleanStation(x.destination))+'方面へ運転':'松山到着予定';
-    const details=[origin+'発・松山 '+time+'着',onward];
+    const details=[origin+'発・松山 '+time+'着'+(x.source==='official_timetable'?'（所定）':''),onward];
     details.push(railArrivalLocationText(x,japanNow()));
     row.innerHTML='<div class="rail-primary">'+
       '<div class="cell rail-service '+kind+'"><span class="kindtxt">'+label+'</span></div>'+
