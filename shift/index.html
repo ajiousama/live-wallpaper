@@ -80,11 +80,12 @@ function renderCalendar(today,tomorrow){
  const el=$('calendar');el.replaceChildren();
  const dows=['月','火','水','木','金','土','日'];
  dows.forEach((w,i)=>{const e=document.createElement('div');e.className='dow'+(i===5?' sat':i===6?' sun':'');e.textContent=w+'曜日';el.appendChild(e)});
- const begin=(today<'2026-11-16' && today>='2026-11-11')?'2026-11-09':activePeriod(today).from;
+ // Keep the existing five-week grid, rolling forward from the current JST duty week.
+ const begin=today;
  const offset=(dow(begin)+6)%7;
  for(let i=0;i<35;i++){
   const iso=dateAdd(begin,i-offset);
-  const names=(data.days||{})[iso];
+  const names=iso>=today?(data.days||{})[iso]:undefined;
   const elDay=document.createElement('div');
   elDay.className='day'+(!names?' empty':'')+(iso===today?' today':'')+(iso===tomorrow?' tomorrow':'');
   if(names){
