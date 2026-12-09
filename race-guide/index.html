@@ -991,14 +991,23 @@ function matsuyamaUpcomingNotices(date){
  if(date<'20261210')notices.push('次回は、12/10から佐世保GⅢ「九十九島賞争奪戦」の場外発売を行います。');
  else for(const e of future('offsite'))notices.push('次回の場外発売：'+display(e));
  if(date<'20261218')notices.push('また、次回の本場開催は12月18日（金）〜12月20日（日）高松FⅡ IN 松山'+(records.find(e=>e.kind==='home'&&e.start==='20261218'&&e.title)?'「'+records.find(e=>e.kind==='home'&&e.start==='20261218'&&e.title).title+'」':'')+'の開催を行いますが、場内には10:00までご入場いただけません。前売発売所をご利用ください。');
- else if(date<='20261220')notices.push('12月18日（金）〜12月20日（日）高松FⅡ IN 松山開催。場内には10:00までご入場いただけません。前売発売所をご利用ください。');
- else for(const e of future('home'))notices.push('次回の本場開催：'+display(e)+(e.mode==='ミッドナイト'?'。ご入場・観覧はできません。':''));
+ else if(date<='20261220')notices.push('12月18日（金）〜12月20日（日）高松FⅡ IN 松山開催。');
+ else for(const e of future('home')){const admission=matsuyamaAdmissionForMode(e.mode||e.type||e.day_type);notices.push('次回の本場開催：'+display(e)+(admission?'。'+admission:''));}
  return notices;
 }
-function matsuyamaMidnightNotice(rows,facilities){
+function matsuyamaAdmissionForMode(mode){
+ const value=String(mode||'');
+ if(value==='🌅'||/モーニング/.test(value))return '場内には10:00までご入場いただけません。前売発売所をご利用ください。';
+ if(value==='⭐'||/ミッドナイト/.test(value))return 'ミッドナイト開催はご入場・観覧はできません。';
+ return '';
+}
+function matsuyamaAdmissionNotice(rows,facilities,now){
  if(facilities.some(f=>f.name==='松山競輪場'&&f.closed))return '';
- const midnight=rows.some(v=>v.group==='keirin'&&norm(v.name)==='松山'&&(v.mode==='⭐'||/ミッドナイト/.test(v.mode||'')));
- return midnight?'なお、ミッドナイト開催はご入場・観覧はできません。':'';
+ const home=rows.find(v=>v.group==='keirin'&&norm(v.name)==='松山');
+ if(home?.mode)return matsuyamaAdmissionForMode(home.mode);
+ // Confirmed December 18–20 morning meeting, even while live EPG is unavailable.
+ const date=day(new Date(now));
+ return date>='20261218'&&date<='20261220'?matsuyamaAdmissionForMode('🌅'):'';
 }
 function renderMatsuyamaHeader(rows,facilities,now){
  if(workplaceEmbedded&&!document.documentElement.classList.contains('matsu-logo-preview')){
@@ -1008,7 +1017,7 @@ function renderMatsuyamaHeader(rows,facilities,now){
   label.replaceChildren(img);img.src='logos/'+encodeURIComponent('keirin-松山.png');
  }
 
- const track=el('matsu-header-track'),txt=[matsuyamaHeaderText(rows,facilities,now),...matsuyamaUpcomingNotices(day(new Date(now))),matsuyamaMidnightNotice(rows,facilities)].filter(Boolean).join('　◆　');
+ const track=el('matsu-header-track'),txt=[matsuyamaHeaderText(rows,facilities,now),...matsuyamaUpcomingNotices(day(new Date(now))),matsuyamaAdmissionNotice(rows,facilities,now)].filter(Boolean).join('　◆　');
  if(track.dataset.text===txt&&track.dataset.width===String(track.clientWidth))return;
  track.dataset.text=txt;track.dataset.width=String(track.clientWidth);
  const span=node('span','');
@@ -1031,7 +1040,7 @@ function renderMatsuyama(rows,facilities,now){
  const info=matsuyamaInfo(rows,facilities,now),root=el('matsu-info'),key=JSON.stringify([info.homeText,info.saleText,info.sales]);
  root.dataset.saleCount=String(info.sales.length);
  if(root.dataset.key!==key){root.dataset.key=key;const home=node('div',info.homeText,'matsu-home-line'),sales=node('div','','matsu-sale-line');sales.append(node('strong','場外発売'));if(info.sales.length){const list=node('div','','matsu-sale-logos');list.dataset.count=String(info.sales.length);for(const name of info.sales){const venue=norm(name),tile=node('div','','matsu-sale-logo');const logo=historicLogos.keirin?.[venue];tile.title=venue;if(logo){const img=new Image();img.alt=venue;img.onerror=()=>tile.replaceChildren(node('span',venue));tile.append(img);img.src=logo}else tile.append(node('span',venue));list.append(tile)}sales.append(list)}else sales.append(node('span',info.saleText));root.replaceChildren(home,sales)}
- ticker(el('matsu-ticker'),info.tickerText);
+ ticker(el('matsu-ticker'),[matsuyamaAdmissionNotice(rows,facilities,now),info.tickerText].filter(Boolean).join('　◆　'));
 }
 async function refresh(){if(busy)return;busy=true;try{let date=day(new Date());let [xml,pl]=await Promise.all(['ganble/epg.xml','ganble/public_sports.m3u'].map(p=>fetch(base+p+'?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()})));let doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw Error('XML');let logos=new Map;for(let line of pl.split(/\r?\n/)){if(!line.startsWith('#EXTINF'))continue;let id=line.match(/tvg-id="([^"]+)"/)?.[1],logo=line.match(/tvg-logo="([^"]+)"/)?.[1];if(id&&logo&&logo.startsWith('https://'))logos.set(id,logo)}let map=new Map;for(let c of doc.querySelectorAll('channel')){let id=c.getAttribute('id'),g=type(id);if(!g||id.startsWith('jra.')||id.endsWith('.lq'))continue;let name=c.querySelector('display-name')?.textContent||id;name=norm(name);let logo=logos.get(id)||c.querySelector('icon')?.getAttribute('src')||(!id.startsWith('jra.')?base+'logos/public_sports/venues/'+id.replace('.','_')+(id.startsWith('boat.')?'.png':'.svg'):'');map.set(id,{id,group:g,name,logo,races:[],end:0,mode:'',start:Infinity})}
 for(let p of doc.querySelectorAll('programme')){let id=p.getAttribute('channel'),v=map.get(id);if(!v)continue;let start=parse(p.getAttribute('start')),stop=parse(p.getAttribute('stop'));if(!Number.isFinite(start)||!Number.isFinite(stop)||day(new Date(start))!==date&&!(start<Date.now()&&stop>Date.now()))continue;let title=(p.querySelector('title')?.textContent||'').normalize('NFKC'),desc=(p.querySelector('desc')?.textContent||'').normalize('NFKC');if(/取得準備|取得失敗|非開催|開催なし|中止|開催終了/.test(title))continue;let match=(title+' '+desc).match(/(\d{1,2})\s*R[^\d]{0,12}(\d{1,2}:\d\d)\s*(発走|締切)/i);if(!match)continue;let [_,no,time,kind]=match;let at=parse(day(new Date(start))+time.replace(':','').padStart(4,'0')+'00 +0900');if(at<start-3600000&&new Date(start).getTime()>0)at+=86400000;if(!Number.isFinite(at))continue;let actualRace=!/本日.*開催/.test(title);v.end=Math.max(v.end,actualRace?stop:at);v.start=Math.min(v.start,at);let modeText=title+' '+desc;if(womenMeeting(v,modeText))v.women=true;v.mode=/オーバーミッド|ミッドナイト|⭐/.test(modeText)?'⭐':/ナイター|ナイト|🌙/.test(modeText)?'🌙':/モーニング|🌅/.test(modeText)?'🌅':v.mode||'☀️';if(!v.races.some(r=>r.no===no&&r.at===at))v.races.push({no,time,kind,at})}
