@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from update_airport_board import update as update_airport_board
+
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / "data" / "transport.json"
 JST = ZoneInfo("Asia/Tokyo")
@@ -57,6 +59,10 @@ def load() -> dict:
 
 
 def main() -> None:
+    try:
+        update_airport_board(ROOT / "data" / "matsuyama-airport-board.json")
+    except (ValueError, OSError) as exc:
+        print(f"Airport live fallback not refreshed: {exc}")
     data = load()
     now_utc = datetime.now(timezone.utc)
     now_jst = now_utc.astimezone(JST)

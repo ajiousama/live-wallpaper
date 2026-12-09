@@ -243,11 +243,46 @@
     approachLive.ok=!!(cf?.ok||old?.ok);
     approachLive.lastError=approachLive.ok?'':String(cloud.reason||legacy.reason||'');
   }
-  function loadSlowLive() {
-    return fetchLiveScope('slow').then(json => {
-      slowLive.ok=!!json?.ok; slowLive.airport=json?.airport||null; slowLive.ferry=json?.ferry||null; slowLive.highway=json?.highway||null;
-      slowLive.generatedAtJst=String(json?.generatedAtJst||''); slowLive.lastError=''; return json;
-    }).catch(err => { slowLive.ok=false; slowLive.lastError=String(err); return null; });
+  const AIRPORT_BOARD_URL=new URL('../../data/matsuyama-airport-board.json',document.currentScript?.src||location.href);
+  const AIRPORT_BACKUP_TTL_MS=20*60000;
+  let airportBackup=null;
+  function selectAirportBackup(json, clock=Date.now()) {
+    const ap=json?.airport;
+    const stamp=String(json?.generatedAtJst||'');
+    const at=Date.parse(stamp);
+    const jstIso=new Date(clock+9*3600000).toISOString().slice(0,10);
+    if(ap?.ok!==true||!Number.isFinite(at)||clock-at< -15000||clock-at>AIRPORT_BACKUP_TTL_MS||
+       stamp.slice(0,10)!==jstIso||!stamp.endsWith('+09:00')||
+       !Array.isArray(ap.departures)||ap.departures.length<10||
+       !Array.isArray(ap.arrivals)||ap.arrivals.length<10)return null;
+    // Periodic snapshots can report a revised time, not a real-time imminent arrival.
+    const sanitize=rows=>rows.map(row=>({...row,status:
+      /^(まもなく|ただいま|搭乗|保安検査)/.test(String(row.status||''))
+        ?(Number(row.deltaMinutes)>0?'遅れ':'') :row.status}));
+    return { ...ap,departures:sanitize(ap.departures),arrivals:sanitize(ap.arrivals),
+      fallback:true,fetchedAt:stamp };
+  }
+  async function loadSlowLive() {
+    const [legacy,backup]=await Promise.allSettled([fetchLiveScope('slow'),
+      useCloudflareJr?fetch(AIRPORT_BOARD_URL,{cache:'no-store',signal:AbortSignal.timeout(8000)})
+        .then(r=>{if(!r.ok)throw new Error('Airport snapshot HTTP '+r.status);return r.json();})
+        :Promise.resolve(null)]);
+    const json=legacy.status==='fulfilled'?legacy.value:null;
+    if(backup.status==='fulfilled'&&selectAirportBackup(backup.value))airportBackup=backup.value;
+    const official=json?.ok&&json?.airport?.ok?json.airport:null;
+    slowLive.airport=official||selectAirportBackup(airportBackup);
+    slowLive.ok=!!json?.ok;
+    // Do not populate ferry/highway from airport-only snapshots.
+    if(json){slowLive.ferry=json.ferry||null;slowLive.highway=json.highway||null;}
+    slowLive.generatedAtJst=String(json?.generatedAtJst||'');
+    slowLive.lastError=json?'':String(legacy.reason||'');
+    return json;
+  }
+  function airportDataFresh(){
+    const ap=slowLive.airport;
+    const age=Date.now()-Date.parse(String(ap?.fallback?ap.fetchedAt:slowLive.generatedAtJst||''));
+    return !!ap?.ok&&(ap.fallback||slowLive.ok)&&Number.isFinite(age)&&age>=-15000&&
+      age<=(ap.fallback?AIRPORT_BACKUP_TTL_MS:150000);
   }
   function loadDisasterLive() {
     return fetchLiveScope('disaster').then(json => {
@@ -1005,9 +1040,7 @@
   }
   function airportArrivalBoardState(now) {
     const ap=slowLive.airport;
-    if(!slowLive.ok||!ap?.ok||!Array.isArray(ap.arrivals)||boardDisplayIso('air',now)!==now.iso||airportLiveHasPreviousDayStatuses(now))return 'unverified';
-    const age=Date.now()-Date.parse(String(slowLive.generatedAtJst||''));
-    if(!Number.isFinite(age)||age< -15000||age>150000)return 'unverified';
+    if(!airportDataFresh()||!Array.isArray(ap.arrivals)||boardDisplayIso('air',now)!==now.iso||airportLiveHasPreviousDayStatuses(now))return 'unverified';
     const dm=String(ap.updatedAt||'').match(/([0-9]{4})年([0-9]{1,2})月([0-9]{1,2})日/);
     const day=dm?dm[1]+'-'+String(Number(dm[2])).padStart(2,'0')+'-'+String(Number(dm[3])).padStart(2,'0'):'';
     if(day&&day!==now.iso)return 'unverified';
@@ -1023,8 +1056,7 @@
     // published timetable without importing yesterday's status badges.
     if(airportLiveHasPreviousDayStatuses(now))return null;
     // A stale successful fetch must never keep a historical inbound flight visible.
-    const fetchAge=Date.now()-Date.parse(String(slowLive.generatedAtJst||''));
-    if(!dep && (!slowLive.ok || !Number.isFinite(fetchAge) || fetchAge<-15000 || fetchAge>150000))return null;
+    if((!dep || slowLive.airport.fallback) && !airportDataFresh())return null;
 
     // LIVE側の日付が今日と一致しない時だけ静的時刻表へ戻す。
     // 「時刻だけ」で前日便を翌日扱いしないことが重要。
@@ -3564,7 +3596,7 @@
     // Airport lower ticker: delay notices only for the direction currently shown.
     // Once that side has no more active flights, clear the ticker completely.
     const airport=slowLive.airport;
-    if(!airport?.ok||airportLiveHasPreviousDayStatuses(now)) return [''];
+    if(!airportDataFresh()||airportLiveHasPreviousDayStatuses(now)) return [''];
 
     const dep=currentDirection()==='departure';
     const activeRows=liveFlightRows(now) || nextRows('air',now);
@@ -3623,7 +3655,7 @@
   }
   function airportDisruptionItems(now, direction) {
     const airport=slowLive.airport;
-    if(!airport?.ok) return [{type:'loading',text:'運航情報取得中'}];
+    if(!airportDataFresh()) return [{type:'loading',text:'運航情報取得中'}];
     if(airportLiveHasPreviousDayStatuses(now))
       return [{type:'loading',text:'公式サイトの当日運航情報切替待ち｜時刻表を表示中'}];
 
@@ -3758,7 +3790,8 @@
     const limoText=twoDepartureText(bus.limo);
     const ordinaryText=twoDepartureText(bus.ordinary.map(x=>x[0]));
     const directionMark=arrival?'⭐到着⭐':'💎出発💎';
-    const disruptionLabel='欠航・遅延・天候等';
+    const snapClock=airportDataFresh()&&slowLive.airport.fallback ? slowLive.airport.fetchedAt.slice(11,16) : '';
+    const disruptionLabel='欠航・遅延・天候等'+(/^\d{2}:\d{2}$/.test(snapClock)?'（公式 '+snapClock+' 取得）':'');
 
     const busHtml=`
       <span class="air-bottom-bus air-bottom-limo"><b>リムジン</b><span>松山空港発　${limoText}</span></span>
@@ -5485,7 +5518,7 @@
       root.classList.add('air-end');
       const mode=dep?'DEPARTURES — 出発便 —':'ARRIVALS — 到着便 —';
       const arrivalBoardState=dep?'':airportArrivalBoardState(now);
-      const officialLiveAvailable=slowLive.ok && slowLive.airport?.ok &&
+      const officialLiveAvailable=airportDataFresh() &&
         Array.isArray(slowLive.airport?.departures) &&
         !airportLiveHasPreviousDayStatuses(now);
       const timetableAvailable=data.records.some(r=>r.board==='air' &&
