@@ -377,6 +377,12 @@
     if(nextDown)out.push('代行バス 八幡浜方面｜松山 '+nextDown[0]+'発 → 八幡浜 '+nextDown[2]+'着');
     if(nextIyo)out.push('代行バス 八幡浜方面｜伊予市 '+nextIyo[1]+'発 → 八幡浜 '+nextIyo[2]+'着');
     if(nextUp)out.push('代行バス 松山方面｜伊予市 '+nextUp[1]+'発 → 松山 '+nextUp[2]+'着');
+    // Arrival is independent of departure: keep scheduled arrivals visible
+    // after the bus's last boarding stop has passed. No live position data.
+    const nextArrMatsuyama=up.find(r=>toMinutes(r[2])>=now.minutes);
+    const nextArrYawatahama=down.find(r=>toMinutes(r[2])>=now.minutes);
+    if(nextArrMatsuyama)out.push('【代行バス到着予定】松山駅 '+nextArrMatsuyama[2]+'着｜八幡浜 '+nextArrMatsuyama[0]+'発の便（所定時刻）');
+    if(nextArrYawatahama)out.push('【代行バス到着予定】八幡浜駅 '+nextArrYawatahama[2]+'着｜松山 '+nextArrYawatahama[0]+'発の便（所定時刻）');
     out.push('代行バス乗り場：松山駅旧駅舎南側・伊予市駅前｜乗車券で利用可');
     return out;
   }
