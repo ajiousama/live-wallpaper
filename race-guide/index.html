@@ -714,7 +714,10 @@ function meetingLabels(v){
   const displayGrade=({F1:'FⅠ',FI:'FⅠ',F2:'FⅡ',FII:'FⅡ',G1:'GⅠ',GI:'GⅠ',G2:'GⅡ',GII:'GⅡ',G3:'GⅢ',GIII:'GⅢ'})[grade.toUpperCase()]||grade;
   const stage=final?'決勝戦':day;
   return [displayGrade,stage].filter(Boolean);
- }return [grade,day,final?(v.group==='boat'||v.group==='auto'?'優勝戦':'決勝'):''].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
+ }
+ const finalLabel=final?(v.group==='boat'||v.group==='auto'?'優勝戦':'決勝'):'';
+ // A final race already identifies the final day; do not repeat both labels.
+ return [grade,finalLabel&&day==='最終日'?'':day,finalLabel].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
 }
 function womenMeeting(v,text=''){
  const t=[text,v.event,v.event_epg,...(v.races||[]).map(r=>r.raceName)].filter(Boolean).join(' ').normalize('NFKC');
