@@ -244,32 +244,42 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
   var approachNoticeKey='',approachScrollAnimation=null;
   var expressNoticeBox=document.getElementById('next-express-notice');
   var expressNoticeTrack=document.getElementById('next-express-track');
-  var expressNoticeRow=null,expressNoticeKey='';
+  var expressNoticeRow=null,expressNoticeKey='',expressWorkNotice='';
   // One intermittent sweep per minute. Most of each minute displays the
   // next express normally, with its name/time/destination visible.
   function setExpressNoticeRow(row){
     expressNoticeRow=row&&row.kind==='limited'&&Number.isFinite(timeNumber(row.time))?row:null;
     if(!expressNoticeRow){expressNoticeBox.hidden=true;expressNoticeKey='';}
   }
+  function ledDecWorkNotice(n){
+    if(direction!=='south'||n.iso<'2026-12-07'||n.iso>'2026-12-10'||
+       n.minutes<9*60||n.minutes>15*60+19)return '';
+    var next=['09:10','10:30','11:30','12:30','13:30'].find(function(t){return timeNumber(t)>=n.minutes;});
+    return '内子経由は一部運休　'+(next?'代行バス 松山 '+next+'発 八幡浜行':'松山発の代行バスは終了');
+  }
   function updateExpressNotice(){
     var row=expressNoticeRow;
-    if(!row||!row.dest||!row.service||forcedView==='arrival'){
+    var work=expressWorkNotice;
+    if((!work&&(!row||!row.dest||!row.service))||forcedView==='arrival'){
       expressNoticeBox.hidden=true;return;
     }
     var phase=((ledNow().getTime()%60000)+60000)%60000;
     if(phase<12000||phase>=48000){expressNoticeBox.hidden=true;return;}
     // Only the third-line express supplies the announcement. Keep the same
     // Japanese text across the display's ordinary language switching.
-    var key=[direction,row.id,row.time,row.dest,row.service,row.info].join('|');
+    var key=work||[direction,row.id,row.time,row.dest,row.service,row.info].join('|');
     if(key!==expressNoticeKey){
       expressNoticeKey=key;
-      var name=splitService(row).ja.join('・')||row.service;
-      expressNoticeTrack.replaceChildren(
-        el('span','next-express-title','つぎの特急列車　'),
-        el('span','next-express-time',String(row.time).padStart(5,'0')+'発'),
-        el('span','next-express-destination','（'+String(row.dest).replace(/行$/,'')+'行）は、'),
-        el('span','next-express-service',name+'です。')
-      );
+      if(work)expressNoticeTrack.replaceChildren(el('span','next-express-title',work));
+      else {
+        var name=splitService(row).ja.join('・')||row.service;
+        expressNoticeTrack.replaceChildren(
+          el('span','next-express-title','つぎの特急列車　'),
+          el('span','next-express-time',String(row.time).padStart(5,'0')+'発'),
+          el('span','next-express-destination','（'+String(row.dest).replace(/行$/,'')+'行）は、'),
+          el('span','next-express-service',name+'です。')
+        );
+      }
     }
     expressNoticeBox.hidden=false;
     var width=expressNoticeTrack.scrollWidth||Math.max(120,expressNoticeTrack.textContent.length*12);
@@ -1044,6 +1054,7 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
     }
     showArrivalPositionBar(rows,n,arrivalMode);
     var displayRows=displayedTrainRows(arrivalMode,rows);
+    expressWorkNotice=arrivalMode?'':ledDecWorkNotice(n);
     setExpressNoticeRow(arrivalMode?null:displayRows[1]);
     updateExpressNotice();
     var identity=(arrivalMode?'arr':'dep')+'|'+direction+'|'+lang+'|'+displayRows.map(function(r){

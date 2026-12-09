@@ -429,9 +429,9 @@
     if(!jrDecTrackWork(now.iso)||currentRailDir()!=='south')return [];
     const dep=[['09:10',7],['10:30',9],['11:30',11],['12:30',13],['13:30',15],['14:30',17,'松山発は運休・代行なし']];
     const arr=[['11:20',8],['12:15',10],['13:15',12],['14:15',14],['15:15',16],['15:19',18,'松山着は運休・代行なし']];
-    const rows=(trip,message)=>trip.map(([time,n,label])=>({_jrWork:true,_sortMinutes:toMinutes(time),
-      data:{time,service:`宇和海${n}号`,label:label||message}}));
-    return [...rows(dep,'八幡浜行・代行バス'),...rows(arr,'松山着・代行バス')];
+    const rows=(trip,direction,message)=>trip.map(([time,n,noBus])=>({_jrWork:true,_sortMinutes:toMinutes(time),
+      data:{time,service:`宇和海${n}号`,direction,noBus:!!noBus,label:noBus||message}}));
+    return [...rows(dep,'departure','八幡浜行・代行バス'),...rows(arr,'arrival','松山着・代行バス')];
   }
   function recordsForDay(board, iso) {
     const ctx=dayContext(iso);
@@ -3072,7 +3072,7 @@
     if(!jrPositionFeedFresh()) return null;
     const rawList=Array.isArray(approachLive.ichitsubo?.approaching)?approachLive.ichitsubo.approaching:[];
     const list=rawList.filter(x=>{
-      if(!jrPositionUsable(x?.position))return false;
+      if(jrDecCancelledTrain(x?.trainNum,now.iso)||!jrPositionUsable(x?.position))return false;
       const mins=Number(x.minutesToIchitsubo);
       if (Number.isFinite(mins) && mins<0) return false;
       const scheduled=padTime(x.scheduledIchitsubo||'');
@@ -3382,6 +3382,7 @@
     const seen=new Set();
     const out=[];
     const push=(x, kindOverride='')=>{
+      if(jrDecCancelledTrain(x?.trainNum,now.iso))return;
       const position=cleanStation(x?.position||'');
       if(!jrPositionUsable(position)) return;
       const isMatsuyamaFreight=kindOverride==='freight' && /^(3072|3073)$/.test(String(x?.trainNum||''));
@@ -4863,11 +4864,17 @@
         const minutes=((Math.floor(item._sortMinutes)%1440)+1440)%1440;
         const time=String(Math.floor(minutes/60)).padStart(2,'0')+':'+
           String(minutes%60).padStart(2,'0');
+        if(item._jrWork){
+          if(x.noBus)return x.service+'　'+x.label;
+          const route=x.direction==='arrival'?'八幡浜発 → 松山着':'松山発 → 八幡浜行';
+          return time+'　代行バス　'+route+'（'+x.service+'は区間運休）';
+        }
         if(item._diagramArrival){
           const name=x.trainClass==='limited'
-            ? '特急 '+railLiveTrainLabel(x).service:'普通列車';
+            ? '特急 '+(x.officialServiceName||railLiveTrainLabel(x).service):'普通列車';
           const origin=cleanStation(x.origin||'');
-          return time+'　'+name+'　'+(origin?origin+'発 → ':'')+'松山着';
+          return time+'　'+name+'　'+(origin?origin+'発 → ':'')+'松山着'+
+            (x.source==='official_timetable'?'予定（所定時刻）':'');
         }
         if(item._terminalArrival){
           const name=String(x.serviceName||x.service||'列車').trim();
@@ -4895,6 +4902,9 @@
         const dest=cleanStation(x.dest||'');
         return time+'　'+name+'　'+(dest?dest+'行 ':'')+'松山発';
       });
+    if(side==='宇和島方面' && jrDecTrackWork(now.iso) && now.minutes>=9*60 && now.minutes<=15*60+19){
+      events.unshift('内子経由は一部運休・海回り（伊予長浜経由）は運行');
+    }
     // On the upper JR panorama ribbon, do not scroll empty "checking"
     // placeholders. Keep the separately verified approaching-train alert.
     if(!events.length){
@@ -4939,7 +4949,13 @@
       const nextLimited=rows.filter(r=>r.kind==='limited')
         .sort((a,b)=>toMinutes(a.time)-toMinutes(b.time))[0];
       const nextCard=document.getElementById('rail-next-express');
-      if(nextLimited){
+      const workNotice=currentRailDir()==='south'&&jrDecTrackWork(now.iso)
+          &&now.minutes>=9*60&&now.minutes<=15*60+19;
+      if(workNotice){
+        const bus=jrDecRailWorkRows(now).find(r=>r.data.direction==='departure'&&!r.data.noBus&&r._sortMinutes>=now.minutes)?.data;
+        const info=bus?`松山 ${bus.time}発 → 八幡浜行（市坪は停車なし）`:'松山発の代行バスは終了';
+        reconcileRailFeaturedCard(nextCard,`<span class="rail-next-label">内子経由・一部運休</span><span class="rail-next-status">代行バス｜${info}</span>`);
+      } else if(nextLimited){
         const confirmed=nextLimited.railPositionConfirmed && nextLimited.livePosition;
         const status=railDepartureLocationText(nextLimited);
         const details=railRowDetailItems(nextLimited);
