@@ -365,6 +365,21 @@
     return document.documentElement.classList.contains('company-pc') &&
       iso>='2026-12-25' && iso<='2027-01-04' && n>=5 && n<=28;
   }
+  // JR official Dec 7–10 maintenance timetable, no stop at Ichitsubo.
+  function jrDecReplacementBusItems(now) {
+    if(!jrDecTrackWork(now.iso)||now.minutes<TRANSPORT_DAY_START_MINUTE||now.minutes>15*60+15)return [];
+    const down=[['09:10','09:40','10:55'],['10:30','11:00','12:15'],['11:30','12:00','13:15'],['12:30','13:00','14:15'],['13:30','14:00','15:15']];
+    const up=[['09:35','10:50','11:20'],['10:30','11:45','12:15'],['11:30','12:45','13:15'],['12:30','13:45','14:15'],['13:30','14:45','15:15']];
+    const out=['【JR集中工事 12/7～10】伊予市～八幡浜（内子経由）一部運休｜代行バスは松山・伊予市・内子・伊予大洲・八幡浜に停車（市坪駅には停車しません）'];
+    const nextDown=down.find(r=>toMinutes(r[0])>=now.minutes);
+    const nextIyo=down.find(r=>toMinutes(r[1])>=now.minutes);
+    const nextUp=up.find(r=>toMinutes(r[1])>=now.minutes);
+    if(nextDown)out.push('代行バス 八幡浜方面｜松山 '+nextDown[0]+'発 → 八幡浜 '+nextDown[2]+'着');
+    if(nextIyo)out.push('代行バス 八幡浜方面｜伊予市 '+nextIyo[1]+'発 → 八幡浜 '+nextIyo[2]+'着');
+    if(nextUp)out.push('代行バス 松山方面｜伊予市 '+nextUp[1]+'発 → 松山 '+nextUp[2]+'着');
+    out.push('代行バス乗り場：松山駅旧駅舎南側・伊予市駅前｜乗車券で利用可');
+    return out;
+  }
   function jrDecRailWorkRows(now) {
     if(!jrDecTrackWork(now.iso)||currentRailDir()!=='south')return [];
     const dep=[['09:10',7],['10:30',9],['11:30',11],['12:30',13],['13:30',15],['14:30',17,'松山発は運休・代行なし']];
@@ -3136,6 +3151,9 @@
     } else if(bus){
       cls='hero-alert top-live-alert active bus-live fast-scroll';
       html=tickerHtml(bus.items);
+    } else if(jrDecReplacementBusItems(now).length){
+      cls='hero-alert top-live-alert active bus-live fast-scroll';
+      html=tickerHtml(jrDecReplacementBusItems(now));
     }
 
     if(el.dataset.alertClass===cls && el.dataset.alertHtml===html) return;
@@ -7372,7 +7390,8 @@
   function updateNotes() {
     const now=japanNow();
     const official=document.documentElement.classList.contains('company-pc')?officialJRItems():[];
-    updatePersistentTicker('rail-note','rail',official.length?[...official,'発車時刻は所定ダイヤ・実際の運行はJR公式をご確認ください']:railTickerItems(now));
+    const replacementBus=jrDecReplacementBusItems(now);
+    updatePersistentTicker('rail-note','rail',[...replacementBus,...(official.length?[...official,'発車時刻は所定ダイヤ・実際の運行はJR公式をご確認ください']:railTickerItems(now))]);
     renderAirportBottomInfo(now);
     updatePersistentTicker('bus-note','bus',busTickerItems(now));
     updatePersistentTicker('port-note','port',ferryTickerItems(now));
