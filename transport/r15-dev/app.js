@@ -144,7 +144,11 @@
   // Heavy parsing (JR positions, Iyotetsu bus-location HTML, airport/ferry/highway status,
   // and disaster feeds) is done by the Supabase Edge Function.
   const APPROACH_API_URL = 'https://ihhiymkepuydykrhmzwo.supabase.co/functions/v1/approach';
-  const approachLive = { ok:false, ichitsubo:null, madonna:null, generatedAtJst:'', lastError:'' };
+  // Keep all non-JR scopes on the existing provider.
+  const JR_POSITION_URL='https://matsuyama-jr-position-trial.separated-yew.workers.dev/approach';
+  const useCloudflareJr=FREEWIFI_TV&&document.documentElement.classList.contains('company-pc');
+  const approachLive={ok:false,ichitsubo:null,madonna:null,generatedAtJst:'',madonnaGeneratedAtJst:'',lastError:''};
+  let cloudJrCache=Object.create(null);
   const slowLive = { ok:false, airport:null, ferry:null, highway:null, generatedAtJst:'', lastError:'' };
   const disasterLive = { ok:false, data:null, generatedAtJst:'', lastError:'' };
 
@@ -168,28 +172,76 @@
     if(!r.ok)throw new Error(scope+' HTTP '+r.status);
     return r.json();
   }
-  function rehydrateJrLists(jr,tags){
+  function rehydrateJrLists(jr,tags,cache){
     const next=Object.create(null);
     if(jr?.ok===true&&Array.isArray(tags)){
       jr={...jr};
       JR_REPEAT_FIELDS.forEach((k,i)=>{
         const tag=tags[i];
         if(!/^[a-f0-9]{16}$/.test(String(tag||'')))return;
-        const cached=jrRepeatCache[k];
+        const cached=cache[k];
         if(!Array.isArray(jr[k])&&cached?.tag===tag)jr[k]=cached.rows;
         if(Array.isArray(jr[k]))next[k]={tag,rows:jr[k]};
       });
     }
-    jrRepeatCache=next;
-    return jr;
+    return {jr,next};
   }
-  function loadApproach() {
-    return fetchLiveScope('fast').then(json => {
-      approachLive.ok=!!json?.ok;
-      approachLive.ichitsubo=rehydrateJrLists(json?.ichitsubo||null,json?.jrRepeatTags);
-      approachLive.madonna=json?.madonna||null;
-      approachLive.generatedAtJst=String(json?.generatedAtJst||''); approachLive.lastError=''; return json;
-    }).catch(err => { approachLive.ok=false; approachLive.ichitsubo=null; approachLive.madonna=null; approachLive.lastError=String(err); return null; });
+  async function loadCloudflareJr(){
+    const url=new URL(JR_POSITION_URL);
+    url.searchParams.set('scope','fast');
+    url.searchParams.set('jr_v','1');
+    url.searchParams.set('t',String(Date.now()));
+    JR_REPEAT_FIELDS.forEach((k,i)=>{
+      if(cloudJrCache[k])url.searchParams.set('jr_'+i,cloudJrCache[k].tag);
+    });
+    const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    if(!r.ok)throw new Error('Cloudflare JR HTTP '+r.status);
+    const json=await r.json();
+    const liveAt=Date.parse(String(json?.ichitsubo?.fetchedAt||''));
+    const generatedAt=Date.parse(String(json?.generatedAtJst||''));
+    const age=Date.now()-liveAt;
+    if(json?.ok!==true||json.ichitsubo?.ok!==true||json.ichitsubo?.positionFeedOk!==true||
+       !Number.isFinite(liveAt)||!Number.isFinite(generatedAt)||age < -30000||age > 120000||
+       Math.abs(Date.now()-generatedAt)>45000)throw new Error('Cloudflare JR position data is stale or unavailable');
+    const hydrated=rehydrateJrLists(json.ichitsubo,json.jrRepeatTags,cloudJrCache);
+    cloudJrCache=hydrated.next;
+    const jr=hydrated.jr;
+    if(!Array.isArray(jr.matsuyamaPassengerArrivals)||!Array.isArray(jr.matsuyamaInboundArrivalAlerts))
+      throw new Error('Cloudflare JR arrival lists unavailable');
+    return {...json,ichitsubo:{...jr,positionObservedAt:String(jr.fetchedAt||'')}};
+  }
+  function mergeCloudflareJr(cloud,legacy) {
+    // On a successful legacy call, retain its full timetable, stops, train
+    // illustrations and other arrival/departure features. Overlay positions
+    // only on the exact same train, corridor and scheduled time.
+    const old=legacy?.ok===true?legacy:null;
+    const liveRows=cloud.matsuyamaPassengerArrivals;
+    const key=x=>[x.trainNum,x.side,padTime(x.arrival||'')].join('|');
+    const live=new Map(liveRows.map(row=>[key(row),row]));
+    const scheduled=Array.isArray(old?.matsuyamaPassengerArrivals)?old.matsuyamaPassengerArrivals:[];
+    const known=new Set(scheduled.map(key));
+    const merged=scheduled.map(row=>{
+      const fresh=live.get(key(row));
+      return fresh?{...row,...fresh,stops:row.stops}:row;
+    }).concat(liveRows.filter(row=>!known.has(key(row))));
+    return {...old,...cloud,matsuyamaPassengerArrivals:merged,
+      partialArrivalFeed:!['north','south'].every(side=>scheduled.some(row=>row.side===side))};
+  }
+  async function loadApproach() {
+    const [cloud,legacy]=await Promise.allSettled([
+      useCloudflareJr?loadCloudflareJr():Promise.resolve(null),
+      fetchLiveScope('fast')
+    ]);
+    const cf=cloud.status==='fulfilled'?cloud.value:null;
+    const old=legacy.status==='fulfilled'?legacy.value:null;
+    const hydrated=old?rehydrateJrLists(old.ichitsubo||null,old.jrRepeatTags,jrRepeatCache):null;
+    if(hydrated)jrRepeatCache=hydrated.next;
+    approachLive.madonna=old?.madonna||null;
+    approachLive.madonnaGeneratedAtJst=String(old?.generatedAtJst||'');
+    approachLive.ichitsubo=cf?mergeCloudflareJr(cf.ichitsubo,hydrated?.jr):hydrated?.jr||null;
+    approachLive.generatedAtJst=String(cf?.generatedAtJst||old?.generatedAtJst||'');
+    approachLive.ok=!!(cf?.ok||old?.ok);
+    approachLive.lastError=approachLive.ok?'':String(cloud.reason||legacy.reason||'');
   }
   function loadSlowLive() {
     return fetchLiveScope('slow').then(json => {
@@ -478,8 +530,12 @@
   function jrPositionFeedFresh(maxAge=75000) {
     const ts=Date.parse(String(approachLive.generatedAtJst||''));
     const age=Date.now()-ts;
+    const observed=Date.parse(String(approachLive.ichitsubo?.positionObservedAt||''));
+    const observedAge=Date.now()-observed;
     return approachLive.ok && approachLive.ichitsubo?.ok === true &&
-      Number.isFinite(ts) && age>=-15000 && age<=maxAge;
+      Number.isFinite(ts) && age>=-15000 && age<=maxAge &&
+      (!approachLive.ichitsubo.positionObservedAt||
+       (Number.isFinite(observed)&&observedAge>=-15000&&observedAge<=maxAge));
   }
   function liveRailPassengerRows(rows,now) {
     if(workplaceTestClock.hasOverride())return []; // Never label a virtual departure as live.
@@ -2698,7 +2754,7 @@
     const mins=Number.isFinite(clockMins)?clockMins:serverMins;
 
     // A failed/old API response must never leave the takeover stuck on screen.
-    const generatedAt=Date.parse(String(approachLive.generatedAtJst||''));
+    const generatedAt=Date.parse(String(approachLive.madonnaGeneratedAtJst||''));
     const fresh=!Number.isFinite(generatedAt) || (Date.now()-generatedAt)<=90000;
     if (!fresh) return null;
 
@@ -3149,7 +3205,7 @@
   }
   function madonnaTopInfo(now) {
     const live=approachLive.madonna;
-    const generatedAt=Date.parse(String(approachLive.generatedAtJst||''));
+    const generatedAt=Date.parse(String(approachLive.madonnaGeneratedAtJst||''));
     const fresh=!Number.isFinite(generatedAt) || (Date.now()-generatedAt)<=90000;
 
     if(approachLive.ok && live?.ok && fresh && isKnownStadiumScheduledTime(live.scheduledDeparture,now)) {
@@ -4490,11 +4546,15 @@
       ['north','south'].includes(x.side)&&/^\d{1,5}[MD]$/i.test(String(x.trainNum||''))&&
       /^\d{1,2}:\d{2}$/.test(String(x.arrival||''))):[];
     if(!['2026-12-09','2026-12-10'].includes(now.iso))return valid;
+    const partial=approachLive.ichitsubo?.partialArrivalFeed===true;
     const present=new Set(valid.map(x=>x.side));
     const fallback=[];
     for(const [side,rows] of [['south',JR_DEC_SOUTH_ARRIVAL_TIMES],['north',JR_DEC_NORTH_ARRIVAL_TIMES]]){
-      if(present.has(side))continue;
+      if(present.has(side)&&!partial)continue;
       for(const [trainNum,arrival,from,destination,trainClass,name] of rows){
+        // The trial sends observed trains only; retain unobserved scheduled
+        // arrivals, without duplicating near-identical diagram variants.
+        if(valid.some(x=>x.side===side&&padTime(x.arrival)===arrival&&x.trainClass===trainClass))continue;
         const splitNotice=now.iso==='2026-12-09'&&side==='north'&&trainNum==='11M';
         fallback.push({trainNum,arrival,origin:splitNotice?'岡山':from,destination,
           trainClass,side,source:'official_timetable',terminating:destination==='松山',
@@ -7704,7 +7764,7 @@
       }
       return;
     }
-    if(fastInFlight||Date.now()<liveQuotaUntil||Date.now()-fastLastStart<railFastInterval(now))return;
+    if(fastInFlight||(!useCloudflareJr&&Date.now()<liveQuotaUntil)||Date.now()-fastLastStart<railFastInterval(now))return;
     fastInFlight=true;
     fastLastStart=Date.now();
     try{
