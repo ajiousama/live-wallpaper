@@ -212,17 +212,72 @@ def auto_meetings():
                 break
             except Exception as exc:
                 print("auto",name,str(exc)[:150],flush=True)
-    # User-provided official homepage screenshot on 2026-12-07.
-    # Date-scoped, first race times valid only for the pictured date.
-    if ymd()=="20261207":
-        for name,typ,first in (("川口","デイ","10:56"),("山陽","ミッドナイト","19:53")):
+    # The official race pages are often client-rendered. Supplement missing
+    # meeting metadata and start times from dated, server-rendered race cards.
+    for code,name in (("02","川口"),("03","伊勢崎"),("04","浜松"),("05","飯塚"),("06","山陽")):
+        existing=next((v for v in venues if v["name"]==name),None)
+        url="https://autorace.tokyo-sports.co.jp/list/race/"+today.strftime("%Y%m%d")+code+"1"
+        try:
+            soup=get_soup(url)
+            title=norm(soup.title.get_text() if soup.title else "")
+            date_label=f"{today.year}年{today.month:02d}月{today.day:02d}日"
+            if date_label+name+"オート" not in title:
+                continue
+            heading=soup.find("h1")
+            event=norm(heading.get_text(" ",strip=True)) if heading else ""
+            if not event or name not in event:
+                continue
+            t=norm(soup.get_text(" ",strip=True))
+            dm=re.search(re.escape(name)+r"(初日|最終日|\d+日目)",t)
+            if not dm:
+                continue
+            meta={}
+            for a in soup.find_all("a",href=True):
+                if not re.search(r"/list/race/"+today.strftime("%Y%m%d")+code+r"\d{1,2}(?:[/?#]|$)",a["href"]):
+                    continue
+                m=re.fullmatch(r"(\d{1,2})R([^\d]{0,12})(\d{1,2}:\d{2})発走",norm(a.get_text(" ",strip=True)))
+                if m:
+                    n,kind,clock=m.groups()
+                    meta[n]={"time":clock,"name":"優勝戦" if kind=="優勝" else kind}
+            if not meta:
+                for m in re.finditer(r"(\d{1,2})R(一般|予選|準決|選抜|特選|特一|優勝|一般戦|優勝戦)(\d{1,2}:\d{2})発走",t):
+                    n,kind,clock=m.groups()
+                    meta[n]={"time":clock,"name":"優勝戦" if kind=="優勝" else kind}
+            if not meta:
+                continue
+            typ="ミッドナイト" if "ミッドナイト" in event else "ナイター" if re.search("ナイト|ナイター",event) else "デイ"
+            grade=grade_label(event) or ("普通開催" if "普通" in t[:t.find(event)] else "")
+            if not existing:
+                existing={"name":name,"source":url,"verification":"dated_race_card"}
+                venues.append(existing)
+            existing.update(meeting_day=existing.get("meeting_day") or dm[1],grade=existing.get("grade") or grade,day_type=existing.get("day_type") or typ,event_name=event,race_meta=meta,schedule_source=url)
+        except Exception as exc:
+            print("auto dated card",name,str(exc)[:150],flush=True)
+    # Verified emergency schedule for Dec 9 only, never carried to another date.
+    if today.strftime("%Y%m%d")=="20261209":
+        for name,typ,times,source in (
+            ("川口","デイ","10:56 11:21 11:47 12:15 12:43 13:13 13:43 14:14 14:46 15:18 15:56 16:35","https://www.kawaguchiauto.jp/race-calender/"),
+            ("山陽","ミッドナイト","19:53 20:20 20:48 21:16 21:44 22:12 22:40 23:08 23:40","https://sanyoauto.jp/wp-content/uploads/2026/12/4dc75711b84a724b4fb0413f1e2a5d2e.pdf")):
             existing=next((v for v in venues if v["name"]==name),None)
-            if existing:
-                existing.setdefault("race_meta",{"1":{"time":first}})
-                existing["day_type"]=typ
-                existing["grade"]=existing.get("grade") or "普通開催"
-            else:
-                venues.append({"name":name,"grade":"普通開催","meeting_day":"初日","day_type":typ,"race_meta":{"1":{"time":first}},"scheduled":True,"source":"https://autorace.jp/","verification":"official_screenshot_20261207"})
+            if not existing:
+                existing={"name":name,"source":source,"verification":"verified_date_fallback"}
+                venues.append(existing)
+            existing["grade"]=existing.get("grade") or "普通開催"
+            existing["meeting_day"]="最終日"
+            existing["day_type"]=typ
+            if len(existing.get("race_meta",{}))<len(times.split()):
+                existing["race_meta"]={str(i):{"time":t,"name":"優勝戦" if i==len(times.split()) else ""} for i,t in enumerate(times.split(),1)}
+    # Schedule-only entries expire after the last scheduled start plus a small
+    # grace period. Do not claim an official result or cancellation.
+    for v in venues:
+        times=[m.get("time","") for m in v.get("race_meta",{}).values()]
+        valid=[t for t in times if re.fullmatch(r"\d{1,2}:\d{2}",t)]
+        if valid:
+            last=max(int(t.split(":")[0])*60+int(t.split(":")[1]) for t in valid)
+            minute=today.hour*60+today.minute
+            v["scheduled"]=minute<=last+15
+        else:
+            v["scheduled"]=True
     if not venues:
         raise ValueError("no verified auto meeting headers")
     print("auto metadata",[(v["name"],v["grade"],v["meeting_day"],v.get("verification","automatic")) for v in venues],flush=True)
