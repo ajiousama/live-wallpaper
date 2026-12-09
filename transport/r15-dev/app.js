@@ -7429,7 +7429,7 @@
   function updateNotes() {
     const now=japanNow();
     const official=document.documentElement.classList.contains('company-pc')?officialJRItems():[];
-    const replacementBus=jrDecReplacementBusItems(now);
+    const replacementBus=[...jrDecIchitsuboConnections(now),...jrDecReplacementBusItems(now)];
     updatePersistentTicker('rail-note','rail',[...replacementBus,...(official.length?[...official,'発車時刻は所定ダイヤ・実際の運行はJR公式をご確認ください']:railTickerItems(now))]);
     renderAirportBottomInfo(now);
     updatePersistentTicker('bus-note','bus',busTickerItems(now));
