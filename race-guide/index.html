@@ -617,6 +617,41 @@ html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-la
 html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-layout .overseas-day-local .horse-mark-label strong{
  font-size:clamp(12px,1.25vw,19px);
 }
+
+/* Workplace boat tiles: isolate the logo and metadata from the legacy flex rules.
+   Explicit zero-minimum tracks keep the intrinsic canvas dimensions from growing the row. */
+html.workplace-embedded #wall #national #boat-venues.venues[id] .session-chunk{
+ grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:hidden;
+}
+html.workplace-embedded #wall #national #boat-venues.venues[id] .session-chunk>.approved-wordmark{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+ width:100%;height:100%;min-width:0;min-height:0;max-height:none;
+ align-self:stretch;align-items:stretch;justify-items:stretch;gap:1px;padding:1px 2px;
+ overflow:hidden;box-sizing:border-box;
+}
+html.workplace-embedded #wall #national #boat-venues.venues[id] .session-chunk>.approved-wordmark.has-meeting-meta{
+ grid-template-rows:minmax(0,1fr) 14px;
+}
+html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.venue-art{
+ grid-column:1;grid-row:1;position:relative;display:block;min-width:0;min-height:0;
+ width:100%;height:100%;overflow:hidden;
+}
+html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.venue-art>canvas{
+ position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;
+ object-fit:contain;transform:none;display:block;
+}
+html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.venue-art>.venue-name{
+ position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ font-size:15px;white-space:nowrap;color:#fff;
+}
+html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.wordmark-mode{
+ display:none;
+}
+html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.meeting-meta{
+ position:static;grid-column:1;grid-row:2;width:100%;height:14px;line-height:14px;
+ min-width:0;min-height:0;font-size:clamp(9px,1vw,11px);letter-spacing:-.04em;
+ white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="matsu-header" aria-label="本日の松山競輪発売案内"><strong id="matsu-header-label">🚴 本日の松山競輪発売案内</strong><div id="matsu-header-track"></div></div><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -689,6 +724,7 @@ function womenMeeting(v,text=''){
 }
 function decorateCard(n,v){
  const labels=meetingLabels(v);
+ if(workplaceEmbedded&&v.group==='boat')labels.unshift([v.mode,norm(v.name)].filter(Boolean).join(' '));
  const heart=workplaceEmbedded&&(v.women===true||womenMeeting(v));
  if(workplaceEmbedded&&v.group==='keirin'){
   labels.unshift([v.mode, norm(v.name).replace(/競輪場$|競輪$/g,'')].filter(Boolean).join(' '));
