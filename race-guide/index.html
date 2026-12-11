@@ -663,6 +663,27 @@ html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordma
  min-width:0;min-height:0;font-size:clamp(9px,1vw,11px);letter-spacing:-.04em;
  white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
 }
+/* Workplace local racing: full-width single row, logo and venue name side by side. */
+html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row{
+ width:100%;justify-content:stretch;gap:5px;min-height:0;align-items:stretch;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row>.horizontal-venue{
+ display:flex;flex-direction:row;align-items:stretch;gap:4px;padding:2px;min-height:0;height:100%;max-width:none;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row>.horizontal-venue>.venue-art{
+ flex:1 1 62%;width:auto;min-width:0;min-height:0;height:100%;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row>.horizontal-venue>.venue-info{
+ flex:0 1 38%;width:auto;min-width:0;display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:3px;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row .venue-name{
+ font-size:clamp(12px,1.6vh,20px);font-weight:900;white-space:nowrap;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row .venue-mode{font-size:clamp(11px,1.4vh,16px)}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row .venue-art img,
+html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row .venue-art canvas{
+ width:100%;height:100%;object-fit:contain;transform:none;clip-path:none;
+}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="matsu-header" aria-label="本日の松山競輪発売案内"><strong id="matsu-header-label">🚴 本日の松山競輪発売案内</strong><div id="matsu-header-track"></div></div><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -928,7 +949,14 @@ function renderBands(g,active){
   const band=node('div','','venue-band'),label=node('div',b.label,'band-label'),cards=node('div','','band-cards');
   band.style.setProperty('--band-color',b.color);
   band.dataset.band=b.key;
-  if(b.key==='local'){
+  if(b.key==='local'&&workplaceEmbedded){
+   // Use one equal-width track per actual venue, not nine reserved slots.
+   cards.classList.add('local-full-row');
+   cards.style.gridTemplateColumns='repeat('+Math.max(1,b.venues.length)+',minmax(0,1fr))';
+   cards.style.gridTemplateRows='minmax(0,1fr)';
+   const ordered=[...b.venues].sort((a,b)=>['🌅','☀️','🌙','⭐'].indexOf(a.mode)-['🌅','☀️','🌙','⭐'].indexOf(b.mode));
+   for(const v of ordered){const c=card(v);c.title=[v.name,v.mode,v.event].filter(Boolean).join('｜');cards.append(c)}
+  }else if(b.key==='local'){
    cards.classList.add('local-packed');
    const lines=packedRows(b.venues,packedCapacity('horse'));
    cards.style.gridTemplateColumns='minmax(0,1fr)';
@@ -944,7 +972,7 @@ function renderBands(g,active){
 }
 function fitVenuePanels(rows,now){
  const plans=groups.map(([g])=>{
-  const active=rows.filter(v=>v.group===g&&!v.confirmed&&(v.end>now||v.pending)),n=active.length,bands=g==='horse'?sessionBands(g,active).map(b=>({...bandPlan(g,b),rows:b.key==='local'?Math.max(1,packedPlan(b.venues,packedCapacity('horse')).length):bandPlan(g,b).rows})):[],p=venuePlan(g,n),packed=g==='boat'||g==='keirin';
+  const active=rows.filter(v=>v.group===g&&!v.confirmed&&(v.end>now||v.pending)),n=active.length,bands=g==='horse'?sessionBands(g,active).map(b=>({...bandPlan(g,b),rows:b.key==='local'?(workplaceEmbedded?1:Math.max(1,packedPlan(b.venues,packedCapacity('horse')).length)):bandPlan(g,b).rows})):[],p=venuePlan(g,n),packed=g==='boat'||g==='keirin';
   return {g,n,...p,bands,packed,rows:bands.length?bands.reduce((a,b)=>a+b.rows,0):packed?Math.max(1,packedPlan(active,packedCapacity(g),workplaceEmbedded&&g==='keirin').length):p.rows};
  });
  const board=el('national'),available=Math.max(0,board.clientHeight-34-24);
