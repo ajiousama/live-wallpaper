@@ -684,6 +684,23 @@ html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row
 html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row .venue-art canvas{
  width:100%;height:100%;object-fit:contain;transform:none;clip-path:none;
 }
+/* International sales sit beside the compact JRA strip; local racing keeps its full row. */
+html.workplace-embedded #wall #national #horse-venues.venues[id]>.horse-international-top{
+ display:grid;grid-template-columns:minmax(0,545px) minmax(0,290px);gap:18px;min-width:0;min-height:0;align-items:stretch;justify-content:start;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id]>.horse-international-top.only-overseas{
+ grid-template-columns:minmax(0,290px);
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .horse-international-top>.venue-band{
+ height:100%;min-height:0;min-width:0;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .horse-international-top>.venue-band[data-band="overseas"]{
+ grid-template-columns:76px minmax(0,1fr);
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .horse-international-top .overseas-preview-card{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%;min-height:0;padding:1px;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .horse-international-top .overseas-preview-note{display:none}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="matsu-header" aria-label="本日の松山競輪発売案内"><strong id="matsu-header-label">🚴 本日の松山競輪発売案内</strong><div id="matsu-header-track"></div></div><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -924,28 +941,11 @@ function packedRows(active,cap,separateMidnight=false){
 }
 function packedCapacity(g){return g==='boat'?10:g==='keirin'?9:9}
 
-function renderOverseasHorseBands(active){
- const bands=sessionBands('horse',active);
- return bands.map(b=>{
-  const band=node('div','','venue-band overseas-layout-band'),label=node('div',b.label,'band-label'),cards=node('div','','band-cards');
-  band.dataset.band=b.key;band.style.setProperty('--band-color',b.color);
-  cards.style.gridTemplateColumns='repeat('+Math.max(1,b.venues.length)+',minmax(0,1fr))';
-  cards.style.gridTemplateRows='minmax(0,1fr)';
-  const ordered=b.key==='local'?[...b.venues].sort((a,b)=>['🌅','☀️','🌙','⭐'].indexOf(a.mode)-['🌅','☀️','🌙','⭐'].indexOf(b.mode)):b.venues;
-  for(const v of ordered){
-   const c=card(v);
-   if(b.key==='local'){c.classList.add('overseas-day-local');c.append(node('div',[v.mode,norm(v.name)].filter(Boolean).join(' '),'overseas-local-label'))}
-   cards.append(c);
-  }
-  band.append(label,cards);return band;
- });
-}
 function renderBands(g,active){
- if(workplaceEmbedded&&g==='horse'&&active.some(v=>v.id.startsWith('overseas.')))return renderOverseasHorseBands(active);
  if(g==='boat'||g==='keirin')return packedRows(active,packedCapacity(g),workplaceEmbedded&&g==='keirin');
  const bands=sessionBands(g,active).map(b=>bandPlan(g,b));
  if(!bands.length)return active.map(card);
- return bands.map(b=>{
+ const rendered=bands.map(b=>{
   const band=node('div','','venue-band'),label=node('div',b.label,'band-label'),cards=node('div','','band-cards');
   band.style.setProperty('--band-color',b.color);
   band.dataset.band=b.key;
@@ -969,6 +969,15 @@ function renderBands(g,active){
   }
   band.append(label,cards);return band;
  });
+ if(workplaceEmbedded&&g==='horse'&&bands.some(b=>b.key==='overseas')){
+  const top=node('div','','horse-international-top');
+  const jra=rendered.find(b=>b.dataset.band==='jra'),overseas=rendered.find(b=>b.dataset.band==='overseas');
+  if(jra)top.append(jra);
+  top.append(overseas);
+  top.classList.toggle('only-overseas',!jra);
+  return [top,...rendered.filter(b=>b.dataset.band==='local')];
+ }
+ return rendered;
 }
 function fitVenuePanels(rows,now){
  const plans=groups.map(([g])=>{
@@ -991,23 +1000,20 @@ function fitVenuePanels(rows,now){
   root.dataset.count=String(p.n);root.dataset.compact=String(p.compact||p.bands.length>1);
   if(p.g==='horse'){
    const international=workplaceEmbedded&&p.bands.some(b=>b.key==='overseas');
-   root.classList.toggle('has-overseas-layout',international);
+   root.classList.remove('has-overseas-layout');
+   root.classList.toggle('has-overseas-top',international);
+   root.style.removeProperty('grid-auto-flow');
    if(international){
-    // The legacy grouped-venues class forces a single column with !important.
-    // Remove it for the horizontal layout and explicitly set the track sizes.
-    root.classList.remove('grouped-venues');
-    root.style.setProperty('grid-template-columns',p.bands.map(b=>'minmax(0,'+(b.key==='overseas'?1.6:b.key==='local'?Math.max(1,b.venues.length)*1.18:Math.max(1,b.venues.length))+'fr)').join(' '),'important');
-    root.style.setProperty('grid-template-rows','minmax(0,1fr)','important');
-    root.style.gridAutoFlow='column';
-   }else{
-    root.style.removeProperty('grid-auto-flow');
+    const local=p.bands.some(b=>b.key==='local');
+    root.style.gridTemplateColumns='minmax(0,1fr)';
+    root.style.gridTemplateRows=local?'30px minmax(0,1fr)':'30px';
    }
   }
  }
  // Workplace panel geometry is determined solely by the viewport, never by
  // how many races are left. Only the cards inside each reserved panel change.
  board.style.gridTemplateRows=workplaceEmbedded
-  ?(plans.some(p=>p.g==='horse'&&p.bands.some(b=>b.key==='overseas'))?'minmax(0,1fr) minmax(0,calc((100% - 94px - 16px)/3.35 + 8px)) minmax(0,1.35fr) 88px 34px':'minmax(0,1fr) minmax(0,calc((100% - 94px - 16px)/3.35 - 28px)) minmax(0,1.35fr) 88px 34px')
+  ?'minmax(0,1fr) minmax(0,calc((100% - 94px - 16px)/3.35 - 28px)) minmax(0,1.35fr) 88px 34px'
   :plans.map((p,i)=>Math.floor(base[i]+remaining*weights[i]/sum)+'px').join(' ')+' 34px';
 }
 
