@@ -1024,6 +1024,7 @@ function renderRegional(rows,facilities,now){
 // Matsuyama sales metadata: prefer same-day API data, with date-bounded verified supplements.
 const matsuyamaVerifiedMeetings=[
  {kind:'offsite',name:'佐世保',start:'20261210',end:'20261213',grade:'GⅢ',title:'開設76周年記念 九十九島賞争奪戦'},
+ {kind:'offsite',name:'小田原',start:'20261214',end:'20261216',grade:'FⅠ',title:'J:COMカップ争奪戦'},
  {kind:'home',name:'高松 IN 松山',start:'20261218',end:'20261220',grade:'FⅡ',title:'ＲＮＣ杯',mode:'🌅'}
 ];
 function matsuyamaMeetingRecords(date){
@@ -1055,7 +1056,8 @@ function matsuyamaInfo(rows,facilities,now){
  const facility=facilities.find(f=>f.name==='松山競輪場');
  const verified=facility?.status==='verified_row'&&Array.isArray(facility.sales);
  const sales=(verified||facility?.status==='partial')&&Array.isArray(facility.sales)?facility.sales.map(String):[];
- const homeText=home?(home.confirmed?'本場開催終了　'+matsuyamaMeetingLabel('松山',rows,now,'home'):home.end>now||home.pending?['本場開催中',matsuyamaMeetingLabel('松山',rows,now,'home')].join('　'):'本場開催・終了未確認'):latestOffsite(day(new Date()))?.home_status==='not_held'?'本日は本場非開催日':'本場開催情報取得未確認';
+ const scheduledHome=matsuyamaMeetingRecords(day(new Date(now))).find(e=>e.kind==='home'&&e.start<=day(new Date(now))&&e.end>=day(new Date(now)));
+ const homeText=home?(home.confirmed?'本場開催終了　'+matsuyamaMeetingLabel('松山',rows,now,'home'):home.end>now||home.pending?['本場開催中',matsuyamaMeetingLabel('松山',rows,now,'home')].join('　'):'本場開催・終了未確認　'+matsuyamaMeetingLabel('松山',rows,now,'home')):scheduledHome?'本場開催予定　'+matsuyamaMeetingLabel('松山',rows,now,'home')+'（開催状況未確認）':latestOffsite(day(new Date(now)))?.home_status==='not_held'?'本日は本場非開催日':'本場開催情報取得未確認';
  const salesEnded=verified&&sales.length>0&&sales.every(name=>{const v=rows.find(r=>r.group==='keirin'&&norm(r.name)===norm(name));return !!v&&(v.confirmed===true||(Number.isFinite(v.verifiedLastRaceAt)&&v.verifiedLastRaceAt<=now));});
  const saleText=facility?.closed?'本日は休館日（発売・払戻なし）':salesEnded?'本日の場外発売は終了':sales.length?sales.map(n=>matsuyamaMeetingLabel(n,rows,now)).join(' ／ ')+(verified?'':'（その他未確認）'):verified?'本日の場外発売なし':'発売情報未確認';
  const targets=rows.filter(v=>v.group==='keirin'&&(norm(v.name)==='松山'||sales.some(n=>norm(n)===norm(v.name))));
