@@ -7093,7 +7093,8 @@
       const arrivalDate=Array.isArray(arrival.dates)?arrival.dates[0]:'';
       const departure=data.records.find(r=>r.board==='port' &&
         r.source==='matsuyama_city_cruise' && r.direction==='departure' &&
-        r.shipName===arrival.shipName);
+        (r.cruiseCallId || String(r.id).replace(/-out$/, '')) ===
+        (arrival.cruiseCallId || String(arrival.id).replace(/-in$/, '')));
       const departureDate=Array.isArray(departure?.dates)?departure.dates[0]:'';
       if(!arrivalDate || !departureDate || !departure ||
          clock<arrivalDate+'T'+arrival.time ||

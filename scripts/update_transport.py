@@ -60,6 +60,11 @@ def load() -> dict:
 
 def main() -> None:
     try:
+        from update_matsuyama_cruise import update as update_cruise
+        update_cruise()
+    except Exception as exc:
+        print(f"::warning::Matsuyama cruise schedule not refreshed: {exc}")
+    try:
         update_airport_board(ROOT / "data" / "matsuyama-airport-board.json")
     except (ValueError, OSError) as exc:
         print(f"Airport live fallback not refreshed: {exc}")
