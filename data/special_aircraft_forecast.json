@@ -1,64 +1,32 @@
 {
   "schemaVersion": 1,
-  "generatedAtJst": "2026-12-11T11:32:28+09:00",
+  "generatedAtJst": "2026-12-12T11:23:38+09:00",
   "lookaheadDays": 7,
   "sourceChecks": {
     "jal": {
       "status": "checked",
       "sourceUrl": "https://oyaji-photo.club/category/jal/",
       "publishedDates": [
-        "2026-12-11",
         "2026-12-12"
       ],
       "articleErrors": [],
-      "nextDayPublished": true
+      "nextDayPublished": false
     },
     "anaOperations": {
       "status": "checked_type_only_not_tail_assignment",
       "sourceUrl": "https://www.tsuitachimochi.net/flights/operations?airline=ANA",
-      "siteUpdatedAt": "2026-12-11T11:31:21.946362+09:00",
+      "siteUpdatedAt": "2026-12-12T11:22:27.176807+09:00",
       "note": "機種別棒ダイヤは機体記号の確定割当ではない"
     },
     "anaLocations": {
       "status": "no_monitored_aircraft_listed",
       "sourceUrl": "https://www.tsuitachimochi.net/flights/aircraft-locations",
-      "siteUpdatedAt": "2026-12-11 11:31:23",
+      "siteUpdatedAt": "2026-12-12 11:22:28",
       "registrationsSeen": [],
       "nextVerified": false,
       "note": "Nextはレジ番と便名が同一レコードで照合できる場合のみ採用"
     }
   },
-  "events": [
-    {
-      "date": "2026-12-11",
-      "direction": "arrival",
-      "airline": "JAL",
-      "flightNumber": "3601",
-      "flightDisplay": "JL3601",
-      "registration": "JA228J",
-      "livery": "J-AIR創立30周年記念JET",
-      "origin": "福岡",
-      "destination": "松山",
-      "departureScheduled": "13:25",
-      "arrivalScheduled": "14:15",
-      "evidence": "unofficial_aircraft_plan",
-      "sourceUrl": "https://oyaji-photo.club/20261211jl/"
-    },
-    {
-      "date": "2026-12-11",
-      "direction": "departure",
-      "airline": "JAL",
-      "flightNumber": "3602",
-      "flightDisplay": "JL3602",
-      "registration": "JA228J",
-      "livery": "J-AIR創立30周年記念JET",
-      "origin": "松山",
-      "destination": "福岡",
-      "departureScheduled": "14:45",
-      "arrivalScheduled": "15:35",
-      "evidence": "unofficial_aircraft_plan",
-      "sourceUrl": "https://oyaji-photo.club/20261211jl/"
-    }
-  ],
+  "events": [],
   "note": "JAL日別記事は非公式な機材予定。ANA機種予測から特定の機体番号を推測しない。機体番号付きADS-B照合は別の監視システムで確認する。"
 }
