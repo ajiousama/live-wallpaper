@@ -1297,6 +1297,22 @@ function jraConfirmationCompare(a,b){
  const rank=name=>{const i=order.indexOf(name);return i<0?order.length:i;};
  return a.race-b.race||rank(a.venue)-rank(b.venue)||a.time.localeCompare(b.time);
 }
+function jraPodiumText(r){
+ const raw=Array.isArray(r.top3)?r.top3:[];
+ const horses=raw.map(h=>({rank:Number(h.position),number:Number(String(h.number??'').normalize('NFKC'))})).filter(h=>Number.isInteger(h.rank)&&h.rank>=1&&h.rank<=3);
+ if(horses.length<3||horses.some(h=>!Number.isInteger(h.number)||h.number<1||h.number>18)||new Set(horses.map(h=>h.number)).size!==horses.length)return '';
+ horses.sort((a,b)=>a.rank-b.rank);
+ const groups=[];
+ for(const h of horses){
+  const last=groups[groups.length-1];
+  if(last?.rank===h.rank)last.numbers.push(h.number);
+  else groups.push({rank:h.rank,numbers:[h.number]});
+ }
+ let expected=1;
+ for(const g of groups){if(g.rank!==expected)return '';expected+=g.numbers.length;}
+ const labels=['','１着','２着','３着'];
+ return groups.map(g=>labels[g.rank]+' '+g.numbers.map(n=>String.fromCodePoint(0x2460+n-1)).join('・')).join('　');
+}
 function jraConfirmedItems(d){
  const today=String(d?.date||'').replace(/-/g,'');
  if(d?.jra?.status!=='current'||String(d.jra.date||'').replace(/-/g,'')!==today)return [];
@@ -1306,7 +1322,9 @@ function jraConfirmedItems(d){
   const first=(r.top3||[]).filter(h=>Number(h.position)===1);
   const winners=first.length?first.map(h=>({horse:String(h.horse||'').trim(),jockey:String(h.jockey||'').trim()})):[{horse:String(r.winner||r.horse||'').trim(),jockey:String(r.jockey||'').trim()}];
   if(!winners.length||winners.some(h=>!h.horse||!h.jockey))continue;
-  items.push({key:v.name+'|'+r.race,venue:v.name,race:Number(r.race),time:r.scheduled_time||r.time||'',text:v.name+r.race+'Ｒ確定　'+winners.map(h=>'勝ち馬 '+h.horse+'　勝利騎手 '+h.jockey+'騎手').join('　／　')});
+  const podium=jraPodiumText(r);
+  if(!podium)continue;
+  items.push({key:v.name+'|'+r.race,venue:v.name,race:Number(r.race),time:r.scheduled_time||r.time||'',text:v.name+r.race+'Ｒ確定　'+podium+'　'+winners.map(h=>'勝ち馬 '+h.horse+'　勝利騎手 '+h.jockey+'騎手').join('　／　')});
  }
  return items.sort(jraConfirmationCompare);
 }
