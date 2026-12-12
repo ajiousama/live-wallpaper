@@ -704,7 +704,9 @@ html.workplace-embedded #wall #national #horse-venues.venues[id] .horse-internat
 /* JRA confirmed results: separate red flashing headline, independent of high payouts. */
 #wall #national .ticker.jra-confirmed-alert{display:flex;align-items:center;background:#050a10;color:#fff;box-shadow:inset 0 0 0 1px #ff4646;gap:10px;font-weight:800}
 #wall #national #horse-ticker{height:28px;line-height:28px;font-size:19px}
-#wall #national #horse-ticker.jra-confirmed-alert .payout-head{font-size:17px;padding:0 10px}
+#wall #national #horse-ticker.jra-confirmed-alert .payout-head{font-size:17px;padding:0 10px;animation:jra-confirmation-blink 1.5s ease-in-out infinite}
+@keyframes jra-confirmation-blink{0%,100%{background:#c31620;color:white}50%{background:#570b13;color:white}}
+@media(prefers-reduced-motion:reduce){#wall #national #horse-ticker.jra-confirmed-alert .payout-head{animation:none}}
 #wall #national #horse-ticker.jra-confirmed-alert .payout-track{line-height:28px}
 #wall #national #horse-ticker.jra-confirmed-alert .payout-track>span{letter-spacing:.045em;font-size:20px;font-weight:800;padding-left:0;animation:jra-readable-scroll var(--payout-duration,30s) linear infinite}
 @keyframes jra-readable-scroll{0%,8%{transform:translateX(0)}100%{transform:translateX(calc(-1 * var(--payout-travel,100%)))}}
@@ -1335,11 +1337,16 @@ function jraConfirmedItems(d){
 }
 function ingestJraConfirmations(d,date){
  if(jraConfirmedDate!==date){jraConfirmedDate=date;jraConfirmedSeen.clear();jraConfirmedQueue=[];jraConfirmedCurrent=null;}
+ const fresh=[];
  for(const item of jraConfirmedItems(d)){
   if(jraConfirmedSeen.has(item.key))continue;
-  jraConfirmedSeen.add(item.key);jraConfirmedQueue.push(item);
+  jraConfirmedSeen.add(item.key);fresh.push(item);
  }
- jraConfirmedQueue.sort(jraConfirmationCompare);
+ if(!fresh.length)return;
+ // Fresh confirmations take priority immediately. Preserve interrupted announcements.
+ const interrupted=jraConfirmedCurrent&&jraConfirmedCurrent.until>Date.now()?jraConfirmedCurrent.items||[]:[];
+ jraConfirmedQueue=[...new Map([...fresh.sort(jraConfirmationCompare),...jraConfirmedQueue,...interrupted].map(item=>[item.key,item])).values()];
+ jraConfirmedCurrent=null;
 }
 function jraConfirmationText(today,now){
  if(today!==jraConfirmedDate)return '';
@@ -1348,11 +1355,11 @@ function jraConfirmationText(today,now){
  if(jraConfirmedQueue.length){
   const batch=jraConfirmedQueue.splice(0);
   const text=batch.map(item=>item.text).join('　◆　');
-  jraConfirmedCurrent={text,until:now+Math.max(30000,text.length*500+15000)};
+  jraConfirmedCurrent={text,items:batch,until:now+Math.max(30000,text.length*500+15000)};
   return text;
  }
  return '';
 }
 async function refreshResults(){if(resultBusy)return;resultBusy=true;try{let d=await loadResult();let date=d.date.replace(/-/g,''),initial=!resultData||resultData.date!==d.date;ingestJraConfirmations(d,date);if(initial){seen.clear();alerts={};recentPayouts={}}for(let [g,venues] of resultGroups(d)){let items=payoutItems(g,venues);let previous=recentPayouts[g]?.date===date?recentPayouts[g].items:[];let all=[...new Map([...previous,...items].map(x=>[x.key,x])).values()].sort((a,b)=>b.at-a.at||b.no-a.no);recentPayouts[g]={date,items:all};let news=[];for(let item of items){let key=[date,g,item.key].join('|');if(seen.has(key))continue;seen.add(key);if(!initial)news.push(item.text)}if(news.length)alerts[g]={date,text:news.slice(0,5).join('　◆　'),until:Date.now()+Math.max(20000,news.slice(0,5).join('').length*350+10000)}}resultData=d;resultError=false;}catch(e){resultError=true;}finally{resultBusy=false;let label=document.getElementById('result-status');if(label)label.textContent=resultError?'結果JSON：取得異常（当日キャッシュ保持）':'結果JSON：'+resultSource+' '+(resultData?.updated_at||'取得済');render()}}
-render();setInterval(render,1000);if(!stressMode){setInterval(refresh,60000);setInterval(refreshResults,30000);setInterval(refreshOffsite,60000);}
+render();setInterval(render,1000);if(!stressMode){setInterval(refresh,60000);setInterval(refreshResults,15000);setInterval(refreshOffsite,60000);}
 </script></html>
