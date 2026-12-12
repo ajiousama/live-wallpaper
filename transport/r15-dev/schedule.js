@@ -13765,7 +13765,7 @@ window.MATSUYAMA_DATA = {
     }
   },
   "airportDailyUpdate": {
-    "lastAttempt": "2026-12-12",
+    "lastAttempt": "2026-12-13",
     "successfulRoutes": [
       [
         "chubu",
@@ -13796,11 +13796,11 @@ window.MATSUYAMA_DATA = {
         "2026-12"
       ]
     ],
-    "lastSuccess": "2026-12-12"
+    "lastSuccess": "2026-12-13"
   },
   "cruiseDailyUpdate": {
-    "lastSuccess": "2026-12-12",
+    "lastSuccess": "2026-12-13",
     "source": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
-    "visits": 3
+    "visits": 2
   }
 };
