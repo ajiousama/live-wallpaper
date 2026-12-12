@@ -10129,6 +10129,212 @@ window.MATSUYAMA_DATA = {
       "originDepartureTime": "06:25"
     },
     {
+      "board": "port",
+      "kind": "cruise",
+      "source": "matsuyama_city_cruise",
+      "service": "郵船クルーズ",
+      "shipName": "飛鳥III",
+      "port": "松山港外港第1ふ頭",
+      "arrivalPort": "松山港外港第1ふ頭",
+      "noSyntheticArrival": true,
+      "info": "大型クルーズ船 飛鳥III｜市公式寄港予定（変更あり）",
+      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
+      "id": "matsuyama-cruise-city-1-in",
+      "direction": "arrival",
+      "time": "08:10",
+      "origin": "細島港（宮崎）",
+      "dest": "松山港外港第1ふ頭",
+      "dates": [
+        "2026-10-16"
+      ]
+    },
+    {
+      "board": "port",
+      "kind": "cruise",
+      "source": "matsuyama_city_cruise",
+      "service": "郵船クルーズ",
+      "shipName": "飛鳥III",
+      "port": "松山港外港第1ふ頭",
+      "arrivalPort": "松山港外港第1ふ頭",
+      "noSyntheticArrival": true,
+      "info": "大型クルーズ船 飛鳥III｜市公式寄港予定（変更あり）",
+      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
+      "id": "matsuyama-cruise-city-1-out",
+      "direction": "departure",
+      "time": "06:50",
+      "origin": "松山港外港第1ふ頭",
+      "dest": "横浜港（神奈川）",
+      "dates": [
+        "2026-10-17"
+      ]
+    },
+    {
+      "board": "port",
+      "kind": "cruise",
+      "source": "matsuyama_city_cruise",
+      "service": "商船三井クルーズ",
+      "shipName": "三井オーシャンフジ",
+      "port": "松山港外港第1ふ頭",
+      "arrivalPort": "松山港外港第1ふ頭",
+      "noSyntheticArrival": true,
+      "info": "大型クルーズ船 三井オーシャンフジ｜市公式寄港予定（変更あり）",
+      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
+      "id": "matsuyama-cruise-city-2-in",
+      "direction": "arrival",
+      "time": "08:00",
+      "origin": "鞆の浦（広島）",
+      "dest": "松山港外港第1ふ頭",
+      "dates": [
+        "2026-12-05"
+      ]
+    },
+    {
+      "board": "port",
+      "kind": "cruise",
+      "source": "matsuyama_city_cruise",
+      "service": "商船三井クルーズ",
+      "shipName": "三井オーシャンフジ",
+      "port": "松山港外港第1ふ頭",
+      "arrivalPort": "松山港外港第1ふ頭",
+      "noSyntheticArrival": true,
+      "info": "大型クルーズ船 三井オーシャンフジ｜市公式寄港予定（変更あり）",
+      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
+      "id": "matsuyama-cruise-city-2-out",
+      "direction": "departure",
+      "time": "17:00",
+      "origin": "松山港外港第1ふ頭",
+      "dest": "釜山港（韓国）",
+      "dates": [
+        "2026-12-05"
+      ]
+    },
+    {
+      "board": "port",
+      "kind": "cruise",
+      "source": "matsuyama_city_cruise",
+      "service": "商船三井クルーズ",
+      "shipName": "三井オーシャンサクラ",
+      "port": "松山港外港第1ふ頭",
+      "arrivalPort": "松山港外港第1ふ頭",
+      "noSyntheticArrival": true,
+      "info": "大型クルーズ船 三井オーシャンサクラ｜市公式寄港予定（変更あり）",
+      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
+      "cruiseCallId": "matsuyama-cruise-2026-12-11-0900-三井オーシャンサクラ",
+      "id": "matsuyama-cruise-2026-12-11-0900-三井オーシャンサクラ-in",
+      "direction": "arrival",
+      "time": "09:00",
+      "origin": "釜山（韓国）",
+      "dest": "松山港外港第1ふ頭",
+      "dates": [
+        "2026-12-11"
+      ]
+    },
+    {
+      "board": "port",
+      "kind": "cruise",
+      "source": "matsuyama_city_cruise",
+      "service": "商船三井クルーズ",
+      "shipName": "三井オーシャンサクラ",
+      "port": "松山港外港第1ふ頭",
+      "arrivalPort": "松山港外港第1ふ頭",
+      "noSyntheticArrival": true,
+      "info": "大型クルーズ船 三井オーシャンサクラ｜市公式寄港予定（変更あり）",
+      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
+      "cruiseCallId": "matsuyama-cruise-2026-12-11-0900-三井オーシャンサクラ",
+      "id": "matsuyama-cruise-2026-12-11-0900-三井オーシャンサクラ-out",
+      "direction": "departure",
+      "time": "17:00",
+      "origin": "松山港外港第1ふ頭",
+      "dest": "高知",
+      "dates": [
+        "2026-12-11"
+      ]
+    },
+    {
+      "board": "port",
+      "kind": "cruise",
+      "source": "matsuyama_city_cruise",
+      "service": "商船三井クルーズ",
+      "shipName": "三井オーシャンサクラ",
+      "port": "松山港外港第1ふ頭",
+      "arrivalPort": "松山港外港第1ふ頭",
+      "noSyntheticArrival": true,
+      "info": "大型クルーズ船 三井オーシャンサクラ｜市公式寄港予定（変更あり）",
+      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
+      "cruiseCallId": "matsuyama-cruise-2027-03-01-0900-三井オーシャンサクラ",
+      "id": "matsuyama-cruise-2027-03-01-0900-三井オーシャンサクラ-in",
+      "direction": "arrival",
+      "time": "09:00",
+      "origin": "名古屋（愛知）",
+      "dest": "松山港外港第1ふ頭",
+      "dates": [
+        "2027-03-01"
+      ]
+    },
+    {
+      "board": "port",
+      "kind": "cruise",
+      "source": "matsuyama_city_cruise",
+      "service": "商船三井クルーズ",
+      "shipName": "三井オーシャンサクラ",
+      "port": "松山港外港第1ふ頭",
+      "arrivalPort": "松山港外港第1ふ頭",
+      "noSyntheticArrival": true,
+      "info": "大型クルーズ船 三井オーシャンサクラ｜市公式寄港予定（変更あり）",
+      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
+      "cruiseCallId": "matsuyama-cruise-2027-03-01-0900-三井オーシャンサクラ",
+      "id": "matsuyama-cruise-2027-03-01-0900-三井オーシャンサクラ-out",
+      "direction": "departure",
+      "time": "17:00",
+      "origin": "松山港外港第1ふ頭",
+      "dest": "博多（福岡）",
+      "dates": [
+        "2027-03-01"
+      ]
+    },
+    {
+      "board": "port",
+      "kind": "cruise",
+      "source": "matsuyama_city_cruise",
+      "service": "プリンセス・クルーズ",
+      "shipName": "サファイア・プリンセス",
+      "port": "松山港外港第1ふ頭",
+      "arrivalPort": "松山港外港第1ふ頭",
+      "noSyntheticArrival": true,
+      "info": "大型クルーズ船 サファイア・プリンセス｜市公式寄港予定（変更あり）",
+      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
+      "cruiseCallId": "matsuyama-cruise-2027-03-13-1000-サファイア・プリンセス",
+      "id": "matsuyama-cruise-2027-03-13-1000-サファイア・プリンセス-in",
+      "direction": "arrival",
+      "time": "10:00",
+      "origin": "鹿児島",
+      "dest": "松山港外港第1ふ頭",
+      "dates": [
+        "2027-03-13"
+      ]
+    },
+    {
+      "board": "port",
+      "kind": "cruise",
+      "source": "matsuyama_city_cruise",
+      "service": "プリンセス・クルーズ",
+      "shipName": "サファイア・プリンセス",
+      "port": "松山港外港第1ふ頭",
+      "arrivalPort": "松山港外港第1ふ頭",
+      "noSyntheticArrival": true,
+      "info": "大型クルーズ船 サファイア・プリンセス｜市公式寄港予定（変更あり）",
+      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
+      "cruiseCallId": "matsuyama-cruise-2027-03-13-1000-サファイア・プリンセス",
+      "id": "matsuyama-cruise-2027-03-13-1000-サファイア・プリンセス-out",
+      "direction": "departure",
+      "time": "19:00",
+      "origin": "松山港外港第1ふ頭",
+      "dest": "油津（宮崎）",
+      "dates": [
+        "2027-03-13"
+      ]
+    },
+    {
       "board": "air",
       "kind": "flight",
       "direction": "departure",
@@ -13256,212 +13462,6 @@ window.MATSUYAMA_DATA = {
         "2026-12-31"
       ],
       "id": "auto-air-okinawa-arrival-ANA1884-202612-1450"
-    },
-    {
-      "board": "port",
-      "kind": "cruise",
-      "source": "matsuyama_city_cruise",
-      "service": "郵船クルーズ",
-      "shipName": "飛鳥III",
-      "port": "松山港外港第1ふ頭",
-      "arrivalPort": "松山港外港第1ふ頭",
-      "noSyntheticArrival": true,
-      "info": "大型クルーズ船 飛鳥III｜市公式寄港予定（変更あり）",
-      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
-      "id": "matsuyama-cruise-city-1-in",
-      "direction": "arrival",
-      "time": "08:10",
-      "origin": "細島港（宮崎）",
-      "dest": "松山港外港第1ふ頭",
-      "dates": [
-        "2026-10-16"
-      ]
-    },
-    {
-      "board": "port",
-      "kind": "cruise",
-      "source": "matsuyama_city_cruise",
-      "service": "郵船クルーズ",
-      "shipName": "飛鳥III",
-      "port": "松山港外港第1ふ頭",
-      "arrivalPort": "松山港外港第1ふ頭",
-      "noSyntheticArrival": true,
-      "info": "大型クルーズ船 飛鳥III｜市公式寄港予定（変更あり）",
-      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
-      "id": "matsuyama-cruise-city-1-out",
-      "direction": "departure",
-      "time": "06:50",
-      "origin": "松山港外港第1ふ頭",
-      "dest": "横浜港（神奈川）",
-      "dates": [
-        "2026-10-17"
-      ]
-    },
-    {
-      "board": "port",
-      "kind": "cruise",
-      "source": "matsuyama_city_cruise",
-      "service": "商船三井クルーズ",
-      "shipName": "三井オーシャンフジ",
-      "port": "松山港外港第1ふ頭",
-      "arrivalPort": "松山港外港第1ふ頭",
-      "noSyntheticArrival": true,
-      "info": "大型クルーズ船 三井オーシャンフジ｜市公式寄港予定（変更あり）",
-      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
-      "id": "matsuyama-cruise-city-2-in",
-      "direction": "arrival",
-      "time": "08:00",
-      "origin": "鞆の浦（広島）",
-      "dest": "松山港外港第1ふ頭",
-      "dates": [
-        "2026-12-05"
-      ]
-    },
-    {
-      "board": "port",
-      "kind": "cruise",
-      "source": "matsuyama_city_cruise",
-      "service": "商船三井クルーズ",
-      "shipName": "三井オーシャンフジ",
-      "port": "松山港外港第1ふ頭",
-      "arrivalPort": "松山港外港第1ふ頭",
-      "noSyntheticArrival": true,
-      "info": "大型クルーズ船 三井オーシャンフジ｜市公式寄港予定（変更あり）",
-      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
-      "id": "matsuyama-cruise-city-2-out",
-      "direction": "departure",
-      "time": "17:00",
-      "origin": "松山港外港第1ふ頭",
-      "dest": "釜山港（韓国）",
-      "dates": [
-        "2026-12-05"
-      ]
-    },
-    {
-      "board": "port",
-      "kind": "cruise",
-      "source": "matsuyama_city_cruise",
-      "service": "商船三井クルーズ",
-      "shipName": "三井オーシャンサクラ",
-      "port": "松山港外港第1ふ頭",
-      "arrivalPort": "松山港外港第1ふ頭",
-      "noSyntheticArrival": true,
-      "info": "大型クルーズ船 三井オーシャンサクラ｜市公式寄港予定（変更あり）",
-      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
-      "cruiseCallId": "matsuyama-cruise-2026-12-11-0900-三井オーシャンサクラ",
-      "id": "matsuyama-cruise-2026-12-11-0900-三井オーシャンサクラ-in",
-      "direction": "arrival",
-      "time": "09:00",
-      "origin": "釜山（韓国）",
-      "dest": "松山港外港第1ふ頭",
-      "dates": [
-        "2026-12-11"
-      ]
-    },
-    {
-      "board": "port",
-      "kind": "cruise",
-      "source": "matsuyama_city_cruise",
-      "service": "商船三井クルーズ",
-      "shipName": "三井オーシャンサクラ",
-      "port": "松山港外港第1ふ頭",
-      "arrivalPort": "松山港外港第1ふ頭",
-      "noSyntheticArrival": true,
-      "info": "大型クルーズ船 三井オーシャンサクラ｜市公式寄港予定（変更あり）",
-      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
-      "cruiseCallId": "matsuyama-cruise-2026-12-11-0900-三井オーシャンサクラ",
-      "id": "matsuyama-cruise-2026-12-11-0900-三井オーシャンサクラ-out",
-      "direction": "departure",
-      "time": "17:00",
-      "origin": "松山港外港第1ふ頭",
-      "dest": "高知",
-      "dates": [
-        "2026-12-11"
-      ]
-    },
-    {
-      "board": "port",
-      "kind": "cruise",
-      "source": "matsuyama_city_cruise",
-      "service": "商船三井クルーズ",
-      "shipName": "三井オーシャンサクラ",
-      "port": "松山港外港第1ふ頭",
-      "arrivalPort": "松山港外港第1ふ頭",
-      "noSyntheticArrival": true,
-      "info": "大型クルーズ船 三井オーシャンサクラ｜市公式寄港予定（変更あり）",
-      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
-      "cruiseCallId": "matsuyama-cruise-2027-03-01-0900-三井オーシャンサクラ",
-      "id": "matsuyama-cruise-2027-03-01-0900-三井オーシャンサクラ-in",
-      "direction": "arrival",
-      "time": "09:00",
-      "origin": "名古屋（愛知）",
-      "dest": "松山港外港第1ふ頭",
-      "dates": [
-        "2027-03-01"
-      ]
-    },
-    {
-      "board": "port",
-      "kind": "cruise",
-      "source": "matsuyama_city_cruise",
-      "service": "商船三井クルーズ",
-      "shipName": "三井オーシャンサクラ",
-      "port": "松山港外港第1ふ頭",
-      "arrivalPort": "松山港外港第1ふ頭",
-      "noSyntheticArrival": true,
-      "info": "大型クルーズ船 三井オーシャンサクラ｜市公式寄港予定（変更あり）",
-      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
-      "cruiseCallId": "matsuyama-cruise-2027-03-01-0900-三井オーシャンサクラ",
-      "id": "matsuyama-cruise-2027-03-01-0900-三井オーシャンサクラ-out",
-      "direction": "departure",
-      "time": "17:00",
-      "origin": "松山港外港第1ふ頭",
-      "dest": "博多（福岡）",
-      "dates": [
-        "2027-03-01"
-      ]
-    },
-    {
-      "board": "port",
-      "kind": "cruise",
-      "source": "matsuyama_city_cruise",
-      "service": "プリンセス・クルーズ",
-      "shipName": "サファイア・プリンセス",
-      "port": "松山港外港第1ふ頭",
-      "arrivalPort": "松山港外港第1ふ頭",
-      "noSyntheticArrival": true,
-      "info": "大型クルーズ船 サファイア・プリンセス｜市公式寄港予定（変更あり）",
-      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
-      "cruiseCallId": "matsuyama-cruise-2027-03-13-1000-サファイア・プリンセス",
-      "id": "matsuyama-cruise-2027-03-13-1000-サファイア・プリンセス-in",
-      "direction": "arrival",
-      "time": "10:00",
-      "origin": "鹿児島",
-      "dest": "松山港外港第1ふ頭",
-      "dates": [
-        "2027-03-13"
-      ]
-    },
-    {
-      "board": "port",
-      "kind": "cruise",
-      "source": "matsuyama_city_cruise",
-      "service": "プリンセス・クルーズ",
-      "shipName": "サファイア・プリンセス",
-      "port": "松山港外港第1ふ頭",
-      "arrivalPort": "松山港外港第1ふ頭",
-      "noSyntheticArrival": true,
-      "info": "大型クルーズ船 サファイア・プリンセス｜市公式寄港予定（変更あり）",
-      "reference": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
-      "cruiseCallId": "matsuyama-cruise-2027-03-13-1000-サファイア・プリンセス",
-      "id": "matsuyama-cruise-2027-03-13-1000-サファイア・プリンセス-out",
-      "direction": "departure",
-      "time": "19:00",
-      "origin": "松山港外港第1ふ頭",
-      "dest": "油津（宮崎）",
-      "dates": [
-        "2027-03-13"
-      ]
     }
   ],
   "sources": {
@@ -13765,7 +13765,7 @@ window.MATSUYAMA_DATA = {
     }
   },
   "airportDailyUpdate": {
-    "lastAttempt": "2026-12-11",
+    "lastAttempt": "2026-12-12",
     "successfulRoutes": [
       [
         "chubu",
@@ -13796,10 +13796,10 @@ window.MATSUYAMA_DATA = {
         "2026-12"
       ]
     ],
-    "lastSuccess": "2026-12-11"
+    "lastSuccess": "2026-12-12"
   },
   "cruiseDailyUpdate": {
-    "lastSuccess": "2026-12-11",
+    "lastSuccess": "2026-12-12",
     "source": "https://www.city.matsuyama.ehime.jp/shisei/keikaku/kanko/cruisezyoho.html",
     "visits": 3
   }
