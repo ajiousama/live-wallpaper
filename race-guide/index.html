@@ -751,6 +751,7 @@ function ticker(root,txt){
    const seconds=Math.max(8,(width+view)/65);
    span.style.setProperty('--payout-duration',seconds+'s');
    root.dataset.payoutUntil=String(Date.now()+seconds*1000+500);
+   if(confirmed&&jraConfirmedCurrent)jraConfirmedCurrent.until=Date.now()+seconds*1000+1000;
   }
  }else{
   root.replaceChildren(node('span',txt));
@@ -1302,13 +1303,10 @@ function jraConfirmedItems(d){
  const items=[];
  for(const v of d.jra.venues||[])for(const r of v.races||[]){
   if(r.status!=='確定'||!Number.isInteger(Number(r.race))||Number(r.race)<1||Number(r.race)>12)continue;
-  const official=r.payouts?.['3連単']||[];
-  const payouts=(Array.isArray(official)?official:[official]).map(p=>{
-   const combo=String(p?.combo||'').normalize('NFKC').match(/\d+/g)||[],amount=money(p?.amount??p?.payout);
-   return combo.length===3&&new Set(combo).size===3&&combo.every(n=>Number(n)>=1&&Number(n)<=18)&&amount>0?combo.join('-')+'　３連単払戻金 '+amount.toLocaleString('ja-JP')+'円':'';
-  }).filter(Boolean);
-  if(!payouts.length)continue;
-  items.push({key:v.name+'|'+r.race,venue:v.name,race:Number(r.race),time:r.scheduled_time||r.time||'',text:v.name+r.race+'Ｒ確定　'+payouts.join('　／　')});
+  const first=(r.top3||[]).filter(h=>Number(h.position)===1);
+  const winners=first.length?first.map(h=>({horse:String(h.horse||'').trim(),jockey:String(h.jockey||'').trim()})):[{horse:String(r.winner||r.horse||'').trim(),jockey:String(r.jockey||'').trim()}];
+  if(!winners.length||winners.some(h=>!h.horse||!h.jockey))continue;
+  items.push({key:v.name+'|'+r.race,venue:v.name,race:Number(r.race),time:r.scheduled_time||r.time||'',text:v.name+r.race+'Ｒ確定　'+winners.map(h=>'勝ち馬 '+h.horse+'　勝利騎手 '+h.jockey+'騎手').join('　／　')});
  }
  return items.sort(jraConfirmationCompare);
 }
@@ -1324,7 +1322,12 @@ function jraConfirmationText(today,now){
  if(today!==jraConfirmedDate)return '';
  if(jraConfirmedCurrent&&now<jraConfirmedCurrent.until)return jraConfirmedCurrent.text;
  jraConfirmedCurrent=null;
- if(jraConfirmedQueue.length){const item=jraConfirmedQueue.shift();jraConfirmedCurrent={...item,until:now+Math.max(20000,item.text.length*400+10000)};return item.text;}
+ if(jraConfirmedQueue.length){
+  const batch=jraConfirmedQueue.splice(0);
+  const text=batch.map(item=>item.text).join('　◆　');
+  jraConfirmedCurrent={text,until:now+Math.max(30000,text.length*500+15000)};
+  return text;
+ }
  return '';
 }
 async function refreshResults(){if(resultBusy)return;resultBusy=true;try{let d=await loadResult();let date=d.date.replace(/-/g,''),initial=!resultData||resultData.date!==d.date;ingestJraConfirmations(d,date);if(initial){seen.clear();alerts={};recentPayouts={}}for(let [g,venues] of resultGroups(d)){let items=payoutItems(g,venues);let previous=recentPayouts[g]?.date===date?recentPayouts[g].items:[];let all=[...new Map([...previous,...items].map(x=>[x.key,x])).values()].sort((a,b)=>b.at-a.at||b.no-a.no);recentPayouts[g]={date,items:all};let news=[];for(let item of items){let key=[date,g,item.key].join('|');if(seen.has(key))continue;seen.add(key);if(!initial)news.push(item.text)}if(news.length)alerts[g]={date,text:news.slice(0,5).join('　◆　'),until:Date.now()+Math.max(20000,news.slice(0,5).join('').length*350+10000)}}resultData=d;resultError=false;}catch(e){resultError=true;}finally{resultBusy=false;let label=document.getElementById('result-status');if(label)label.textContent=resultError?'結果JSON：取得異常（当日キャッシュ保持）':'結果JSON：'+resultSource+' '+(resultData?.updated_at||'取得済');render()}}
