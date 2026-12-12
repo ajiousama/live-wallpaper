@@ -1291,6 +1291,11 @@ function previousPayoutItems(g,today,active){
 }
 function todayPayoutText(g,today){const p=recentPayouts[g];return p?.date===today&&p.items.length?p.items.map(x=>x.text).join('　◆　'):''}
 let jraConfirmedDate='',jraConfirmedSeen=new Set(),jraConfirmedQueue=[],jraConfirmedCurrent=null;
+function jraConfirmationCompare(a,b){
+ const order=['阪神','中山','中京'];
+ const rank=name=>{const i=order.indexOf(name);return i<0?order.length:i;};
+ return a.race-b.race||rank(a.venue)-rank(b.venue)||a.time.localeCompare(b.time);
+}
 function jraConfirmedItems(d){
  const today=String(d?.date||'').replace(/-/g,'');
  if(d?.jra?.status!=='current'||String(d.jra.date||'').replace(/-/g,'')!==today)return [];
@@ -1303,9 +1308,9 @@ function jraConfirmedItems(d){
    return combo.length===3&&new Set(combo).size===3&&combo.every(n=>Number(n)>=1&&Number(n)<=18)&&amount>0?combo.join('-')+'　３連単払戻金 '+amount.toLocaleString('ja-JP')+'円':'';
   }).filter(Boolean);
   if(!payouts.length)continue;
-  items.push({key:v.name+'|'+r.race,time:r.scheduled_time||r.time||'',text:v.name+r.race+'Ｒ確定　'+payouts.join('　／　')});
+  items.push({key:v.name+'|'+r.race,venue:v.name,race:Number(r.race),time:r.scheduled_time||r.time||'',text:v.name+r.race+'Ｒ確定　'+payouts.join('　／　')});
  }
- return items.sort((a,b)=>a.time.localeCompare(b.time));
+ return items.sort(jraConfirmationCompare);
 }
 function ingestJraConfirmations(d,date){
  if(jraConfirmedDate!==date){jraConfirmedDate=date;jraConfirmedSeen.clear();jraConfirmedQueue=[];jraConfirmedCurrent=null;}
@@ -1313,6 +1318,7 @@ function ingestJraConfirmations(d,date){
   if(jraConfirmedSeen.has(item.key))continue;
   jraConfirmedSeen.add(item.key);jraConfirmedQueue.push(item);
  }
+ jraConfirmedQueue.sort(jraConfirmationCompare);
 }
 function jraConfirmationText(today,now){
  if(today!==jraConfirmedDate)return '';
