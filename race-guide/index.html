@@ -323,7 +323,7 @@ html.workplace-embedded #wall #national .matsu-sale-line>span{align-self:center}
 #wall #national .ticker.cancellation-alert{background:#941e24;color:#fff;font-weight:1000;box-shadow:inset 0 0 0 1px #ff7272}
 
 /* The late-night workplace layout must preserve signboard proportions. */
-html.workplace-embedded #wall #national{align-content:stretch;grid-template-rows:minmax(0,1fr) minmax(0,calc((100% - 94px - 16px)/3.35 - 28px)) minmax(0,1.35fr) 88px 34px}
+html.workplace-embedded #wall #national{align-content:stretch;grid-template-rows:minmax(0,1fr) minmax(0,calc((100% - 94px - 16px)/3.35 - 23px)) minmax(0,1.35fr) 88px 34px}
 html.workplace-embedded #wall #national .session-chunk>.venue{max-height:100px;align-self:start;width:100%}
 html.workplace-embedded #wall #national .venue-band .band-cards .venue{max-height:100px;align-self:start}
 html.workplace-embedded #wall #national .session-chunk>.venue .venue-art{min-height:0}
@@ -702,10 +702,15 @@ html.workplace-embedded #wall #national #horse-venues.venues[id] .horse-internat
 }
 html.workplace-embedded #wall #national #horse-venues.venues[id] .horse-international-top .overseas-preview-note{display:none}
 /* JRA confirmed results: separate red flashing headline, independent of high payouts. */
-#wall #national .ticker.jra-confirmed-alert{display:flex;align-items:center;background:#430d15;color:#fff;box-shadow:inset 0 0 0 1px #ff4646;gap:7px;font-weight:900}
+#wall #national .ticker.jra-confirmed-alert{display:flex;align-items:center;background:#050a10;color:#fff;box-shadow:inset 0 0 0 1px #ff4646;gap:10px;font-weight:800}
+#wall #national #horse-ticker{height:28px;line-height:28px;font-size:19px}
+#wall #national #horse-ticker.jra-confirmed-alert .payout-head{font-size:17px;padding:0 10px}
+#wall #national #horse-ticker.jra-confirmed-alert .payout-track{line-height:28px}
+#wall #national #horse-ticker.jra-confirmed-alert .payout-track>span{letter-spacing:.045em;font-size:20px;font-weight:800;padding-left:0;animation:jra-readable-scroll var(--payout-duration,30s) linear infinite}
+@keyframes jra-readable-scroll{0%,8%{transform:translateX(0)}100%{transform:translateX(calc(-1 * var(--payout-travel,100%)))}}
 #wall #national .ticker.jra-confirmed-alert .payout-track span{color:#fff;font-weight:900}
 html.workplace-embedded #wall #national .ticker.jra-confirmed-alert .payout-track{display:block;min-width:0;overflow:hidden}
-html.workplace-embedded #wall #national .ticker.jra-confirmed-alert .payout-track>span{display:inline-block;width:max-content;max-width:none;white-space:nowrap;animation:workplace-payout-scroll var(--payout-duration,30s) linear infinite}
+html.workplace-embedded #wall #national #horse-ticker.jra-confirmed-alert .payout-track>span{display:inline-block;width:max-content;max-width:none;white-space:nowrap;animation:jra-readable-scroll var(--payout-duration,30s) linear infinite}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="matsu-header" aria-label="本日の松山競輪発売案内"><strong id="matsu-header-label">🚴 本日の松山競輪発売案内</strong><div id="matsu-header-track"></div></div><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
 'use strict';
 const workplaceEmbedded=new URLSearchParams(location.search).get('embedded')==='workplace';
@@ -748,7 +753,7 @@ function ticker(root,txt){
    const width=span.scrollWidth,view=track.clientWidth;
    span.style.setProperty('--payout-travel',Math.max(width,1)+'px');
    span.style.setProperty('--payout-start',Math.max(view,1)+'px');
-   const seconds=Math.max(8,(width+view)/65);
+   const seconds=confirmed?Math.max(12,width/50+3):Math.max(8,(width+view)/65);
    span.style.setProperty('--payout-duration',seconds+'s');
    root.dataset.payoutUntil=String(Date.now()+seconds*1000+500);
    if(confirmed&&jraConfirmedCurrent)jraConfirmedCurrent.until=Date.now()+seconds*1000+1000;
@@ -1020,7 +1025,7 @@ function fitVenuePanels(rows,now){
  // Workplace panel geometry is determined solely by the viewport, never by
  // how many races are left. Only the cards inside each reserved panel change.
  board.style.gridTemplateRows=workplaceEmbedded
-  ?'minmax(0,1fr) minmax(0,calc((100% - 94px - 16px)/3.35 - 28px)) minmax(0,1.35fr) 88px 34px'
+  ?'minmax(0,1fr) minmax(0,calc((100% - 94px - 16px)/3.35 - 23px)) minmax(0,1.35fr) 88px 34px'
   :plans.map((p,i)=>Math.floor(base[i]+remaining*weights[i]/sum)+'px').join(' ')+' 34px';
 }
 
@@ -1324,7 +1329,7 @@ function jraConfirmedItems(d){
   if(!winners.length||winners.some(h=>!h.horse||!h.jockey))continue;
   const podium=jraPodiumText(r);
   if(!podium)continue;
-  items.push({key:v.name+'|'+r.race,venue:v.name,race:Number(r.race),time:r.scheduled_time||r.time||'',text:v.name+r.race+'Ｒ確定　'+podium+'　'+winners.map(h=>'勝ち馬 '+h.horse+'　勝利騎手 '+h.jockey+'騎手').join('　／　')});
+  items.push({key:v.name+'|'+r.race,venue:v.name,race:Number(r.race),time:r.scheduled_time||r.time||'',text:v.name+r.race+'Ｒ確定　'+podium+'　'+winners.map(h=>'勝ち馬 '+h.horse+'　勝利騎手 '+h.jockey).join('　／　')});
  }
  return items.sort(jraConfirmationCompare);
 }
