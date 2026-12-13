@@ -1,8 +1,8 @@
 {
   "date": "2026-12-13",
   "date_label": "2026年12月13日",
-  "updated_at": "16:34:31",
-  "updated_at_iso": "2026-12-13T16:34:31.509596+09:00",
+  "updated_at": "17:14:50",
+  "updated_at_iso": "2026-12-13T17:14:50.511429+09:00",
   "jra_switch_time": "17:00",
   "keirin": {
     "phase": "本日開催 7場",
@@ -1263,7 +1263,7 @@
         ],
         "event_name": "九十九島賞争奪戦",
         "last_time": "16:25",
-        "last_confirmed": false,
+        "last_confirmed": true,
         "races": [
           {
             "race": 1,
@@ -2005,12 +2005,67 @@
           {
             "race": 12,
             "time": "16:25",
-            "status": "結果待ち",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              4,
+              1,
+              5
+            ],
+            "payout": "39,820円",
+            "payouts": {
+              "枠複": [
+                {
+                  "combo": "1-4",
+                  "amount": "380円"
+                }
+              ],
+              "枠単": [
+                {
+                  "combo": "4>1",
+                  "amount": "1,380円"
+                }
+              ],
+              "2車複": [
+                {
+                  "combo": "1-4",
+                  "amount": "1,950円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "4>1",
+                  "amount": "5,680円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-4-5",
+                  "amount": "3,330円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "4>1>5",
+                  "amount": "39,820円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "1-4",
+                  "amount": "580円"
+                },
+                {
+                  "combo": "4-5",
+                  "amount": "1,620円"
+                },
+                {
+                  "combo": "1-5",
+                  "amount": "280円"
+                }
+              ]
+            },
+            "winner": "三谷竜生",
+            "origin": "奈良",
             "race_name": "決 勝",
             "scheduled_time": "16:25"
           }
@@ -2147,24 +2202,110 @@
           {
             "race": 2,
             "time": "16:32",
-            "status": "結果待ち",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              2,
+              1,
+              5
+            ],
+            "payout": "5,410円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "1-2",
+                  "amount": "780円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "2>1",
+                  "amount": "1,140円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-2-5",
+                  "amount": "1,070円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "2>1>5",
+                  "amount": "5,410円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "1-2",
+                  "amount": "460円"
+                },
+                {
+                  "combo": "2-5",
+                  "amount": "220円"
+                },
+                {
+                  "combo": "1-5",
+                  "amount": "780円"
+                }
+              ]
+            },
+            "winner": "岡崎克政",
+            "origin": "岡山",
             "race_name": "チャレンジ一般",
             "scheduled_time": "16:32"
           },
           {
             "race": 3,
             "time": "16:55",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              4,
+              5,
+              1
+            ],
+            "payout": "1,240円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "4-5",
+                  "amount": "160円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "4>5",
+                  "amount": "350円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-4-5",
+                  "amount": "570円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "4>5>1",
+                  "amount": "1,240円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "4-5",
+                  "amount": "100円"
+                },
+                {
+                  "combo": "1-4",
+                  "amount": "310円"
+                },
+                {
+                  "combo": "1-5",
+                  "amount": "200円"
+                }
+              ]
+            },
+            "winner": "飯田怜治",
+            "origin": "熊本",
             "race_name": "チャレンジ選抜",
             "scheduled_time": "16:55"
           },
@@ -2457,22 +2598,108 @@
           {
             "race": 3,
             "time": "16:42",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              3,
+              1,
+              5
+            ],
+            "payout": "38,750円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "1-3",
+                  "amount": "3,490円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "3>1",
+                  "amount": "7,810円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-3-5",
+                  "amount": "8,420円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "3>1>5",
+                  "amount": "38,750円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "1-3",
+                  "amount": "310円"
+                },
+                {
+                  "combo": "3-5",
+                  "amount": "620円"
+                },
+                {
+                  "combo": "1-5",
+                  "amount": "300円"
+                }
+              ]
+            },
+            "winner": "鈴木幸紀",
+            "origin": "三重",
             "race_name": "予 選",
             "scheduled_time": "16:42"
           },
           {
             "race": 4,
             "time": "17:07",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
+            "status": "確定",
+            "order": [
+              1,
+              5,
+              2
+            ],
+            "payout": "1,290円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "1-5",
+                  "amount": "110円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "1>5",
+                  "amount": "130円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-2-5",
+                  "amount": "720円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "1>5>2",
+                  "amount": "1,290円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "1-5",
+                  "amount": "100円"
+                },
+                {
+                  "combo": "1-2",
+                  "amount": "420円"
+                },
+                {
+                  "combo": "2-5",
+                  "amount": "600円"
+                }
+              ]
+            },
             "winner": "",
             "origin": "",
             "race_name": "予 選",
@@ -5017,19 +5244,24 @@
           "payout": "1,630円",
           "popularity": "5",
           "payouts": {},
-          "race_name": "",
+          "race_name": "予選",
           "scheduled_time": "16:25",
           "winner": ""
         },
         {
           "race": 4,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            1,
+            3
+          ],
+          "payout": "950円",
+          "popularity": "1",
           "payouts": {},
-          "race_name": "",
-          "scheduled_time": "16:52"
+          "race_name": "予選",
+          "scheduled_time": "16:52",
+          "winner": ""
         },
         {
           "race": 5,
@@ -5169,23 +5401,33 @@
         },
         {
           "race": 4,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            4,
+            6
+          ],
+          "payout": "1,020円",
+          "popularity": "5",
           "payouts": {},
-          "race_name": "",
-          "scheduled_time": "16:43"
+          "race_name": "一般",
+          "scheduled_time": "16:43",
+          "winner": ""
         },
         {
           "race": 5,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            4,
+            3
+          ],
+          "payout": "580円",
+          "popularity": "2",
           "payouts": {},
           "race_name": "",
-          "scheduled_time": "17:10"
+          "scheduled_time": "17:10",
+          "winner": ""
         },
         {
           "race": 6,
@@ -5315,23 +5557,33 @@
         },
         {
           "race": 4,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            4,
+            2
+          ],
+          "payout": "900円",
+          "popularity": "2",
           "payouts": {},
-          "race_name": "",
-          "scheduled_time": "16:35"
+          "race_name": "一般戦",
+          "scheduled_time": "16:35",
+          "winner": ""
         },
         {
           "race": 5,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            4,
+            2
+          ],
+          "payout": "540円",
+          "popularity": "2",
           "payouts": {},
           "race_name": "",
-          "scheduled_time": "17:01"
+          "scheduled_time": "17:01",
+          "winner": ""
         },
         {
           "race": 6,
@@ -5475,23 +5727,33 @@
           },
           {
             "race": 5,
-            "winner": "",
-            "jockey": "",
-            "trifecta": "",
-            "race_name": "Ｂ２九",
+            "winner": "ワカムシャ",
+            "jockey": "吉原寛",
+            "trifecta": "3,780円",
+            "order": [
+              1,
+              9,
+              8
+            ],
             "course": "ダート1500m",
-            "scheduled_time": "16:30",
-            "status": "結果待ち"
+            "status": "確定",
+            "race_name": "Ｂ２九",
+            "scheduled_time": "16:30"
           },
           {
             "race": 6,
-            "winner": "",
-            "jockey": "",
-            "trifecta": "",
-            "race_name": "勝利の女神とまりちゃん賞Ｂ２八",
+            "winner": "ベアフォースワン",
+            "jockey": "塚本征",
+            "trifecta": "2,790円",
+            "order": [
+              2,
+              8,
+              3
+            ],
             "course": "ダート1400m",
-            "scheduled_time": "17:05",
-            "status": "発走前"
+            "status": "確定",
+            "race_name": "勝利の女神とまりちゃん賞Ｂ２八",
+            "scheduled_time": "17:05"
           },
           {
             "race": 7,
@@ -5607,13 +5869,18 @@
           },
           {
             "race": 6,
-            "winner": "",
-            "jockey": "",
-            "trifecta": "",
-            "race_name": "有 紗海ちゃん２６歳おめでとうＣ１－９  10",
+            "winner": "ジェイキングダム",
+            "jockey": "船山蔵",
+            "trifecta": "31,140円",
+            "order": [
+              2,
+              6,
+              5
+            ],
             "course": "直200m",
-            "scheduled_time": "16:45",
-            "status": "発走前"
+            "status": "確定",
+            "race_name": "有 紗海ちゃん２６歳おめでとうＣ１－９  10",
+            "scheduled_time": "16:45"
           },
           {
             "race": 7,
@@ -5729,23 +5996,33 @@
           },
           {
             "race": 4,
-            "winner": "",
-            "jockey": "",
-            "trifecta": "",
-            "race_name": "Ｃ２－６",
+            "winner": "ストリンジェンド",
+            "jockey": "赤岡修",
+            "trifecta": "1,240円",
+            "order": [
+              1,
+              6,
+              2
+            ],
             "course": "ダート1600m",
-            "scheduled_time": "16:35",
-            "status": "発走前"
+            "status": "確定",
+            "race_name": "Ｃ２－６",
+            "scheduled_time": "16:35"
           },
           {
             "race": 5,
-            "winner": "",
-            "jockey": "",
-            "trifecta": "",
-            "race_name": "Ｃ２－５",
+            "winner": "ロイヤルタイム",
+            "jockey": "岡遼太",
+            "trifecta": "4,640円",
+            "order": [
+              4,
+              10,
+              11
+            ],
             "course": "ダート1600m",
-            "scheduled_time": "17:05",
-            "status": "発走前"
+            "status": "確定",
+            "race_name": "Ｃ２－５",
+            "scheduled_time": "17:05"
           },
           {
             "race": 6,
@@ -5871,13 +6148,18 @@
           },
           {
             "race": 4,
-            "winner": "",
-            "jockey": "",
-            "trifecta": "",
-            "race_name": "Ｃ１－１２組",
+            "winner": "サウンドディアナ",
+            "jockey": "山口勲",
+            "trifecta": "2,710円",
+            "order": [
+              6,
+              5,
+              8
+            ],
             "course": "ダート1400m",
-            "scheduled_time": "16:55",
-            "status": "発走前"
+            "status": "確定",
+            "race_name": "Ｃ１－１２組",
+            "scheduled_time": "16:55"
           },
           {
             "race": 5,
