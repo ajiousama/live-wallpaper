@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "generatedAtJst": "2026-12-12T11:23:38+09:00",
+  "generatedAtJst": "2026-12-13T10:06:31+09:00",
   "lookaheadDays": 7,
   "sourceChecks": {
     "jal": {
       "status": "checked",
       "sourceUrl": "https://oyaji-photo.club/category/jal/",
       "publishedDates": [
-        "2026-12-12"
+        "2026-12-13"
       ],
       "articleErrors": [],
       "nextDayPublished": false
@@ -15,18 +15,49 @@
     "anaOperations": {
       "status": "checked_type_only_not_tail_assignment",
       "sourceUrl": "https://www.tsuitachimochi.net/flights/operations?airline=ANA",
-      "siteUpdatedAt": "2026-12-12T11:22:27.176807+09:00",
+      "siteUpdatedAt": "2026-12-13T10:03:51.185204+09:00",
       "note": "機種別棒ダイヤは機体記号の確定割当ではない"
     },
     "anaLocations": {
       "status": "no_monitored_aircraft_listed",
       "sourceUrl": "https://www.tsuitachimochi.net/flights/aircraft-locations",
-      "siteUpdatedAt": "2026-12-12 11:22:28",
+      "siteUpdatedAt": "2026-12-13 10:03:52",
       "registrationsSeen": [],
       "nextVerified": false,
       "note": "Nextはレジ番と便名が同一レコードで照合できる場合のみ採用"
     }
   },
-  "events": [],
+  "events": [
+    {
+      "date": "2026-12-13",
+      "direction": "arrival",
+      "airline": "JAL",
+      "flightNumber": "431",
+      "flightDisplay": "JL431",
+      "registration": "JA339J",
+      "livery": "JAL Jubilee Express",
+      "origin": "羽田",
+      "destination": "松山",
+      "departureScheduled": "07:30",
+      "arrivalScheduled": "09:05",
+      "evidence": "unofficial_aircraft_plan",
+      "sourceUrl": "https://oyaji-photo.club/20261213jl/"
+    },
+    {
+      "date": "2026-12-13",
+      "direction": "departure",
+      "airline": "JAL",
+      "flightNumber": "432",
+      "flightDisplay": "JL432",
+      "registration": "JA339J",
+      "livery": "JAL Jubilee Express",
+      "origin": "松山",
+      "destination": "羽田",
+      "departureScheduled": "09:40",
+      "arrivalScheduled": "11:00",
+      "evidence": "unofficial_aircraft_plan",
+      "sourceUrl": "https://oyaji-photo.club/20261213jl/"
+    }
+  ],
   "note": "JAL日別記事は非公式な機材予定。ANA機種予測から特定の機体番号を推測しない。機体番号付きADS-B照合は別の監視システムで確認する。"
 }
