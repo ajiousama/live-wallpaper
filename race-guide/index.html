@@ -1337,11 +1337,7 @@ function payoutDisplayText(dayLabel,date,g,p){
  const name=norm(p.name)||p.name;
  const board=data?.payoutSchedules?.get([date,g,name].join('|'));
  const session=p.session||board?.session||'';
- const start=payoutClock(p.firstTime)||board?.races.get(1);
- const finalNo=board?.races.size?Math.max(...board.races.keys()):0;
- const end=payoutClock(p.lastTime)||(board?.ended&&finalNo>1?board.races.get(finalNo):'');
- const window=start&&end&&start!==end?'（1R〜最終R '+start+'〜'+end+'）':'';
- return dayLabel+' '+name+session+' '+p.race+'R'+window+'　'+p.combo+' '+p.kind+' '+Number(p.amount).toLocaleString('ja-JP')+'円';
+ return dayLabel+' '+name+session+' '+p.race+'R　'+p.combo+' '+p.kind+' '+Number(p.amount).toLocaleString('ja-JP')+'円';
 }
 function payoutItems(g,venues,date){
  let out=[];
