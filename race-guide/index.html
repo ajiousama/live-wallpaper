@@ -705,43 +705,19 @@ html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row
 html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row .venue-art canvas{
  width:100%;height:100%;object-fit:contain;transform:none;clip-path:none;
 }
-/* No.11: keep a capped regular tile size; compact only busy panels. */
-html.workplace-embedded #wall #national{
- --packed-tile-h:min(58px,6.2vh);
- --local-tile-h:min(66px,7.8vh);
+/* Keep the morning tile proportions. Reserve room for two session rows
+   even when only one is active; shrink only if a third row is needed. */
+html.workplace-embedded #wall #national :is(#boat-venues,#keirin-venues).packed-sessions:has(>.session-line:only-child){
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;
 }
-html.workplace-embedded #wall #national :is(#boat-venues,#keirin-venues).packed-sessions:not([data-count="0"]){
- grid-template-rows:none!important;
- grid-auto-rows:var(--packed-tile-h)!important;
- align-content:start;
-}
-html.workplace-embedded #wall #national :is(#boat-venues,#keirin-venues).packed-sessions:has(>.session-line:nth-child(3)){
- --packed-tile-h:min(54px,5.2vh);
-}
-html.workplace-embedded #wall #national :is(#boat-venues,#keirin-venues) .session-line>.session-chunk{
- grid-template-columns:subgrid!important;
- margin-inline:0!important;
-}
-html.workplace-embedded #wall #national :is(#boat-venues,#keirin-venues) .session-chunk>.venue{
- height:var(--packed-tile-h);max-height:var(--packed-tile-h);
-}
-html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row{
- grid-template-columns:repeat(5,minmax(0,1fr));
- grid-auto-rows:var(--local-tile-h);
- align-content:start;
-}
-html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row .venue-name{
- font-size:clamp(14px,1.65vw,21px);
-}
+/* Local racing uses the original side-by-side logo and name at normal size.
+   On a crowded day, reduce the row height and fit long names to their space. */
 html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row[data-dense="true"]{
- --local-tile-h:min(62px,7vh);
- grid-template-columns:repeat(6,minmax(0,1fr));
+ grid-template-rows:minmax(0,min(62px,7vh))!important;
+ align-content:start;
 }
 html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row[data-dense="true"] .venue-name{
- font-size:clamp(12px,1.45vw,20px);
-}
-html.workplace-embedded #wall #national #auto-venues.venues[id]>.venue{
- height:34px;
+ font-size:clamp(11px,calc((100cqi - 20px) / var(--venue-chars, 4)),20px);
 }
 /* International sales sit beside the compact JRA strip; local racing keeps its full row. */
 html.workplace-embedded #wall #national #horse-venues.venues[id]>.horse-international-top{
@@ -1086,16 +1062,12 @@ function packedRows(active,cap,separateMidnight=false){
   return row;
  });
 }
-function packedCapacity(g,active){
- const dense=g==='boat'?10:9;
- if(!workplaceEmbedded||g==='horse'||!active?.length)return dense;
- const regular=dense-1;
- const lines=packedPlan(active,regular,g==='keirin').length;
- return lines>2?dense:regular;
+function packedCapacity(g){
+ return g==='boat'?10:9;
 }
 
 function renderBands(g,active){
- if(g==='boat'||g==='keirin')return packedRows(active,packedCapacity(g,active),workplaceEmbedded&&g==='keirin');
+ if(g==='boat'||g==='keirin')return packedRows(active,packedCapacity(g),workplaceEmbedded&&g==='keirin');
  const bands=sessionBands(g,active).map(b=>bandPlan(g,b));
  if(!bands.length)return active.map(card);
  const rendered=bands.map(b=>{
@@ -1103,9 +1075,10 @@ function renderBands(g,active){
   band.style.setProperty('--band-color',b.color);
   band.dataset.band=b.key;
   if(b.key==='local'&&workplaceEmbedded){
-   // A few venues keep the regular size; reserve the smaller sixth slot only on busy days.
    cards.classList.add('local-full-row');
    cards.dataset.dense=String(b.venues.length>5);
+   cards.style.gridTemplateColumns='repeat('+Math.max(2,b.venues.length)+',minmax(0,1fr))';
+   cards.style.gridTemplateRows='minmax(0,1fr)';
    const ordered=[...b.venues].sort((a,b)=>['🌅','☀️','🌙','⭐'].indexOf(a.mode)-['🌅','☀️','🌙','⭐'].indexOf(b.mode));
    for(const v of ordered){const c=card(v);c.title=[v.name,v.mode,v.event].filter(Boolean).join('｜');cards.append(c)}
   }else if(b.key==='local'){
@@ -1115,7 +1088,7 @@ function renderBands(g,active){
    cards.style.gridTemplateRows='repeat('+Math.max(1,lines.length)+',minmax(0,1fr))';
    cards.append(...lines);
   }else{
-   cards.style.gridTemplateColumns=b.key==='overseas'?'minmax(0,210px)':'repeat('+(workplaceEmbedded?3:Math.max(3,b.cols))+',minmax(0,150px))';
+   cards.style.gridTemplateColumns=b.key==='overseas'?'minmax(0,210px)':'repeat('+Math.max(3,b.cols)+',minmax(0,150px))';
    cards.style.gridTemplateRows='repeat('+b.rows+',minmax(0,1fr))';
    cards.append(...b.venues.map(card));
   }
@@ -1134,7 +1107,7 @@ function renderBands(g,active){
 function fitVenuePanels(rows,now){
  const plans=groups.map(([g])=>{
   const active=rows.filter(v=>v.group===g&&!v.confirmed&&(v.end>now||v.pending)),n=active.length,bands=g==='horse'?sessionBands(g,active).map(b=>({...bandPlan(g,b),rows:b.key==='local'?(workplaceEmbedded?1:Math.max(1,packedPlan(b.venues,packedCapacity('horse')).length)):bandPlan(g,b).rows})):[],p=venuePlan(g,n),packed=g==='boat'||g==='keirin';
-  return {g,n,...p,bands,packed,rows:bands.length?bands.reduce((a,b)=>a+b.rows,0):packed?Math.max(1,packedPlan(active,packedCapacity(g,active),workplaceEmbedded&&g==='keirin').length):p.rows};
+  return {g,n,...p,bands,packed,rows:bands.length?bands.reduce((a,b)=>a+b.rows,0):packed?Math.max(1,packedPlan(active,packedCapacity(g),workplaceEmbedded&&g==='keirin').length):p.rows};
  });
  const board=el('national'),available=Math.max(0,board.clientHeight-34-24);
  const jraRows=p=>p.bands.filter(b=>b.key==='jra').reduce((sum,b)=>sum+b.rows,0);
