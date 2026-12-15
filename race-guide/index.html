@@ -665,6 +665,16 @@ html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordma
  min-width:0;min-height:0;font-size:clamp(9px,1vw,11px);letter-spacing:-.04em;
  white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
 }
+/* BOAT accents sit on the card and session marker, never on the artwork. */
+#wall #national #boat-venues .venue.boat-sg{
+ box-shadow:inset 0 0 0 2px #f5c45d;
+}
+#wall #national #boat-venues .boat-night>.wordmark-mode,
+#wall #national #boat-venues .boat-night .boat-night-mark{
+ background:#40377a;border-radius:5px;
+ box-shadow:inset 0 0 0 1px #a49bfa;
+}
+#wall #national #boat-venues .boat-night .boat-night-mark{padding:0 2px}
 /* Workplace local racing: full-width single row, logo and venue name side by side. */
 html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row{
  width:100%;justify-content:stretch;gap:5px;min-height:0;align-items:stretch;
@@ -820,14 +830,23 @@ function womenMeeting(v,text=''){
 }
 function decorateCard(n,v){
  const labels=meetingLabels(v);
- if(workplaceEmbedded&&v.group==='boat')labels.unshift(v.mode||'');
+ const boatNight=v.group==='boat'&&v.mode==='🌙';
+ if(v.group==='boat'){
+  n.classList.toggle('boat-sg',boatDisplayGrade(v.grade)==='SG');
+  n.classList.toggle('boat-night',boatNight);
+ }
+ if(workplaceEmbedded&&v.group==='boat'&&!boatNight)labels.unshift(v.mode||'');
  const heart=workplaceEmbedded&&(v.women===true||womenMeeting(v));
  if(workplaceEmbedded&&v.group==='keirin'){
   labels.unshift([v.mode, norm(v.name).replace(/競輪場$|競輪$/g,'')].filter(Boolean).join(' '));
  }
- if(labels.length||heart){
+ if(labels.length||heart||workplaceEmbedded&&boatNight){
   const meta=node('div','','meeting-meta');
   if(heart){const h=node('span','❤','women-heart');h.title=v.group==='keirin'?'ガールズケイリン':'レディース開催';meta.append(h)}
+  if(workplaceEmbedded&&boatNight){
+   const moon=node('span','🌙','boat-night-mark');moon.title='ナイター';meta.append(moon);
+   if(labels.length)meta.append(document.createTextNode(' · '));
+  }
   meta.append(document.createTextNode(labels.join(v.group==='keirin'?'　':' · ')));
   n.append(meta);n.classList.add('has-meeting-meta');
  }
