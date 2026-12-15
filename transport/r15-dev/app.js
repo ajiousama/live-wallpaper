@@ -4594,15 +4594,17 @@
     // under maintenance. Keep it separate from live positions and alerts.
     // https://timetable.jr-odekake.net/line-timetable/2469
     if(now.iso==='2026-12-16'){
-      const fallback=JR_DEC_NORTH_ARRIVAL_TIMES.slice(0,4)
-        .filter(([trainNum,arrival,,,trainClass])=>!valid.some(x=>x.side==='north'&&
-          (String(x.trainNum).toUpperCase()===trainNum||
+      // Both official directions were checked through 07:40 for this date.
+      // https://timetable.jr-odekake.net/line-timetable/2470
+      const fallback=[['north',JR_DEC_NORTH_ARRIVAL_TIMES],['south',JR_DEC_SOUTH_ARRIVAL_TIMES]]
+        .flatMap(([side,rows])=>rows.filter(([trainNum,arrival,,,trainClass])=>arrival<='07:40'&&
+          !valid.some(x=>x.side===side&&(String(x.trainNum).toUpperCase()===trainNum||
             (padTime(x.arrival)===arrival&&x.trainClass===trainClass))))
-        .map(([trainNum,arrival,origin,destination,trainClass,officialServiceName])=>({
-          trainNum,arrival,origin,destination,trainClass,officialServiceName,
-          side:'north',source:'official_timetable',terminating:true,
-          position:'',delayMinutes:0
-        }));
+          .map(([trainNum,arrival,origin,destination,trainClass,officialServiceName])=>({
+            trainNum,arrival,origin,destination,trainClass,officialServiceName,
+            side,source:'official_timetable',terminating:true,
+            position:'',delayMinutes:0
+          })));
       return valid.concat(fallback);
     }
     if(!['2026-12-09','2026-12-10'].includes(now.iso))return valid;
