@@ -705,16 +705,18 @@ html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row
 html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row .venue-art canvas{
  width:100%;height:100%;object-fit:contain;transform:none;clip-path:none;
 }
-/* No.11: reserve equal signboard slots instead of stretching the last
-   few venues. Viewport scaling is allowed; meeting counts never size tiles. */
+/* No.11: keep a capped regular tile size; compact only busy panels. */
 html.workplace-embedded #wall #national{
- --packed-tile-h:min(54px,5.2vh);
- --local-tile-h:min(62px,7vh);
+ --packed-tile-h:min(58px,6.2vh);
+ --local-tile-h:min(66px,7.8vh);
 }
 html.workplace-embedded #wall #national :is(#boat-venues,#keirin-venues).packed-sessions:not([data-count="0"]){
  grid-template-rows:none!important;
  grid-auto-rows:var(--packed-tile-h)!important;
  align-content:start;
+}
+html.workplace-embedded #wall #national :is(#boat-venues,#keirin-venues).packed-sessions:has(>.session-line:nth-child(3)){
+ --packed-tile-h:min(54px,5.2vh);
 }
 html.workplace-embedded #wall #national :is(#boat-venues,#keirin-venues) .session-line>.session-chunk{
  grid-template-columns:subgrid!important;
@@ -724,12 +726,19 @@ html.workplace-embedded #wall #national :is(#boat-venues,#keirin-venues) .sessio
  height:var(--packed-tile-h);max-height:var(--packed-tile-h);
 }
 html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row{
- grid-template-columns:repeat(6,minmax(0,1fr));
+ grid-template-columns:repeat(5,minmax(0,1fr));
  grid-auto-rows:var(--local-tile-h);
  align-content:start;
 }
 html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row .venue-name{
- font-size:clamp(12px,1.3vw,22px);
+ font-size:clamp(14px,1.65vw,21px);
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row[data-dense="true"]{
+ --local-tile-h:min(62px,7vh);
+ grid-template-columns:repeat(6,minmax(0,1fr));
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row[data-dense="true"] .venue-name{
+ font-size:clamp(12px,1.45vw,20px);
 }
 html.workplace-embedded #wall #national #auto-venues.venues[id]>.venue{
  height:34px;
@@ -1077,10 +1086,16 @@ function packedRows(active,cap,separateMidnight=false){
   return row;
  });
 }
-function packedCapacity(g){return g==='boat'?10:g==='keirin'?9:9}
+function packedCapacity(g,active){
+ const dense=g==='boat'?10:9;
+ if(!workplaceEmbedded||g==='horse'||!active?.length)return dense;
+ const regular=dense-1;
+ const lines=packedPlan(active,regular,g==='keirin').length;
+ return lines>2?dense:regular;
+}
 
 function renderBands(g,active){
- if(g==='boat'||g==='keirin')return packedRows(active,packedCapacity(g),workplaceEmbedded&&g==='keirin');
+ if(g==='boat'||g==='keirin')return packedRows(active,packedCapacity(g,active),workplaceEmbedded&&g==='keirin');
  const bands=sessionBands(g,active).map(b=>bandPlan(g,b));
  if(!bands.length)return active.map(card);
  const rendered=bands.map(b=>{
@@ -1088,8 +1103,9 @@ function renderBands(g,active){
   band.style.setProperty('--band-color',b.color);
   band.dataset.band=b.key;
   if(b.key==='local'&&workplaceEmbedded){
-   // Reserve six columns even when some venues have finished.
+   // A few venues keep the regular size; reserve the smaller sixth slot only on busy days.
    cards.classList.add('local-full-row');
+   cards.dataset.dense=String(b.venues.length>5);
    const ordered=[...b.venues].sort((a,b)=>['🌅','☀️','🌙','⭐'].indexOf(a.mode)-['🌅','☀️','🌙','⭐'].indexOf(b.mode));
    for(const v of ordered){const c=card(v);c.title=[v.name,v.mode,v.event].filter(Boolean).join('｜');cards.append(c)}
   }else if(b.key==='local'){
@@ -1118,7 +1134,7 @@ function renderBands(g,active){
 function fitVenuePanels(rows,now){
  const plans=groups.map(([g])=>{
   const active=rows.filter(v=>v.group===g&&!v.confirmed&&(v.end>now||v.pending)),n=active.length,bands=g==='horse'?sessionBands(g,active).map(b=>({...bandPlan(g,b),rows:b.key==='local'?(workplaceEmbedded?1:Math.max(1,packedPlan(b.venues,packedCapacity('horse')).length)):bandPlan(g,b).rows})):[],p=venuePlan(g,n),packed=g==='boat'||g==='keirin';
-  return {g,n,...p,bands,packed,rows:bands.length?bands.reduce((a,b)=>a+b.rows,0):packed?Math.max(1,packedPlan(active,packedCapacity(g),workplaceEmbedded&&g==='keirin').length):p.rows};
+  return {g,n,...p,bands,packed,rows:bands.length?bands.reduce((a,b)=>a+b.rows,0):packed?Math.max(1,packedPlan(active,packedCapacity(g,active),workplaceEmbedded&&g==='keirin').length):p.rows};
  });
  const board=el('national'),available=Math.max(0,board.clientHeight-34-24);
  const jraRows=p=>p.bands.filter(b=>b.key==='jra').reduce((sum,b)=>sum+b.rows,0);
