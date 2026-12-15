@@ -688,6 +688,18 @@ html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordma
  background:#ffdc84;color:#251804;border-radius:3px;font-weight:900;
 }
 #wall #national #boat-venues .boat-grand-prix .boat-night-mark{color:#fff}
+/* Blink only the night Grand Prix metadata band, with readable text at both levels. */
+html.workplace-embedded #wall #national #boat-venues.venues[id] .boat-grand-prix.boat-night>.meeting-meta{
+ background:#ffdc84;color:#251804;
+ animation:boat-grand-prix-meta-pulse 3.2s ease-in-out infinite;
+}
+@keyframes boat-grand-prix-meta-pulse{
+ 0%,100%{background-color:#c98c3b}
+ 46%,62%{background-color:#fff0bd}
+}
+@media (prefers-reduced-motion:reduce){
+ html.workplace-embedded #wall #national #boat-venues.venues[id] .boat-grand-prix.boat-night>.meeting-meta{animation:none}
+}
 /* BOAT accents sit on the card and session marker, never on the artwork. */
 #wall #national #boat-venues .venue.boat-sg{
  box-shadow:inset 0 0 0 2px #f5c45d;
