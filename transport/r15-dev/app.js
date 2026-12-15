@@ -4590,6 +4590,21 @@
     const valid=Array.isArray(liveRows)?liveRows.filter(x=>x?.source==='today_diagram'&&
       ['north','south'].includes(x.side)&&/^\d{1,5}[MD]$/i.test(String(x.trainNum||''))&&
       /^\d{1,2}:\d{2}$/.test(String(x.arrival||''))):[];
+    // Dated, verified morning timetable while the train-position service is
+    // under maintenance. Keep it separate from live positions and alerts.
+    // https://timetable.jr-odekake.net/line-timetable/2469
+    if(now.iso==='2026-12-16'){
+      const fallback=JR_DEC_NORTH_ARRIVAL_TIMES.slice(0,4)
+        .filter(([trainNum,arrival,,,trainClass])=>!valid.some(x=>x.side==='north'&&
+          (String(x.trainNum).toUpperCase()===trainNum||
+            (padTime(x.arrival)===arrival&&x.trainClass===trainClass))))
+        .map(([trainNum,arrival,origin,destination,trainClass,officialServiceName])=>({
+          trainNum,arrival,origin,destination,trainClass,officialServiceName,
+          side:'north',source:'official_timetable',terminating:true,
+          position:'',delayMinutes:0
+        }));
+      return valid.concat(fallback);
+    }
     if(!['2026-12-09','2026-12-10'].includes(now.iso))return valid;
     const partial=approachLive.ichitsubo?.partialArrivalFeed===true;
     const present=new Set(valid.map(x=>x.side));
