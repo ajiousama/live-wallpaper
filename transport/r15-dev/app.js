@@ -7696,11 +7696,28 @@
     const safeItems=items&&items.length?items:['案内を準備中です']; const now=japanNow(); const cls=currentTakeoverClass(key,now); const sig=`${cls}::${safeItems.join('||')}`;
     if(tickerSignature[key]===sig)return; tickerSignature[key]=sig; const el=$(id); el.className=`note${cls?' '+cls:''}`; el.innerHTML=tickerHtml(safeItems);
   }
+  // JR Shikoku's published train-position maintenance windows; not train cancellations.
+  // https://train.jr-shikoku.co.jp/
+  function jrPositionMaintenanceTicker(now,positionFresh) {
+    const planned=(now.iso==='2026-12-15'&&now.minutes>=20*60)||
+      (now.iso==='2026-12-16'&&now.minutes<6*60);
+    const routine=now.minutes>=90&&now.minutes<390&&!positionFresh;
+    if(!planned&&!routine)return '';
+    const label=planned?'JR列車位置サービス メンテ中（6:00まで）':
+      'JR列車位置サービス 通常メンテ時間帯（6:30まで）';
+    return '<span class="jr-position-maintenance" style="color:#ff6868;font-weight:900">'+label+'</span>';
+  }
   function updateNotes() {
     const now=japanNow();
     const official=document.documentElement.classList.contains('company-pc')?officialJRItems():[];
     const replacementBus=[...jrDecIchitsuboConnections(now),...jrDecReplacementBusItems(now)];
-    updatePersistentTicker('rail-note','rail',[...replacementBus,...(official.length?[...official,'発車時刻は所定ダイヤ・実際の運行はJR公式をご確認ください']:railTickerItems(now))]);
+    const maintenance=jrPositionMaintenanceTicker(now,jrPositionFeedFresh());
+    const railItems=official.length?
+      [...official,'発車時刻は所定ダイヤ・実際の運行はJR公式をご確認ください']:railTickerItems(now);
+    updatePersistentTicker('rail-note','rail',[
+      ...(maintenance?[maintenance]:[]),...replacementBus,
+      ...railItems.filter(item=>!maintenance||item!=='JR列車位置情報を確認中')
+    ]);
     renderAirportBottomInfo(now);
     updatePersistentTicker('bus-note','bus',busTickerItems(now));
     updatePersistentTicker('port-note','port',ferryTickerItems(now));
