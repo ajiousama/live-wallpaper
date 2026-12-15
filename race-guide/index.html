@@ -672,7 +672,8 @@ html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordma
 #wall #national .venue>.meeting-meta.meeting-meta-overflow{
  text-align:left;text-overflow:clip!important;
 }
-#wall #national .meeting-meta-overflow>.meeting-meta-track{
+#wall #national .meeting-meta-overflow>.meeting-meta-track,
+#wall #national .meeting-meta-nudge>.meeting-meta-track{
  animation:meeting-meta-pan var(--meeting-meta-duration,3s) linear infinite alternate;
 }
 @keyframes meeting-meta-pan{
@@ -683,7 +684,8 @@ html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordma
  #wall #national .venue>.meeting-meta.meeting-meta-overflow{
   overflow-x:auto;scrollbar-width:none;
  }
- #wall #national .meeting-meta-overflow>.meeting-meta-track{animation:none}
+ #wall #national .meeting-meta-overflow>.meeting-meta-track,
+ #wall #national .meeting-meta-nudge>.meeting-meta-track{animation:none}
 }
 /* Major meeting accent uses a painted outline: no width, height or logo changes. */
 #wall #national .venue.major-meeting{
@@ -989,19 +991,23 @@ function scheduleMeetingMetaSizing(){
   meetingMetaFrame=0;
   const measurements=[...document.querySelectorAll('#national .meeting-meta')].map(meta=>{
    const width=meta.clientWidth;
-   return [meta,width?meta.firstElementChild.offsetWidth-width:0];
+   return [meta,width?meta.firstElementChild.offsetWidth-width:0,width];
   });
-  for(const [meta,overflow] of measurements){
-   meta.classList.toggle('meeting-meta-overflow',overflow>0);
-   if(overflow>0){
-    meta.style.setProperty('--meeting-meta-shift',-overflow+'px');
-    meta.style.setProperty('--meeting-meta-duration',Math.max(2.8,2+overflow/12)+'s');
-    meta.tabIndex=0;
+  for(const [meta,overflow,width] of measurements){
+   const clipped=overflow>0;
+   const nudge=width>0&&!clipped&&meta.dataset.gentlePan==='true';
+   meta.classList.toggle('meeting-meta-overflow',clipped);
+   meta.classList.toggle('meeting-meta-nudge',nudge);
+   if(clipped||nudge){
+    const shift=clipped?overflow:Math.max(6,Math.min(10,Math.floor(-overflow/2)));
+    meta.style.setProperty('--meeting-meta-shift',-shift+'px');
+    meta.style.setProperty('--meeting-meta-duration',Math.max(2.8,2+shift/12)+'s');
    }else{
     meta.style.removeProperty('--meeting-meta-shift');
     meta.style.removeProperty('--meeting-meta-duration');
-    meta.removeAttribute('tabindex');
    }
+   if(clipped)meta.tabIndex=0;
+   else meta.removeAttribute('tabindex');
   }
  });
 }
@@ -1039,6 +1045,7 @@ function decorateCard(n,v){
    if(labels.length)track.append(document.createTextNode(' · '));
   }
   track.append(document.createTextNode(labels.join(v.group==='keirin'?'　':' · ')));
+  if(v.group==='keirin'&&['小田原','松戸'].includes(norm(v.name).replace(/競輪場$|競輪$/g,'')))meta.dataset.gentlePan='true';
   meta.title=track.textContent;
   meta.append(track);
   n.append(meta);n.classList.add('has-meeting-meta');
