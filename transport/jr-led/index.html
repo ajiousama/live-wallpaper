@@ -123,6 +123,7 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
 .next-express-time{color:#f5f5f5}
 .next-express-destination{color:#ffeb31}
 .next-express-service{color:#64d9ff}
+.next-express-stops{color:#b4ff9f;padding-left:12px}
 .ticker{top:45px;display:block;isolation:isolate}
 /* Departure middle row scrolls. Arrival middle row is a FIXED current-position
    station display; only the observed station blinks. No route-intro marquee. */
@@ -257,6 +258,46 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
     var next=['09:10','10:30','11:30','12:30','13:30'].find(function(t){return timeNumber(t)>=n.minutes;});
     return '内子経由は一部運休　'+(next?'代行バス 松山 '+next+'発 八幡浜行':'松山発の代行バスは終了');
   }
+  // Dated JR timetable stops for today's early trains if the live diagram is unavailable.
+  // https://timetable.jr-odekake.net/line-timetable/2469
+  // https://timetable.jr-odekake.net/line-timetable/2470
+  var uMorningStops='伊予市 内子 伊予大洲 八幡浜 卯之町 伊予吉田 宇和島'.split(' ');
+  var n6Stops='伊予北条 今治 壬生川 伊予西条 新居浜 伊予三島 川之江 観音寺 高瀬 詫間 多度津 丸亀 宇多津'.split(' ');
+  var n8Stops=n6Stops.filter(function(station){return station!=='高瀬';});
+  var expressDec16Stops={
+    '1051D':['05:48','宇和島',uMorningStops],
+    '1053D':['06:49','宇和島',uMorningStops],
+    '6M':['06:13','岡山',n6Stops.concat(['児島','岡山'])],
+    '1006M':['06:13','高松',n6Stops.concat(['坂出','高松'])],
+    '8M':['07:20','岡山',n8Stops.concat(['児島','岡山'])],
+    '1008M':['07:20','高松',n8Stops.concat(['坂出','高松'])]
+  };
+  function expressStopText(row,n){
+    var parts=portions(row);
+    var routes=parts.map(function(p){
+      var exact=exactRoute(row,p.destination,p.num,n);
+      var cached=expressDec16Stops[p.num];
+      var scheduled=!exact&&n.iso==='2026-12-16'&&cached&&
+        cached[0]===row.time&&cached[1]===p.destination;
+      var names=exact?exact.stops.filter(function(st){return !/^(pass|passage|through)$/.test(st.event);})
+        .map(function(st){return String(st.station||'').trim().replace(/駅$/,'');}):
+        scheduled?cached[2]:[];
+      return {destination:p.destination,scheduled:!!scheduled,
+        stops:Array.from(new Set(names.filter(function(st){return st&&st!=='松山';})))};
+    }).filter(function(x){return x.stops.length;});
+    if(!routes.length)return '';
+    var label='停車駅'+(routes.some(function(x){return x.scheduled;})?'（所定）':'')+'：';
+    if(routes.length===1){
+      return label+(parts.length>1?routes[0].destination+'行 ':'')+routes[0].stops.join(' → ');
+    }
+    var prefix=0;
+    while(routes.every(function(x){return prefix<x.stops.length&&x.stops[prefix]===routes[0].stops[prefix];}))prefix++;
+    var common=routes[0].stops.slice(0,prefix).join(' → ');
+    var branches=routes.filter(function(x){return x.stops.length>prefix;}).map(function(x){
+      return x.destination+'行 '+x.stops.slice(prefix).join(' → ');
+    });
+    return label+[common].concat(branches).filter(Boolean).join(' ／ ');
+  }
   function updateExpressNotice(){
     var row=expressNoticeRow;
     var work=expressWorkNotice;
@@ -267,7 +308,9 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
     if(phase<12000||phase>=48000){expressNoticeBox.hidden=true;return;}
     // Only the third-line express supplies the announcement. Keep the same
     // Japanese text across the display's ordinary language switching.
-    var key=work||[direction,row.id,row.time,row.dest,row.service,row.info].join('|');
+    // Recalculate as the day diagram becomes available; keep the scrolling phase.
+    var stopText=work?'':expressStopText(row,jst());
+    var key=work||[direction,row.id,row.time,row.dest,row.service,row.info,stopText].join('|');
     if(key!==expressNoticeKey){
       expressNoticeKey=key;
       if(work)expressNoticeTrack.replaceChildren(el('span','next-express-title',work));
@@ -279,12 +322,14 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
           el('span','next-express-destination','（'+String(row.dest).replace(/行$/,'')+'行）は、'),
           el('span','next-express-service',name+'です。')
         );
+        if(stopText)expressNoticeTrack.appendChild(el('span','next-express-stops',stopText));
       }
     }
     expressNoticeBox.hidden=false;
     var width=expressNoticeTrack.scrollWidth||Math.max(120,expressNoticeTrack.textContent.length*12);
     var elapsed=(phase-12000)/1000;
-    var x=256-elapsed*38; // 38 original LED pixels per second
+    var speed=Math.max(38,(256+width)/35.5);
+    var x=256-elapsed*speed; // complete one sweep within the existing 36-second slot
     if(x<=-width){expressNoticeBox.hidden=true;return;}
     expressNoticeTrack.style.transform='translate3d('+x.toFixed(1)+'px,0,0)';
   }
