@@ -705,6 +705,35 @@ html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row
 html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row .venue-art canvas{
  width:100%;height:100%;object-fit:contain;transform:none;clip-path:none;
 }
+/* No.11: reserve equal signboard slots instead of stretching the last
+   few venues. Viewport scaling is allowed; meeting counts never size tiles. */
+html.workplace-embedded #wall #national{
+ --packed-tile-h:min(54px,5.2vh);
+ --local-tile-h:min(62px,7vh);
+}
+html.workplace-embedded #wall #national :is(#boat-venues,#keirin-venues).packed-sessions:not([data-count="0"]){
+ grid-template-rows:none!important;
+ grid-auto-rows:var(--packed-tile-h)!important;
+ align-content:start;
+}
+html.workplace-embedded #wall #national :is(#boat-venues,#keirin-venues) .session-line>.session-chunk{
+ grid-template-columns:subgrid!important;
+ margin-inline:0!important;
+}
+html.workplace-embedded #wall #national :is(#boat-venues,#keirin-venues) .session-chunk>.venue{
+ height:var(--packed-tile-h);max-height:var(--packed-tile-h);
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row{
+ grid-template-columns:repeat(6,minmax(0,1fr));
+ grid-auto-rows:var(--local-tile-h);
+ align-content:start;
+}
+html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row .venue-name{
+ font-size:clamp(12px,1.3vw,22px);
+}
+html.workplace-embedded #wall #national #auto-venues.venues[id]>.venue{
+ height:34px;
+}
 /* International sales sit beside the compact JRA strip; local racing keeps its full row. */
 html.workplace-embedded #wall #national #horse-venues.venues[id]>.horse-international-top{
  display:grid;grid-template-columns:minmax(0,545px) minmax(0,290px);gap:18px;min-width:0;min-height:0;align-items:stretch;justify-content:start;
@@ -1059,10 +1088,8 @@ function renderBands(g,active){
   band.style.setProperty('--band-color',b.color);
   band.dataset.band=b.key;
   if(b.key==='local'&&workplaceEmbedded){
-   // Use one equal-width track per actual venue, not nine reserved slots.
+   // Reserve six columns even when some venues have finished.
    cards.classList.add('local-full-row');
-   cards.style.gridTemplateColumns='repeat('+Math.max(1,b.venues.length)+',minmax(0,1fr))';
-   cards.style.gridTemplateRows='minmax(0,1fr)';
    const ordered=[...b.venues].sort((a,b)=>['🌅','☀️','🌙','⭐'].indexOf(a.mode)-['🌅','☀️','🌙','⭐'].indexOf(b.mode));
    for(const v of ordered){const c=card(v);c.title=[v.name,v.mode,v.event].filter(Boolean).join('｜');cards.append(c)}
   }else if(b.key==='local'){
@@ -1072,7 +1099,7 @@ function renderBands(g,active){
    cards.style.gridTemplateRows='repeat('+Math.max(1,lines.length)+',minmax(0,1fr))';
    cards.append(...lines);
   }else{
-   cards.style.gridTemplateColumns=b.key==='overseas'?'minmax(0,210px)':'repeat('+Math.max(3,b.cols)+',minmax(0,150px))';
+   cards.style.gridTemplateColumns=b.key==='overseas'?'minmax(0,210px)':'repeat('+(workplaceEmbedded?3:Math.max(3,b.cols))+',minmax(0,150px))';
    cards.style.gridTemplateRows='repeat('+b.rows+',minmax(0,1fr))';
    cards.append(...b.venues.map(card));
   }
