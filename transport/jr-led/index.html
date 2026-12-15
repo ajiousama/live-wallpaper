@@ -187,12 +187,12 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
  <header class="heading"><div class="direction" id="direction">八幡浜・宇和島方面 発車時刻</div></header>
  <section class="rows" id="rows" aria-live="off">
    <article class="train empty"><span class="kind"></span><span class="service">列車情報取得中</span></article>
-   <article class="train empty"><span class="kind"></span><span class="service">運行図を確認中</span></article>
+   <article class="train empty"><span class="kind"></span><span class="service"></span></article>
  </section>
  <div class="next-express-notice" id="next-express-notice" hidden aria-label="次の特急列車案内">
    <div class="next-express-track" id="next-express-track"></div>
  </div>
- <div class="ticker"><div class="ticker-label" id="ticker-label">停車駅</div><div class="ticker-window" id="ticker-window"><div class="ticker-track" id="ticker-track">停車駅・接続を確認しています</div></div></div>
+ <div class="ticker"><div class="ticker-label" id="ticker-label">停車駅</div><div class="ticker-window" id="ticker-window"><div class="ticker-track" id="ticker-track"></div></div></div>
  <div class="arrival-position-bar" id="arrival-position-bar" hidden aria-label="到着列車の現在位置"></div>
  <div class="arrival-alert" id="arrival-alert" hidden><div class="arrival-alert-track" id="arrival-alert-track"></div></div>
  <span class="clock" id="clock" hidden></span>
@@ -486,8 +486,7 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
     return parts;
   }
   function ledArrivalTickerItems(rows,n){
-    if(!rows.length)return [{key:'arrivals-none',segments:[{type:'note',
-      text:'当日運行図の到着情報を確認しています'}]}];
+    if(!rows.length)return [];
     return rows.slice(0,2).map(function(row){
       var origin=row.arrivalOrigin||'出発駅未確認';
       var seg=[];
@@ -783,10 +782,8 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
       // full-width rail ticker. Never inject it into this 256px route ribbon.
       var via=ledRouteVia(row);
       if(via)addPart(segments,'note',via);
-      if(!route){
-        addPart(segments,'note','当日運行図の停車駅・時刻・接続を確認中');
-        return;
-      }
+      // Keep the published departure, but don't scroll an unverified route placeholder.
+      if(!route)return;
       var calls=route.stops.map(function(s){
         var event=s.event==='arrival'?'着':s.event==='departure'?'発':'時刻';
         return s.station+' '+s.time+event;
