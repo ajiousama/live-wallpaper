@@ -712,15 +712,15 @@ html.workplace-embedded #wall #national :is(#boat-venues,#keirin-venues).packed-
 }
 /* Keep ordinary local meeting cards readable without stretching across the band. */
 html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row{
- grid-template-rows:minmax(0,min(78px,10.2vh));align-content:start;justify-content:start;
+ grid-template-rows:minmax(0,min(60px,8vh));align-content:start;justify-content:start;
 }
 html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row .venue-name{
- font-size:clamp(12px,calc((100cqi - 20px) / var(--venue-chars, 4)),24px);
+ font-size:clamp(12px,calc((100cqi - 20px) / var(--venue-chars, 4)),22px);
 }
 /* Local racing uses the original side-by-side logo and name at normal size.
    On a crowded day, reduce the row height and fit long names to their space. */
 html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row[data-dense="true"]{
- grid-template-rows:minmax(0,min(62px,7vh))!important;
+ grid-template-rows:minmax(0,min(54px,7vh))!important;
  align-content:start;
 }
 html.workplace-embedded #wall #national #horse-venues.venues[id] .local-full-row[data-dense="true"] .venue-name{
@@ -1084,7 +1084,7 @@ function renderBands(g,active){
   if(b.key==='local'&&workplaceEmbedded){
    cards.classList.add('local-full-row');
    cards.dataset.dense=String(b.venues.length>5);
-   cards.style.gridTemplateColumns='repeat('+Math.max(4,b.venues.length)+',minmax(0,320px))';
+   cards.style.gridTemplateColumns='repeat('+Math.max(5,b.venues.length)+',minmax(0,230px))';
    const ordered=[...b.venues].sort((a,b)=>['🌅','☀️','🌙','⭐'].indexOf(a.mode)-['🌅','☀️','🌙','⭐'].indexOf(b.mode));
    for(const v of ordered){const c=card(v);c.title=[v.name,v.mode,v.event].filter(Boolean).join('｜');cards.append(c)}
   }else if(b.key==='local'){
