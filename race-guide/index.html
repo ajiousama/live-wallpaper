@@ -673,9 +673,6 @@ html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordma
 #wall #national .venue>.meeting-meta.meeting-meta-full-scroll{
  text-align:left;text-overflow:clip!important;
 }
-#wall #national .meeting-meta-overflow>.meeting-meta-track{
- animation:meeting-meta-pan var(--meeting-meta-duration,3s) linear infinite alternate;
-}
 #wall #national .meeting-meta-full-scroll>.meeting-meta-track{
  animation:meeting-meta-marquee var(--meeting-meta-duration,7s) linear infinite;
 }
@@ -683,16 +680,11 @@ html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordma
  from{transform:translateX(var(--meeting-meta-start,0px))}
  to{transform:translateX(-100%)}
 }
-@keyframes meeting-meta-pan{
- 0%,24%{transform:translateX(0)}
- 76%,100%{transform:translateX(var(--meeting-meta-shift,0px))}
-}
 @media (prefers-reduced-motion:reduce){
  #wall #national .venue>.meeting-meta.meeting-meta-overflow{
   overflow-x:auto;scrollbar-width:none;
  }
  #wall #national .venue>.meeting-meta.meeting-meta-full-scroll:not(.meeting-meta-overflow){text-align:center}
- #wall #national .meeting-meta-overflow>.meeting-meta-track,
  #wall #national .meeting-meta-full-scroll>.meeting-meta-track{animation:none}
 }
 /* Major meeting accent uses a painted outline: no width, height or logo changes. */
@@ -1003,7 +995,7 @@ function scheduleMeetingMetaSizing(){
   });
   for(const [meta,overflow,width] of measurements){
    const clipped=overflow>0;
-   const full=width>0&&meta.dataset.fullScroll==='true';
+   const full=width>0&&(clipped||meta.dataset.fullScroll==='true');
    meta.classList.toggle('meeting-meta-overflow',clipped);
    meta.classList.toggle('meeting-meta-full-scroll',full);
    if(full){
@@ -1011,13 +1003,7 @@ function scheduleMeetingMetaSizing(){
     meta.style.setProperty('--meeting-meta-duration',Math.max(4,(width*2+overflow)/34)+'s');
    }else{
     meta.style.removeProperty('--meeting-meta-start');
-    if(clipped){
-     meta.style.setProperty('--meeting-meta-shift',-overflow+'px');
-     meta.style.setProperty('--meeting-meta-duration',Math.max(2.8,2+overflow/12)+'s');
-    }else{
-     meta.style.removeProperty('--meeting-meta-shift');
-     meta.style.removeProperty('--meeting-meta-duration');
-    }
+    meta.style.removeProperty('--meeting-meta-duration');
    }
    if(clipped)meta.tabIndex=0;
    else meta.removeAttribute('tabindex');
