@@ -1239,6 +1239,55 @@ function renderMatsuyama(rows,facilities,now){
 }
 // BOAT Auto publishes guides.xml independently of the slower three-day guide.
 let latestBoatGuide=null, latestBoatGuideDate='';
+let boatCardMeta={date:'',venues:new Map()}, boatMetaBusy=false, boatMetaRetryAt=0;
+function parseBoatCardMeta(payload,date){
+ const venues=new Map();
+ for(const [code,stadium] of Object.entries(payload?.programs?.stadiums||{})){
+  const slug=boatIds[Number(code)];
+  if(!slug)continue;
+  const races=Object.values(stadium?.races||{}).filter(r=>String(r?.date||'').replace(/-/g,'')===date&&Number(r.stadium_number)===Number(code));
+  const first=races.find(r=>Number(r.race_number)===1);
+  if(!first)continue;
+  const day=String(first.day_number_source||'').normalize('NFKC').trim();
+  const rawGrade=String(first.grade_number_source||'').normalize('NFKC').trim().toUpperCase();
+  const grade=rawGrade.match(/^(SG|PG1|G[123])[A-Z]?$/)?.[1]||'';
+  const stage=/^(初日|最終日|\d+日目)$/.test(day)?day:'';
+  const names=new Map(races.filter(r=>r.subtitle).map(r=>[Number(r.race_number),String(r.subtitle)]));
+  venues.set('boat.'+slug,{grade,day:stage,event:String(first.title||''),names});
+ }
+ return venues;
+}
+async function refreshBoatCardMeta(date){
+ if(boatMetaBusy||Date.now()<boatMetaRetryAt&&boatCardMeta.date===date)return;
+ boatMetaBusy=true;
+ if(boatCardMeta.date!==date)boatCardMeta={date,venues:new Map()};
+ try{
+  // Same dated programme source as BOAT Auto's fallback. Keep only display
+  // metadata, never replace verified start times or any settlement data.
+  const url='https://boatraceopenapi.github.io/api/v1/'+date.slice(0,4)+'/'+date+'.json';
+  const res=await fetch(url,{signal:AbortSignal.timeout(8000)});
+  if(!res.ok)throw Error(res.status);
+  const venues=parseBoatCardMeta(await res.json(),date);
+  if(!venues.size)throw Error('no matching BOAT card date');
+  if(day(new Date())!==date)return;
+  boatCardMeta={date,venues};
+  boatMetaRetryAt=Date.now()+60*60000;
+ }catch(e){boatMetaRetryAt=Date.now()+5*60000;}
+ finally{boatMetaBusy=false;}
+}
+function applyBoatCardMeta(rows,today){
+ if(boatCardMeta.date!==today)return;
+ for(const v of rows){
+  if(v.group!=='boat')continue;
+  const meta=boatCardMeta.venues.get(v.id);
+  if(!meta)continue;
+  v.grade=meta.grade||v.grade||'';
+  v.meetingDay=meta.day||v.meetingDay||'';
+  v.event=meta.event||v.event||'';
+  for(const r of v.races){if(meta.names.has(Number(r.no)))r.raceName=meta.names.get(Number(r.no));}
+ }
+}
+
 const hasBoatId=id=>String(id||'').startsWith('boat.');
 function boatGuideForDate(xml,date){
  if(!xml)return null;
@@ -1272,7 +1321,7 @@ function appendCurrentBoatGuide(doc,guide,date){
   if(hasBoatId(p.getAttribute('channel'))&&(p.getAttribute('start')||'').startsWith(date))root.append(doc.importNode(p,true));
  }
 }
-async function refresh(){if(busy)return;busy=true;try{let date=day(new Date());const read=(p,signal)=>fetch(base+p+'?t='+Date.now(),{cache:'no-store',signal}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()});let [xml,pl,boatXml]=await Promise.all([read('ganble/epg.xml'),read('ganble/public_sports.m3u'),read('guides.xml',AbortSignal.timeout(6000)).catch(()=>null)]);let doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw Error('XML');const fresh=boatGuideForDate(boatXml,date);if(fresh){latestBoatGuide=fresh;latestBoatGuideDate=date;}if(latestBoatGuideDate===date)appendCurrentBoatGuide(doc,latestBoatGuide,date);let logos=new Map;for(let line of pl.split(/\r?\n/)){if(!line.startsWith('#EXTINF'))continue;let id=line.match(/tvg-id="([^"]+)"/)?.[1],logo=line.match(/tvg-logo="([^"]+)"/)?.[1];if(id&&logo&&logo.startsWith('https://'))logos.set(id,logo)}let map=new Map;for(let c of doc.querySelectorAll('channel')){let id=c.getAttribute('id'),g=type(id);if(!g||id.startsWith('jra.')||id.endsWith('.lq'))continue;let name=c.querySelector('display-name')?.textContent||id;name=g==='boat'?boatVenueName(id,name):norm(name);let logo=logos.get(id)||c.querySelector('icon')?.getAttribute('src')||(!id.startsWith('jra.')?base+'logos/public_sports/venues/'+id.replace('.','_')+(id.startsWith('boat.')?'.png':'.svg'):'');map.set(id,{id,group:g,name,logo,races:[],end:0,mode:'',start:Infinity})}
+async function refresh(){if(busy)return;busy=true;try{let date=day(new Date());void refreshBoatCardMeta(date);const read=(p,signal)=>fetch(base+p+'?t='+Date.now(),{cache:'no-store',signal}).then(r=>{if(!r.ok)throw Error(r.status);return r.text()});let [xml,pl,boatXml]=await Promise.all([read('ganble/epg.xml'),read('ganble/public_sports.m3u'),read('guides.xml',AbortSignal.timeout(6000)).catch(()=>null)]);let doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw Error('XML');const fresh=boatGuideForDate(boatXml,date);if(fresh){latestBoatGuide=fresh;latestBoatGuideDate=date;}if(latestBoatGuideDate===date)appendCurrentBoatGuide(doc,latestBoatGuide,date);let logos=new Map;for(let line of pl.split(/\r?\n/)){if(!line.startsWith('#EXTINF'))continue;let id=line.match(/tvg-id="([^"]+)"/)?.[1],logo=line.match(/tvg-logo="([^"]+)"/)?.[1];if(id&&logo&&logo.startsWith('https://'))logos.set(id,logo)}let map=new Map;for(let c of doc.querySelectorAll('channel')){let id=c.getAttribute('id'),g=type(id);if(!g||id.startsWith('jra.')||id.endsWith('.lq'))continue;let name=c.querySelector('display-name')?.textContent||id;name=g==='boat'?boatVenueName(id,name):norm(name);let logo=logos.get(id)||c.querySelector('icon')?.getAttribute('src')||(!id.startsWith('jra.')?base+'logos/public_sports/venues/'+id.replace('.','_')+(id.startsWith('boat.')?'.png':'.svg'):'');map.set(id,{id,group:g,name,logo,races:[],end:0,mode:'',start:Infinity})}
 const payoutSchedules=new Map;
 for(const p of doc.querySelectorAll('programme')){
  const v=map.get(p.getAttribute('channel'));
@@ -1331,12 +1380,13 @@ function overseasRows(today, payload){
  if(!races.length)return [];
  return [{id:'overseas.jra',group:'horse',name:today==='20261213'?'香港':'海外競馬',event:today==='20261213'?'香港国際競走':'JRA海外発売',location:today==='20261213'?'香港・シャティン競馬場':'',mode:'☀️',grade:'GⅠ',races,start:Math.min(...races.map(r=>r.at)),end:Math.max(...races.map(r=>r.at))+15*60000}];
 }
-function combined(today){let rows=(data?.date===today?data.rows:[]).map(v=>({...v,races:v.races.map(r=>({...r}))}));rows.push(...overseasRows(today,resultData?.date?.replace(/-/g,'')===today?resultData:null));if(resultData?.date?.replace(/-/g,'')!==today)return rows;
+function combined(today){let rows=(data?.date===today?data.rows:[]).map(v=>({...v,races:v.races.map(r=>({...r}))}));rows.push(...overseasRows(today,resultData?.date?.replace(/-/g,'')===today?resultData:null));if(resultData?.date?.replace(/-/g,'')!==today){applyBoatCardMeta(rows,today);return rows;}
 for(let [g,venues] of resultGroups(resultData))for(let x of venues){let id=x.channel||(g==='boat'&&boatIds[Number(x.code)]?'boat.'+boatIds[Number(x.code)]:'');let name=g==='boat'?boatVenueName(id,x.venue||x.name):norm(x.venue||x.name);let v=rows.find(r=>r.id===id&&id||r.group===g&&norm(r.name)===name&&r.id.startsWith('jra.')===id.startsWith('jra.'));if(!v){v={id:id||({horse:'chihou.',keirin:'keirin.',auto:'auto.',boat:'boat.'}[g])+name,group:g,name,logo:id?base+'logos/public_sports/venues/'+id.replace('.','_')+(g==='boat'?'.png':'.svg'):'',mode:mode(x.type||x.day_type||''),races:[],end:0,start:Infinity};rows.push(v)}v.grade=x.grade||v.grade||'';v.event=x.event_name||x.event_name_epg||v.event||'';const explicitDay=x.meeting_day??x.kaisai_day??x.day_number??x.day_label??x.day;const dayText=String(explicitDay??'').normalize('NFKC');const namedDay=dayText.match(/初日|最終日|\d+日目/);v.meetingDay=namedDay?.[0]||(/^\d{1,2}$/.test(dayText)?dayText+'日目':'')||String(x.event_name||'').match(/初日|最終日|\d+日目/)?.[0]||v.meetingDay||'';if(x.type||x.day_type)v.mode=mode(x.type||x.day_type);
 let rr=x.races||[], meta=x.race_meta||{};if(womenMeeting(v,[x.event_name,x.event_name_epg,...rr.map(r=>r.race_name||r.name||''),...Object.values(meta).map(r=>r.name||'')].filter(Boolean).join(' ')))v.women=true;for(let n of new Set([...Object.keys(meta),...rr.map(r=>String(r.race))])){let r=rr.find(z=>String(z.race)===n)||{},t=r.scheduled_time||meta[n]?.time||r.time;let old=v.races.find(z=>String(z.no)===n);let a=timeAt(today,t,v.mode),raceName=r.race_name||meta[n]?.name||r.name||'';if(old){if(raceName)old.raceName=raceName;if(r.status){old.finished=finished(r);old.cancelled=/^(中止|不成立|取り止め|取止め)$/.test(r.status);}if(Number.isFinite(a)){old.at=a;old.time=t;}continue}if(Number.isFinite(a))v.races.push({no:n,time:t,at:a,kind:g==='boat'?'締切':'発走',raceName,finished:finished(r),cancelled:/^(中止|不成立|取り止め|取止め)$/.test(r.status)});}
 if(g==='keirin'&&x.last_time){const saleEnd=timeAt(today,x.last_time,v.mode);if(Number.isFinite(saleEnd))v.verifiedLastRaceAt=saleEnd;}
 let count=Math.max(0,...v.races.map(r=>Number(r.no)||0));v.confirmed=x.last_confirmed===true||count>0&&(!v.id.startsWith('jra.')||count>=12)&&rr.length>=count&&rr.every(finished);v.pending=!v.confirmed&&rr.some(r=>!finished(r)&&timeAt(today,r.scheduled_time||r.time,v.mode)>Date.now()-15*60000);if(g==='auto'&&x.scheduled===true&&!v.confirmed)v.pending=true;v.end=Math.max(v.end,...v.races.map(r=>r.at));v.start=Math.min(v.start,...v.races.map(r=>r.at));}
 for(const v of rows){const valid=v.races.filter(r=>!r.cancelled);if(v.races.some(r=>r.cancelled)){v.end=Math.max(0,...valid.map(r=>r.at));v.confirmed=v.races.every(r=>r.finished);}}
+applyBoatCardMeta(rows,today);
 return rows.sort((a,b)=>['🌅','☀️','🌙','⭐'].indexOf(a.mode)-['🌅','☀️','🌙','⭐'].indexOf(b.mode)||a.start-b.start)}
 function money(v){if(typeof v==='number')return Number.isFinite(v)?v:0;if(typeof v!=='string')return 0;let s=v.normalize('NFKC').trim();return /^\d[\d,]*\s*円?$/.test(s)?Number(s.replace(/[,円\s]/g,'')):0}
 function payouts(r){let out=[];for(let [k,v] of Object.entries(r.payouts||{})){let entries=Array.isArray(v)?v:[v];for(let p of entries){let amount=money(typeof p==='object'&&p?p.payout??p.amount??p.yen:p);if(amount>=10000)out.push([k,amount])}}let t=money(r.trifecta||r.payout);if(t>=10000&&!out.some(z=>z[1]===t))out.push([r.trifecta?'3連単':'払戻',t]);return out}
