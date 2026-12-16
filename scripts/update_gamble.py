@@ -17,7 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "gamble" / "data.json"
 JST = ZoneInfo("Asia/Tokyo")
 EPG_URL = "https://raw.githubusercontent.com/ajiousama/himitsu/main/ganble/epg.xml"
-BOAT_TODAY_URL = "https://raw.githubusercontent.com/ajiousama/himitsu/main/ganble/boatrace_today.json"
+BOAT_STATUS_URL = "https://raw.githubusercontent.com/ajiousama/himitsu/main/today_boat_status.json"
+BOAT_CARD_URL = "https://boatraceopenapi.github.io/api/v1/{year}/{date}.json"
+BOAT_VENUE_NAMES = (
+    "", "桐生", "戸田", "江戸川", "平和島", "多摩川", "浜名湖", "蒲郡", "常滑", "津", "三国",
+    "びわこ", "住之江", "尼崎", "鳴門", "丸亀", "児島", "宮島", "徳山", "下関", "若松", "芦屋", "福岡", "唐津", "大村",
+)
 
 KEIRIN_CODES = {
     "函館":"11","青森":"12","いわき平":"13","弥彦":"21","前橋":"22","取手":"23","宇都宮":"24",
@@ -336,50 +341,84 @@ def fill_keirin_results(ymd: str, venues: list[dict], now_minutes: int):
         venue["display_name"] = venue["venue"]
     return venues
 
-def boat_targets_today():
-    try:
-        raw = json.loads(fetch(BOAT_TODAY_URL))
-    except Exception:
+def _boat_target(code, title, race_rows, mode=""):
+    code = clean(code).zfill(2)
+    if not re.fullmatch(r"\d{2}", code) or not 1 <= int(code) < len(BOAT_VENUE_NAMES):
+        return None
+    race_meta = {}
+    for number, time, name in race_rows:
+        number, time = clean(number), clean(time)
+        if not re.fullmatch(r"(?:[1-9]|1[0-2])", number) or not re.fullmatch(r"(?:[0-2]?\d):[0-5]\d", time):
+            return None
+        if number in race_meta:
+            return None
+        race_meta[number] = {"name":clean(name), "time":time}
+    if set(race_meta) != {str(n) for n in range(1,13)}:
+        return None
+    first, last = race_meta["1"]["time"], race_meta["12"]["time"]
+    if mode not in {"モーニング", "デイ", "ナイター", "ミッドナイト"}:
+        start, end = hhmm_minutes(first), hhmm_minutes(last, rollover=True)
+        mode = "ミッドナイト" if end >= 23 * 60 else "モーニング" if start < 10 * 60 else "ナイター" if end >= 18 * 60 else "デイ"
+    return {
+        "name": BOAT_VENUE_NAMES[int(code)], "code": code, "fallback_event": clean(title),
+        "last_time": last, "day_type": mode, "race_meta": race_meta,
+    }
+
+def _boat_targets_from_status(payload, date):
+    if payload.get("date") != date:
         return []
-    out = []
-    for label, info in raw.items():
-        if not isinstance(info, dict) or not info.get("held"):
+    targets = []
+    for v in payload.get("venues", {}).values():
+        if not isinstance(v, dict) or v.get("held") is not True:
             continue
-        m = re.match(r"(\d{2})\s+(.+)", str(label))
-        if not m:
+        target = _boat_target(v.get("jcd"), "", (
+            (r.get("race"), r.get("start"), r.get("name")) for r in v.get("races", [])
+        ), clean(v.get("mode_label")))
+        if target:
+            targets.append(target)
+    # An incomplete status snapshot should not hide verified meetings.
+    if len(targets) != payload.get("held_count") or len({v["code"] for v in targets}) != len(targets):
+        return []
+    return targets
+
+def _boat_targets_from_cards(payload, date):
+    targets = []
+    for code, stadium in payload.get("programs", {}).get("stadiums", {}).items():
+        matches = []
+        for r in stadium.get("races", {}).values():
+            if r.get("date") != date or clean(r.get("stadium_number")).zfill(2) != clean(code).zfill(2):
+                continue
+            tm = re.fullmatch(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}:[0-5]\d):[0-5]\d", clean(r.get("closed_at")))
+            if not tm or tm[1] != date:
+                continue
+            matches.append((r, tm[2]))
+        title = next((r.get("title") for r, _ in matches if clean(r.get("race_number")) == "1"), "")
+        target = _boat_target(code, title, (
+            (r.get("race_number"), time, r.get("subtitle")) for r, time in matches
+        ))
+        if target:
+            targets.append(target)
+    return targets
+
+def boat_targets_today(ymd):
+    date = datetime.strptime(ymd, "%Y%m%d").date().isoformat()
+    sources = (
+        ("当日BOAT状態", BOAT_STATUS_URL, _boat_targets_from_status),
+        ("日付指定の出走表", BOAT_CARD_URL.format(year=ymd[:4], date=ymd), _boat_targets_from_cards),
+    )
+    for label, url, parse_card in sources:
+        try:
+            targets = parse_card(json.loads(fetch(url)), date)
+        except (requests.RequestException, ValueError, AttributeError, TypeError) as exc:
+            print(f"[BOAT] {ymd} {label}: {type(exc).__name__}")
             continue
-        races = info.get("races") or []
-        first_time = clean(races[0].get("time","")) if races else ""
-        last_time = clean(races[-1].get("time","")) if races else ""
-        first_min = hhmm_minutes(first_time)
-        last_min = hhmm_minutes(last_time)
-        raw_type = clean(info.get("day_type",""))
-        if "ミッド" in raw_type or (last_min is not None and last_min >= 23 * 60):
-            day_type = "ミッドナイト"
-        elif first_min is not None and first_min < 10 * 60:
-            day_type = "モーニング"
-        elif last_min is not None and last_min >= 18 * 60:
-            day_type = "ナイター"
-        else:
-            day_type = "デイ"
-        race_meta = {
-            str(int(r.get("rno"))): {
-                "name":clean(r.get("race_name","")),
-                "time":clean(r.get("time","")),
-            }
-            for r in races if r.get("rno") is not None
-        }
-        out.append({
-            "name":m.group(2).strip(),
-            "code":m.group(1),
-            "fallback_event":"",
-            "last_time":last_time,
-            "day_type":day_type,
-            "race_meta":race_meta,
-        })
-    boat_phase_order = {"モーニング":0,"デイ":1,"ナイター":2,"ミッドナイト":3}
-    out.sort(key=lambda x:(boat_phase_order.get(x.get("day_type",""),99), int(x["code"])))
-    return out
+        if targets:
+            print(f"[BOAT] {ymd} {label}: {len(targets)}場")
+            phase_order = {"モーニング":0, "デイ":1, "ナイター":2, "ミッドナイト":3}
+            return sorted(targets, key=lambda x: (phase_order[x["day_type"]], int(x["code"])))
+        print(f"[BOAT] {ymd} {label}: 当日分なし")
+    # Do not silently turn a stale feed into today's entries.
+    return []
 
 def boat_event_name(soup: BeautifulSoup, fallback: str) -> str:
     for h in soup.find_all(["h1","h2","h3"]):
@@ -1148,7 +1187,7 @@ def main():
     phase_venues = fill_keirin_results(ymd, phase_venues, now_minutes) if phase_venues else []
 
     boats=[]
-    boat_targets = boat_targets_today()
+    boat_targets = boat_targets_today(ymd)
     official_cancelled = boat_cancellations(ymd)
     for target in boat_targets:
         target["cancelled_races"] = sorted(official_cancelled.get(str(target["code"]).zfill(2), set()))
