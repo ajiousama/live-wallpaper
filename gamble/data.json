@@ -1,8 +1,8 @@
 {
   "date": "2026-12-18",
   "date_label": "2026年12月18日",
-  "updated_at": "07:02:41",
-  "updated_at_iso": "2026-12-18T07:02:41.037534+09:00",
+  "updated_at": "08:56:11",
+  "updated_at_iso": "2026-12-18T08:56:11.474815+09:00",
   "jra_switch_time": "17:00",
   "keirin": {
     "phase": "本日開催 6場",
@@ -63,10 +63,53 @@
           {
             "race": 1,
             "time": "08:50",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
+            "status": "確定",
+            "order": [
+              5,
+              3,
+              2
+            ],
+            "payout": "330円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "3-5",
+                  "amount": "190円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "5>3",
+                  "amount": "200円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "2-3-5",
+                  "amount": "190円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "5>3>2",
+                  "amount": "330円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "3-5",
+                  "amount": "120円"
+                },
+                {
+                  "combo": "2-5",
+                  "amount": "140円"
+                },
+                {
+                  "combo": "2-3",
+                  "amount": "170円"
+                }
+              ]
+            },
             "winner": "",
             "origin": "",
             "race_name": "チャレンジ予選",
@@ -1293,13 +1336,18 @@
       "races": [
         {
           "race": 1,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            1,
+            6
+          ],
+          "payout": "1,640円",
+          "popularity": "6",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "08:35"
+          "scheduled_time": "08:35",
+          "winner": ""
         },
         {
           "race": 2,
@@ -1309,7 +1357,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "09:01"
+          "scheduled_time": "09:05"
         },
         {
           "race": 3,
@@ -1424,13 +1472,18 @@
       "races": [
         {
           "race": 1,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            6
+          ],
+          "payout": "1,330円",
+          "popularity": "6",
           "payouts": {},
-          "race_name": "サンライズV戦",
-          "scheduled_time": "08:43"
+          "race_name": "サンライズＶ戦",
+          "scheduled_time": "08:43",
+          "winner": ""
         },
         {
           "race": 2,
@@ -2994,7 +3047,7 @@
             "winner": "",
             "jockey": "",
             "trifecta": "",
-            "race_name": "Ｃ３三３歳以上",
+            "race_name": "有 Ｃ３三３歳以上",
             "course": "ダート1400m",
             "scheduled_time": "10:40",
             "status": "発走前"
