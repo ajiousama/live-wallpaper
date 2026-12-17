@@ -1,8 +1,8 @@
 {
   "date": "2026-12-18",
   "date_label": "2026年12月18日",
-  "updated_at": "01:20:39",
-  "updated_at_iso": "2026-12-18T01:20:39.569711+09:00",
+  "updated_at": "05:41:17",
+  "updated_at_iso": "2026-12-18T05:41:17.498780+09:00",
   "jra_switch_time": "17:00",
   "keirin": {
     "phase": "本日開催 6場",
@@ -12,27 +12,137 @@
         "channel": "keirin.matsuyama",
         "venue": "松山",
         "type": "モーニング",
-        "grade": "F2",
-        "epg_start": "202612181000",
-        "epg_stop": "202612181400",
-        "race_meta": {},
+        "grade": "",
+        "epg_start": "202612181037",
+        "epg_stop": "202612181058",
+        "race_meta": {
+          "1": {
+            "name": "チャレンジ予選",
+            "time": "08:50"
+          },
+          "2": {
+            "name": "チャレンジ予選",
+            "time": "09:10"
+          },
+          "3": {
+            "name": "チャレンジ予選",
+            "time": "09:31"
+          },
+          "4": {
+            "name": "チャレンジ予選",
+            "time": "09:52"
+          },
+          "5": {
+            "name": "チャレンジ予選",
+            "time": "10:13"
+          },
+          "6": {
+            "name": "チャレンジ予選",
+            "time": "10:34"
+          },
+          "7": {
+            "name": "チャレンジ予選",
+            "time": "10:55"
+          }
+        },
         "event_name_epg": "",
+        "code": "75",
         "race_ids": [
-          "202612187501"
+          "202612187501",
+          "202612187502",
+          "202612187503",
+          "202612187504",
+          "202612187505",
+          "202612187506",
+          "202612187507"
         ],
-        "event_name": "",
-        "last_time": "",
+        "event_name": "ＲＮＣ杯",
+        "last_time": "10:55",
         "last_confirmed": false,
         "races": [
           {
             "race": 1,
-            "time": "",
+            "time": "08:50",
             "status": "発走前",
             "order": [],
             "payout": "",
             "payouts": {},
-            "race_name": "",
-            "scheduled_time": ""
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ予選",
+            "scheduled_time": "08:50"
+          },
+          {
+            "race": 2,
+            "time": "09:10",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ予選",
+            "scheduled_time": "09:10"
+          },
+          {
+            "race": 3,
+            "time": "09:31",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ予選",
+            "scheduled_time": "09:31"
+          },
+          {
+            "race": 4,
+            "time": "09:52",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ予選",
+            "scheduled_time": "09:52"
+          },
+          {
+            "race": 5,
+            "time": "10:13",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ予選",
+            "scheduled_time": "10:13"
+          },
+          {
+            "race": 6,
+            "time": "10:34",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ予選",
+            "scheduled_time": "10:34"
+          },
+          {
+            "race": 7,
+            "time": "10:55",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ予選",
+            "scheduled_time": "10:55"
           }
         ],
         "display_name": "松山"
@@ -41,146 +151,1002 @@
         "channel": "keirin.tachikawa",
         "venue": "立川",
         "type": "デイ",
-        "grade": "F1",
-        "epg_start": "202612181030",
-        "epg_stop": "202612181700",
-        "race_meta": {},
+        "grade": "",
+        "epg_start": "202612181541",
+        "epg_stop": "202612181615",
+        "race_meta": {
+          "1": {
+            "name": "予 選",
+            "time": "11:05"
+          },
+          "2": {
+            "name": "予 選",
+            "time": "11:31"
+          },
+          "3": {
+            "name": "予 選",
+            "time": "11:58"
+          },
+          "4": {
+            "name": "予 選",
+            "time": "12:25"
+          },
+          "5": {
+            "name": "初日特別選抜",
+            "time": "12:52"
+          },
+          "6": {
+            "name": "予 選",
+            "time": "13:19"
+          },
+          "7": {
+            "name": "予 選",
+            "time": "13:46"
+          },
+          "8": {
+            "name": "予 選",
+            "time": "14:13"
+          },
+          "9": {
+            "name": "予 選",
+            "time": "14:41"
+          },
+          "10": {
+            "name": "予 選",
+            "time": "15:09"
+          },
+          "11": {
+            "name": "予 選",
+            "time": "15:38"
+          },
+          "12": {
+            "name": "初日特別選抜",
+            "time": "16:12"
+          }
+        },
         "event_name_epg": "",
+        "code": "28",
         "race_ids": [
-          "202612182801"
+          "202612182801",
+          "202612182802",
+          "202612182803",
+          "202612182804",
+          "202612182805",
+          "202612182806",
+          "202612182807",
+          "202612182808",
+          "202612182809",
+          "202612182810",
+          "202612182811",
+          "202612182812"
         ],
-        "event_name": "",
-        "last_time": "",
+        "event_name": "関東Ｃ・ＨＰＣＪＣ・サンスポ杯",
+        "last_time": "16:12",
         "last_confirmed": false,
         "races": [
           {
             "race": 1,
-            "time": "",
+            "time": "11:05",
             "status": "発走前",
             "order": [],
             "payout": "",
             "payouts": {},
-            "race_name": "",
-            "scheduled_time": ""
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "11:05"
+          },
+          {
+            "race": 2,
+            "time": "11:31",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "11:31"
+          },
+          {
+            "race": 3,
+            "time": "11:58",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "11:58"
+          },
+          {
+            "race": 4,
+            "time": "12:25",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "12:25"
+          },
+          {
+            "race": 5,
+            "time": "12:52",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "初日特別選抜",
+            "scheduled_time": "12:52"
+          },
+          {
+            "race": 6,
+            "time": "13:19",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "13:19"
+          },
+          {
+            "race": 7,
+            "time": "13:46",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "13:46"
+          },
+          {
+            "race": 8,
+            "time": "14:13",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "14:13"
+          },
+          {
+            "race": 9,
+            "time": "14:41",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "14:41"
+          },
+          {
+            "race": 10,
+            "time": "15:09",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "15:09"
+          },
+          {
+            "race": 11,
+            "time": "15:38",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "15:38"
+          },
+          {
+            "race": 12,
+            "time": "16:12",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "初日特別選抜",
+            "scheduled_time": "16:12"
           }
         ],
         "display_name": "立川"
       },
       {
-        "channel": "keirin.kurume",
-        "venue": "久留米",
-        "type": "ナイター",
-        "grade": "F1",
-        "epg_start": "202612181500",
-        "epg_stop": "202612182100",
-        "race_meta": {},
-        "event_name_epg": "",
-        "race_ids": [
-          "202612188301"
-        ],
-        "event_name": "",
-        "last_time": "",
-        "last_confirmed": false,
-        "races": [
-          {
-            "race": 1,
-            "time": "",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "race_name": "",
-            "scheduled_time": ""
-          }
-        ],
-        "display_name": "久留米"
-      },
-      {
         "channel": "keirin.seibuen",
         "venue": "西武園",
         "type": "ナイター",
-        "grade": "F2",
-        "epg_start": "202612181500",
-        "epg_stop": "202612182100",
-        "race_meta": {},
+        "grade": "",
+        "epg_start": "202612181950",
+        "epg_stop": "202612182018",
+        "race_meta": {
+          "1": {
+            "name": "チャレンジ一般",
+            "time": "16:04"
+          },
+          "2": {
+            "name": "チャレンジ一般",
+            "time": "16:30"
+          },
+          "3": {
+            "name": "チャレンジ準決勝",
+            "time": "16:55"
+          },
+          "4": {
+            "name": "チャレンジ準決勝",
+            "time": "17:19"
+          },
+          "5": {
+            "name": "ガールズ予選２",
+            "time": "17:43"
+          },
+          "6": {
+            "name": "ガールズ予選２",
+            "time": "18:07"
+          },
+          "7": {
+            "name": "特一般",
+            "time": "18:31"
+          },
+          "8": {
+            "name": "特一般",
+            "time": "18:55"
+          },
+          "9": {
+            "name": "準決勝",
+            "time": "19:21"
+          },
+          "10": {
+            "name": "準決勝",
+            "time": "19:47"
+          },
+          "11": {
+            "name": "準決勝",
+            "time": "20:15"
+          }
+        },
         "event_name_epg": "",
+        "code": "26",
         "race_ids": [
-          "202612182601"
+          "202612182601",
+          "202612182602",
+          "202612182603",
+          "202612182604",
+          "202612182605",
+          "202612182606",
+          "202612182607",
+          "202612182608",
+          "202612182609",
+          "202612182610",
+          "202612182611"
         ],
-        "event_name": "",
-        "last_time": "",
+        "event_name": "テレ玉杯",
+        "last_time": "20:15",
         "last_confirmed": false,
         "races": [
           {
             "race": 1,
-            "time": "",
+            "time": "16:04",
             "status": "発走前",
             "order": [],
             "payout": "",
             "payouts": {},
-            "race_name": "",
-            "scheduled_time": ""
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ一般",
+            "scheduled_time": "16:04"
+          },
+          {
+            "race": 2,
+            "time": "16:30",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ一般",
+            "scheduled_time": "16:30"
+          },
+          {
+            "race": 3,
+            "time": "16:55",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ準決勝",
+            "scheduled_time": "16:55"
+          },
+          {
+            "race": 4,
+            "time": "17:19",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ準決勝",
+            "scheduled_time": "17:19"
+          },
+          {
+            "race": 5,
+            "time": "17:43",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "ガールズ予選２",
+            "scheduled_time": "17:43"
+          },
+          {
+            "race": 6,
+            "time": "18:07",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "ガールズ予選２",
+            "scheduled_time": "18:07"
+          },
+          {
+            "race": 7,
+            "time": "18:31",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "特一般",
+            "scheduled_time": "18:31"
+          },
+          {
+            "race": 8,
+            "time": "18:55",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "特一般",
+            "scheduled_time": "18:55"
+          },
+          {
+            "race": 9,
+            "time": "19:21",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "準決勝",
+            "scheduled_time": "19:21"
+          },
+          {
+            "race": 10,
+            "time": "19:47",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "準決勝",
+            "scheduled_time": "19:47"
+          },
+          {
+            "race": 11,
+            "time": "20:15",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "準決勝",
+            "scheduled_time": "20:15"
           }
         ],
         "display_name": "西武園"
       },
       {
-        "channel": "keirin.sasebo",
-        "venue": "佐世保",
-        "type": "ミッドナイト",
-        "grade": "F2",
-        "epg_start": "202612182030",
-        "epg_stop": "202612182330",
-        "race_meta": {},
+        "channel": "keirin.kurume",
+        "venue": "久留米",
+        "type": "ナイター",
+        "grade": "",
+        "epg_start": "202612182004",
+        "epg_stop": "202612182033",
+        "race_meta": {
+          "1": {
+            "name": "一 般",
+            "time": "15:55"
+          },
+          "2": {
+            "name": "一 般",
+            "time": "16:19"
+          },
+          "3": {
+            "name": "特 選",
+            "time": "16:43"
+          },
+          "4": {
+            "name": "特 選",
+            "time": "17:07"
+          },
+          "5": {
+            "name": "一 般",
+            "time": "17:31"
+          },
+          "6": {
+            "name": "一 般",
+            "time": "17:55"
+          },
+          "7": {
+            "name": "一 般",
+            "time": "18:19"
+          },
+          "8": {
+            "name": "特 選",
+            "time": "18:43"
+          },
+          "9": {
+            "name": "特 選",
+            "time": "19:08"
+          },
+          "10": {
+            "name": "特 選",
+            "time": "19:34"
+          },
+          "11": {
+            "name": "決 勝",
+            "time": "20:01"
+          },
+          "12": {
+            "name": "決 勝",
+            "time": "20:30"
+          }
+        },
         "event_name_epg": "",
+        "code": "83",
         "race_ids": [
-          "202612188501"
+          "202612188301",
+          "202612188302",
+          "202612188303",
+          "202612188304",
+          "202612188305",
+          "202612188306",
+          "202612188307",
+          "202612188308",
+          "202612188309",
+          "202612188310",
+          "202612188311",
+          "202612188312"
         ],
-        "event_name": "",
-        "last_time": "",
+        "event_name": "楽天Ｋドリームス杯×ＨＰＣＪＣ",
+        "last_time": "20:30",
         "last_confirmed": false,
         "races": [
           {
             "race": 1,
-            "time": "",
+            "time": "15:55",
             "status": "発走前",
             "order": [],
             "payout": "",
             "payouts": {},
-            "race_name": "",
-            "scheduled_time": ""
+            "winner": "",
+            "origin": "",
+            "race_name": "一 般",
+            "scheduled_time": "15:55"
+          },
+          {
+            "race": 2,
+            "time": "16:19",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "一 般",
+            "scheduled_time": "16:19"
+          },
+          {
+            "race": 3,
+            "time": "16:43",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "特 選",
+            "scheduled_time": "16:43"
+          },
+          {
+            "race": 4,
+            "time": "17:07",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "特 選",
+            "scheduled_time": "17:07"
+          },
+          {
+            "race": 5,
+            "time": "17:31",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "一 般",
+            "scheduled_time": "17:31"
+          },
+          {
+            "race": 6,
+            "time": "17:55",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "一 般",
+            "scheduled_time": "17:55"
+          },
+          {
+            "race": 7,
+            "time": "18:19",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "一 般",
+            "scheduled_time": "18:19"
+          },
+          {
+            "race": 8,
+            "time": "18:43",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "特 選",
+            "scheduled_time": "18:43"
+          },
+          {
+            "race": 9,
+            "time": "19:08",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "特 選",
+            "scheduled_time": "19:08"
+          },
+          {
+            "race": 10,
+            "time": "19:34",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "特 選",
+            "scheduled_time": "19:34"
+          },
+          {
+            "race": 11,
+            "time": "20:01",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "決 勝",
+            "scheduled_time": "20:01"
+          },
+          {
+            "race": 12,
+            "time": "20:30",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "決 勝",
+            "scheduled_time": "20:30"
           }
         ],
-        "display_name": "佐世保"
+        "display_name": "久留米"
       },
       {
         "channel": "keirin.ogaki",
         "venue": "大垣",
         "type": "ミッドナイト",
-        "grade": "F2",
-        "epg_start": "202612182030",
-        "epg_stop": "202612182330",
-        "race_meta": {},
+        "grade": "",
+        "epg_start": "202612182303",
+        "epg_stop": "202612182323",
+        "race_meta": {
+          "1": {
+            "name": "チャレンジ予選",
+            "time": "20:40"
+          },
+          "2": {
+            "name": "チャレンジ予選",
+            "time": "21:00"
+          },
+          "3": {
+            "name": "チャレンジ予選",
+            "time": "21:20"
+          },
+          "4": {
+            "name": "チャレンジ予選",
+            "time": "21:40"
+          },
+          "5": {
+            "name": "特予選",
+            "time": "22:00"
+          },
+          "6": {
+            "name": "特予選",
+            "time": "22:20"
+          },
+          "7": {
+            "name": "特予選",
+            "time": "22:40"
+          },
+          "8": {
+            "name": "特予選",
+            "time": "23:00"
+          },
+          "9": {
+            "name": "初日特別選抜",
+            "time": "23:20"
+          }
+        },
         "event_name_epg": "",
+        "code": "44",
         "race_ids": [
-          "202612184401"
+          "202612184401",
+          "202612184402",
+          "202612184403",
+          "202612184404",
+          "202612184405",
+          "202612184406",
+          "202612184407",
+          "202612184408",
+          "202612184409"
         ],
-        "event_name": "",
-        "last_time": "",
+        "event_name": "前検日コメならウィンチケット杯",
+        "last_time": "23:20",
         "last_confirmed": false,
         "races": [
           {
             "race": 1,
-            "time": "",
+            "time": "20:40",
             "status": "発走前",
             "order": [],
             "payout": "",
             "payouts": {},
-            "race_name": "",
-            "scheduled_time": ""
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ予選",
+            "scheduled_time": "20:40"
+          },
+          {
+            "race": 2,
+            "time": "21:00",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ予選",
+            "scheduled_time": "21:00"
+          },
+          {
+            "race": 3,
+            "time": "21:20",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ予選",
+            "scheduled_time": "21:20"
+          },
+          {
+            "race": 4,
+            "time": "21:40",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "チャレンジ予選",
+            "scheduled_time": "21:40"
+          },
+          {
+            "race": 5,
+            "time": "22:00",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "特予選",
+            "scheduled_time": "22:00"
+          },
+          {
+            "race": 6,
+            "time": "22:20",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "特予選",
+            "scheduled_time": "22:20"
+          },
+          {
+            "race": 7,
+            "time": "22:40",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "特予選",
+            "scheduled_time": "22:40"
+          },
+          {
+            "race": 8,
+            "time": "23:00",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "特予選",
+            "scheduled_time": "23:00"
+          },
+          {
+            "race": 9,
+            "time": "23:20",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "初日特別選抜",
+            "scheduled_time": "23:20"
           }
         ],
         "display_name": "大垣"
+      },
+      {
+        "channel": "keirin.sasebo",
+        "venue": "佐世保",
+        "type": "ミッドナイト",
+        "grade": "",
+        "epg_start": "202612182313",
+        "epg_stop": "202612182333",
+        "race_meta": {
+          "1": {
+            "name": "ガールズ予選１",
+            "time": "20:50"
+          },
+          "2": {
+            "name": "ガールズ予選１",
+            "time": "21:10"
+          },
+          "3": {
+            "name": "予 選",
+            "time": "21:30"
+          },
+          "4": {
+            "name": "予 選",
+            "time": "21:50"
+          },
+          "5": {
+            "name": "予 選",
+            "time": "22:10"
+          },
+          "6": {
+            "name": "予 選",
+            "time": "22:30"
+          },
+          "7": {
+            "name": "予 選",
+            "time": "22:50"
+          },
+          "8": {
+            "name": "予 選",
+            "time": "23:10"
+          },
+          "9": {
+            "name": "初日特別選抜",
+            "time": "23:30"
+          }
+        },
+        "event_name_epg": "",
+        "code": "85",
+        "race_ids": [
+          "202612188501",
+          "202612188502",
+          "202612188503",
+          "202612188504",
+          "202612188505",
+          "202612188506",
+          "202612188507",
+          "202612188508",
+          "202612188509"
+        ],
+        "event_name": "競輪データならＢｅｔｉｍｏ杯",
+        "last_time": "23:30",
+        "last_confirmed": false,
+        "races": [
+          {
+            "race": 1,
+            "time": "20:50",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "ガールズ予選１",
+            "scheduled_time": "20:50"
+          },
+          {
+            "race": 2,
+            "time": "21:10",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "ガールズ予選１",
+            "scheduled_time": "21:10"
+          },
+          {
+            "race": 3,
+            "time": "21:30",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "21:30"
+          },
+          {
+            "race": 4,
+            "time": "21:50",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "21:50"
+          },
+          {
+            "race": 5,
+            "time": "22:10",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "22:10"
+          },
+          {
+            "race": 6,
+            "time": "22:30",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "22:30"
+          },
+          {
+            "race": 7,
+            "time": "22:50",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "22:50"
+          },
+          {
+            "race": 8,
+            "time": "23:10",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "予 選",
+            "scheduled_time": "23:10"
+          },
+          {
+            "race": 9,
+            "time": "23:30",
+            "status": "発走前",
+            "order": [],
+            "payout": "",
+            "payouts": {},
+            "winner": "",
+            "origin": "",
+            "race_name": "初日特別選抜",
+            "scheduled_time": "23:30"
+          }
+        ],
+        "display_name": "佐世保"
       }
     ]
   },
@@ -1904,7 +2870,7 @@
             "race_name": "Ｃ６組",
             "course": "ダート1580m",
             "scheduled_time": "10:25",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 2,
@@ -1914,7 +2880,7 @@
             "race_name": "マリステラさんいつもありがとうＣ５",
             "course": "ダート1400m",
             "scheduled_time": "10:55",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 3,
@@ -1924,7 +2890,7 @@
             "race_name": "はるき２才誕生おめでとうレースＣ４",
             "course": "ダート1400m",
             "scheduled_time": "11:25",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 4,
@@ -1934,7 +2900,7 @@
             "race_name": "山口優輔☆京大１４年完走記念Ｃ３",
             "course": "ダート1580m",
             "scheduled_time": "11:55",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 5,
@@ -1944,7 +2910,7 @@
             "race_name": "還暦第６０回オグリン生誕祭Ｃ２",
             "course": "ダート1400m",
             "scheduled_time": "12:25",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 6,
@@ -1954,7 +2920,7 @@
             "race_name": "Ｂ７組",
             "course": "ダート1400m",
             "scheduled_time": "12:55",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 7,
@@ -1964,7 +2930,7 @@
             "race_name": "Ｂ６組",
             "course": "ダート1400m",
             "scheduled_time": "13:25",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 8,
@@ -1974,7 +2940,7 @@
             "race_name": "Ｂ５組",
             "course": "ダート1580m",
             "scheduled_time": "13:55",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 9,
@@ -1984,7 +2950,7 @@
             "race_name": "Ｂ４組",
             "course": "ダート1400m",
             "scheduled_time": "14:25",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 10,
@@ -1994,7 +2960,7 @@
             "race_name": "特別 アイスチューリップ特別Ｃ１－２",
             "course": "ダート1400m",
             "scheduled_time": "15:00",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 11,
@@ -2004,7 +2970,7 @@
             "race_name": "特別 スノードロップ特別Ｃ１－１",
             "course": "ダート1580m",
             "scheduled_time": "15:35",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 12,
@@ -2014,7 +2980,7 @@
             "race_name": "Ｂ級サバイバル選抜",
             "course": "ダート1400m",
             "scheduled_time": "16:10",
-            "status": "結果待ち"
+            "status": "発走前"
           }
         ]
       },
@@ -2031,7 +2997,7 @@
             "race_name": "Ｃ３三３歳以上",
             "course": "ダート1400m",
             "scheduled_time": "10:40",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 2,
@@ -2041,7 +3007,7 @@
             "race_name": "ＮｅｗＢｅｇｉｎｎｉｎｇ ２歳初出走",
             "course": "ダート1400m",
             "scheduled_time": "11:10",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 3,
@@ -2051,7 +3017,7 @@
             "race_name": "Ｃ２三３歳以上",
             "course": "ダート1400m",
             "scheduled_time": "11:40",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 4,
@@ -2061,7 +3027,7 @@
             "race_name": "有 ガニメデ賞Ｃ３二３歳以上",
             "course": "ダート1400m",
             "scheduled_time": "12:10",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 5,
@@ -2071,7 +3037,7 @@
             "race_name": "有 特別 ステップアップ２０２６ ２歳２歳特別",
             "course": "ダート1400m",
             "scheduled_time": "12:40",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 6,
@@ -2081,7 +3047,7 @@
             "race_name": "有 Ｃ３ ３歳以上",
             "course": "ダート820m",
             "scheduled_time": "13:10",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 7,
@@ -2091,7 +3057,7 @@
             "race_name": "有 Ｃ３一３歳以上",
             "course": "ダート1400m",
             "scheduled_time": "13:40",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 8,
@@ -2101,7 +3067,7 @@
             "race_name": "Ｃ２二３歳以上",
             "course": "ダート1400m",
             "scheduled_time": "14:15",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 9,
@@ -2111,7 +3077,7 @@
             "race_name": "有 Ｃ２一３歳以上",
             "course": "ダート1400m",
             "scheduled_time": "14:55",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 10,
@@ -2121,7 +3087,7 @@
             "race_name": "特別 モミノキ賞Ｃ１ ３歳以上特別",
             "course": "ダート1400m",
             "scheduled_time": "15:26",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 11,
@@ -2131,7 +3097,7 @@
             "race_name": "有 特別 近江米特別Ｂ１Ｂ２ ３歳以上",
             "course": "ダート820m",
             "scheduled_time": "16:00",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 12,
@@ -2141,7 +3107,7 @@
             "race_name": "プリンセチア賞Ｃ２ ３歳以上",
             "course": "ダート1230m",
             "scheduled_time": "16:35",
-            "status": "結果待ち"
+            "status": "発走前"
           }
         ]
       },
@@ -2158,7 +3124,7 @@
             "race_name": "スパーキングデビュー新馬２歳９ロ",
             "course": "ダート900m",
             "scheduled_time": "14:45",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 2,
@@ -2168,7 +3134,7 @@
             "race_name": "スパーキングデビュー新馬２歳８イ",
             "course": "ダート1400m",
             "scheduled_time": "15:15",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 3,
@@ -2178,7 +3144,7 @@
             "race_name": "ジングルベル賞２歳２",
             "course": "ダート1500m",
             "scheduled_time": "15:45",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 4,
@@ -2188,7 +3154,7 @@
             "race_name": "パネトーネ賞２歳選定牝馬",
             "course": "ダート1500m",
             "scheduled_time": "16:15",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 5,
@@ -2198,7 +3164,7 @@
             "race_name": "ティング賞３歳３",
             "course": "ダート1400m",
             "scheduled_time": "16:45",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 6,
@@ -2208,7 +3174,7 @@
             "race_name": "寒雷賞Ｃ２選定馬",
             "course": "ダート900m",
             "scheduled_time": "17:15",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 7,
@@ -2218,7 +3184,7 @@
             "race_name": "Ｃ２五 六",
             "course": "ダート1400m",
             "scheduled_time": "17:45",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 8,
@@ -2228,7 +3194,7 @@
             "race_name": "長きに亘りご声援ありがとうござＣ２五 六",
             "course": "ダート1400m",
             "scheduled_time": "18:20",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 9,
@@ -2238,7 +3204,7 @@
             "race_name": "特別 今まで応援ありがとうございました！賞Ｃ１",
             "course": "ダート1600m",
             "scheduled_time": "18:55",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 10,
@@ -2248,7 +3214,7 @@
             "race_name": "山林堂信彦・藤江渉引退記念Ｂ３選定馬",
             "course": "ダート900m",
             "scheduled_time": "19:30",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 11,
@@ -2258,7 +3224,7 @@
             "race_name": "特別 やまなし畜産特別Ｂ１二Ｂ２一",
             "course": "ダート1500m",
             "scheduled_time": "20:10",
-            "status": "結果待ち"
+            "status": "発走前"
           },
           {
             "race": 12,
@@ -2268,7 +3234,7 @@
             "race_name": "特別 ４８ｔｈ ホワイトクリスマス賞Ｃ１Ｃ２白",
             "course": "ダート1600m",
             "scheduled_time": "20:50",
-            "status": "結果待ち"
+            "status": "発走前"
           }
         ]
       }
