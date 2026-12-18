@@ -832,6 +832,10 @@ html.workplace-embedded #wall #national #horse-ticker.jra-confirmed-alert .payou
 #wall #national .ticker.race-now .soon-text.soon-scroll{animation:soon-scroll var(--soon-duration,10s) linear infinite,race-now-pulse 1.4s ease-in-out infinite}
 @keyframes race-now-pulse{0%,100%{opacity:1}50%{opacity:.54}}
 @media(prefers-reduced-motion:reduce){#wall #national .ticker.race-now .soon-label,#wall #national .ticker.race-now .soon-text,#wall #national .ticker.race-now .soon-text.soon-scroll{animation:none}}
+#wall #national .ticker.race-soon .soon-text.cutoff-scroll{animation:cutoff-scroll var(--soon-duration,12s) linear infinite}
+#wall #national .ticker.race-soon .soon-text .cutoff-pulse{animation:race-now-pulse 1.4s ease-in-out infinite;color:#ffb1ab}
+@keyframes cutoff-scroll{0%,12%{transform:translateX(0)}79.9%{transform:translateX(-100%)}80%{transform:translateX(var(--soon-view,0px))}100%{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){#wall #national .ticker.race-soon .soon-text.cutoff-scroll,#wall #national .ticker.race-soon .soon-text .cutoff-pulse{animation:none}}
 @keyframes soon-scroll{0%,16%{transform:translateX(0)}84%,100%{transform:translateX(var(--soon-travel,0px))}}
 @media(prefers-reduced-motion:reduce){#wall #national .ticker.race-soon .soon-text.soon-scroll{animation:none}}
 </style><main id="wall"><header><h1>公営競技総合開催案内 <small style="font-size:1.5vh;color:#9fb4c9">No.11 試作</small></h1><div id="matsu-header" aria-label="本日の松山競輪発売案内"><strong id="matsu-header-label">🚴 本日の松山競輪発売案内</strong><div id="matsu-header-track"></div></div><div id="clock"></div></header><div id="layout"><div id="national"></div></div><footer><span>FreeWiFi EPG・2025年版 ganble 旧ロゴ試験 ｜ 万券速報：Railway結果連携 <span id="result-status"></span></span><span id="status">取得中</span></footer></main><script src="approved-race-logos.js?v=4"></script><script src="horse-marks.js?v=3"></script><script src="boat-wordmarks-hq-a.js?v=1"></script><script src="boat-wordmarks-hq-b.js?v=1"></script><script>
@@ -1343,13 +1347,27 @@ function renderRaceSoon(root,items,onTime=false){
  root.classList.toggle('race-now',onTime);
  root.classList.toggle('has-cutoff',hasCutoff);
  const viewport=node('div','','soon-viewport');
- viewport.append(node('span',details,'soon-text'));
- root.replaceChildren(node('strong',label,'soon-label'),viewport);
+ if(hasCutoff&&!onTime){
+  const span=node('span','','soon-text cutoff-scroll');
+  span.append(node('strong','まもなく締め切ります','cutoff-pulse'),
+    document.createTextNode('　'+items.filter(x=>x.kind==='締切').map(x=>x.text).join('　◆　')));
+  if(hasPost)span.append(document.createTextNode('　◆　まもなく発走　'+items.filter(x=>x.kind==='発走').map(x=>x.text).join('　◆　')));
+  viewport.append(span);
+  root.replaceChildren(viewport);
+ }else{
+  viewport.append(node('span',details,'soon-text'));
+  root.replaceChildren(node('strong',label,'soon-label'),viewport);
+ }
  sizeRaceSoon(root);
 }
 function sizeRaceSoon(root){
  const viewport=root.querySelector('.soon-viewport'),span=viewport?.firstElementChild;
  if(!span||!viewport.clientWidth)return;
+ if(span.classList.contains('cutoff-scroll')){
+  span.style.setProperty('--soon-view',(viewport.clientWidth+4)+'px');
+  span.style.setProperty('--soon-duration',Math.max(9,(span.scrollWidth+viewport.clientWidth)/110+1)+'s');
+  return;
+ }
  const overflow=span.scrollWidth-viewport.clientWidth;
  span.classList.toggle('soon-scroll',overflow>1);
  if(overflow>1){
