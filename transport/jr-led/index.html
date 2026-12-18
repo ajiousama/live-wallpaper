@@ -440,12 +440,12 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
   // No guessed platforms. Never turn a simulated workplace clock into a claim
   // about present-day live positions or future arrival times.
   function todayArrivals(n){
-    if(ledTestClock()||live.iso!==n.iso||
+    if(live.iso!==n.iso||
       Date.now()-live.at>90000||Date.now()-live.at< -15000)return [];
     var rows=Array.isArray(live.scheduledArrivals)?live.scheduledArrivals:[];
     var passengers=rows.filter(function(x){
       var t=timeNumber(x.arrival);
-      if(x.side!==direction||!Number.isFinite(t)||
+      if((ledTestClock()&&!x.timetableOnly)||x.side!==direction||!Number.isFinite(t)||
          (n.iso>='2026-12-07'&&n.iso<='2026-12-10'&&/^10(?:58|60|62|64|66|68)D$/i.test(String(x.trainNum||''))))return false;
       var delay=x.position&&Number.isFinite(Number(x.delayMinutes))
         ?Math.max(0,Math.min(60,Number(x.delayMinutes))):0;
@@ -471,7 +471,7 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
         id:'led-arrival-'+num+'-'+x.arrival,kind:x.trainClass==='limited'?'limited':'local',
         trainNum:num,service:name,time:String(x.arrival),dest:String(x.origin||''),
         arrivalOrigin:String(x.origin||''),arrivalDestination:String(x.destination||''),
-        terminating:!!x.terminating,turnback:x.turnback||null,
+        terminating:!!x.terminating,turnback:x.turnback||null,timetableOnly:!!x.timetableOnly,
         position:String(x.position||''),delayMinutes:Number(x.delayMinutes)||0,
         scheduledPreDeparture:String(x.scheduledPreDeparture||''),
         stops:(Array.isArray(x.stops)?x.stops:[]).filter(v=>v &&
@@ -481,7 +481,7 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
     });
     // The feed can distinguish confirmed arrival of an empty stock train
     // from a timed passage. Neither needs a fabricated passenger train name.
-    var specials=(Array.isArray(live.nonPassengerArrivals)?live.nonPassengerArrivals:[])
+    var specials=(!ledTestClock()&&Array.isArray(live.nonPassengerArrivals)?live.nonPassengerArrivals:[])
       .filter(function(x){
         var t=timeNumber(x.time);
         return x.side===direction&&Number.isFinite(t)&&t>=n.minutes&&t<=n.minutes+180&&
@@ -548,7 +548,7 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
             (row.trainNum?'（'+row.trainNum+'）':'')});
         }
       }else{
-        seg.push({type:'title',text:row.time+'着　'+row.service+'　'+origin+'発 → 松山着'});
+        seg.push({type:'title',text:row.time+'着'+(row.timetableOnly?'（所定）':'')+'　'+row.service+'　'+origin+'発 → 松山着'});
         if(row.terminating)seg.push({type:'note',text:'この列車は松山止まりです'});
         else if(row.arrivalDestination&&row.arrivalDestination!=='松山')
           seg.push({type:'note',text:'松山に停車後 '+row.arrivalDestination+'方面へ運転'});
@@ -559,7 +559,7 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
       if(row.position){
         seg.push({type:'stop',text:'現在位置 '+row.position+
           (row.delayMinutes>0?'（'+row.delayMinutes+'分遅れ）':'')});
-      }else if(!row._specialMovement){
+      }else if(!row._specialMovement&&!row.timetableOnly){
         var positionParts=arrivalPositionParts([row],n);
         var positionText=positionParts.map(function(p){return p.txt;}).join('');
         if(positionText&&positionText!=='到着列車の案内なし')
@@ -707,7 +707,7 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
     var visibleVia=ledRouteVia(row);
     var localVia=kind==='local'&&!!visibleVia&&!row._arrival;
     if(localVia)box.classList.add('has-route-via');
-    var kindJP=localVia?'普通列車':kind==='local'?'':pass?(kind==='freight'?'貨物':'通過'):
+    var kindJP=row._arrival&&row.timetableOnly&&!row._specialMovement?'所定':localVia?'普通列車':kind==='local'?'':pass?(kind==='freight'?'貨物':'通過'):
       ({limited:'特急',local:'普通',extra:'臨時',sightseeing:'観光',freight:'貨物',pass:'通過',deadhead:'回送'}[kind]||'列車');
     var kindEN=kind==='local'?'':pass?(kind==='freight'?'Freight':'Pass'):
       ({limited:'Ltd.',local:'',extra:'Extra',sightseeing:'Tour',freight:'Frt.',pass:'Pass',deadhead:'Empty'}[kind]||'Train');
@@ -1100,7 +1100,7 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
     setExpressNoticeRow(arrivalMode?null:displayRows[1]);
     updateExpressNotice();
     var identity=(arrivalMode?'arr':'dep')+'|'+direction+'|'+lang+'|'+displayRows.map(function(r){
-      return r?[r.id,r.time,r.kind,r.dest,r.info].join(':'):'empty';
+      return r?[r.id,r.time,r.kind,r.dest,r.info,r.timetableOnly].join(':'):'empty';
     }).join('|');
     if(force||identity!==rendered){
       rendered=identity;
@@ -1114,14 +1114,14 @@ body{display:flex;align-items:flex-end;justify-content:center;font-variant-numer
         emp.appendChild(el('span','service'+(endOfService?' end-of-service':''),expressOnly?
           (lang==='en'?'NO EXPRESS':'特急案内なし'):
           (rows.length===0?
-            (arrivalMode?(lang==='en'?'NO MORE ARRIVALS':'本日の到着案内は終了しました')
+            (arrivalMode?''
               :(lang==='en'?'SERVICE ENDED':'本日の発車は終了しました')):'')));
         fragment.appendChild(emp);
       });
       rowsEl.replaceChildren(fragment);
       document.getElementById('direction').textContent=
         (direction==='north'?'今治・高松・岡山方面':'八幡浜・宇和島方面')+
-        (arrivalMode?' 到着時刻':' 発車時刻');
+        (arrivalMode?' 到着時刻'+(rows.length&&rows.every(r=>r.timetableOnly)?'（所定）':''):' 発車時刻');
       tickerLabel.textContent='発着案内';
     }
     // The moving ticker is INDEPENDENT of the 12-second display-mode flash.

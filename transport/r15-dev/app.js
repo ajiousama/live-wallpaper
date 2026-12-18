@@ -4607,6 +4607,33 @@
           })));
       return valid.concat(fallback);
     }
+    // Actual timetable dates independently checked against both JR line
+    // timetables, 2469 and 2470. Do not roll these forward as live data.
+    if(['2026-12-18','2026-12-19','2026-12-20'].includes(now.iso)){
+      const south=JR_DEC_SOUTH_ARRIVAL_TIMES.map(r=>r[0]==='9922D'?['4922D',...r.slice(1)]:r);
+      south.push(
+        ['1058D','10:18','宇和島','松山','limited'],
+        ['1060D','11:19','宇和島','松山','limited'],
+        ['1062D','12:19','宇和島','松山','limited'],
+        ['1064D','13:19','宇和島','松山','limited'],
+        ['1066D','14:19','宇和島','松山','limited'],
+        ['1068D','15:19','宇和島','松山','limited']
+      );
+      if(now.iso!=='2026-12-18')south.push(
+        ['8092D','13:03','伊予大洲','松山','limited','伊予灘ものがたり（双海編）'],
+        ['8094D','18:30','八幡浜','松山','limited','伊予灘ものがたり（道後編）']
+      );
+      const fallback=[['north',JR_DEC_NORTH_ARRIVAL_TIMES],['south',south]]
+        .flatMap(([side,rows])=>rows.filter(([trainNum,arrival,,,trainClass])=>
+          !valid.some(x=>x.side===side&&(String(x.trainNum).toUpperCase()===trainNum||
+            (padTime(x.arrival)===arrival&&x.trainClass===trainClass))))
+          .map(([trainNum,arrival,origin,destination,trainClass,officialServiceName])=>({
+            trainNum,arrival,origin,destination,trainClass,officialServiceName,side,
+            source:'official_timetable',terminating:destination==='松山',
+            position:'',delayMinutes:0,scheduledPreDeparture:'所定時刻のみ・現在位置なし'
+          })));
+      return valid.concat(fallback);
+    }
     if(!['2026-12-09','2026-12-10'].includes(now.iso))return valid;
     const partial=approachLive.ichitsubo?.partialArrivalFeed===true;
     const present=new Set(valid.map(x=>x.side));
@@ -4692,12 +4719,14 @@
     ).slice(0,180).map(x=>({
       trainNum:String(x.trainNum),trainClass:x.trainClass==='limited'?'limited':'local',
       arrival:String(x.arrival),side:x.side,
+      timetableOnly:x.source==='official_timetable',
       officialServiceName:x.source==='official_timetable'?String(x.officialServiceName||''):'',
       origin:String(x.origin||'').slice(0,48),
       destination:String(x.destination||'').slice(0,48),
       // Preserve verified timetable checkpoints for the same inbound train.
       // The LED may interpolate a *scheduled* segment, never a live position.
       stops:(()=>{
+        if(x.source==='official_timetable')return [];
         const sameTrain=[x,
           ...['matsuyamaActiveTrains','matsuyamaTerminatingArrivals']
             .flatMap(key=>Array.isArray(approachLive.ichitsubo?.[key])
@@ -4715,7 +4744,7 @@
       terminating:x.terminating===true,
       scheduledPreDeparture:String(x.scheduledPreDeparture||'').slice(0,64),
       position:x.source==='today_diagram'?inboundPosition(x).slice(0,64):'',
-      delayMinutes:jrPositionUsable(x.position)&&Number.isFinite(Number(x.delayMinutes))&&
+      delayMinutes:x.source==='today_diagram'&&jrPositionUsable(x.position)&&Number.isFinite(Number(x.delayMinutes))&&
         Number(x.delayMinutes)>0&&Number(x.delayMinutes)<=60?Number(x.delayMinutes):0,
       turnback:x.turnback&&/^\d{1,2}:\d{2}$/.test(String(x.turnback.departure||''))
         ? {departure:String(x.turnback.departure),
