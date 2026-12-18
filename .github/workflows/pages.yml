@@ -65,6 +65,9 @@ jobs:
 
       - name: Update JRA winners from official results
         if: github.event_name != 'push'
+        # JRA can reject a GitHub runner with HTTP 403. The updater writes only
+        # after a complete fetch, so the checked-in last-known-good data remains.
+        continue-on-error: true
         run: python scripts/update_jra.py
 
       - name: Update weekend gamble results
