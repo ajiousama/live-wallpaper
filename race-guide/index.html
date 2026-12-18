@@ -631,41 +631,56 @@ html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-la
  font-size:clamp(12px,1.25vw,19px);
 }
 
-/* Workplace boat tiles: isolate the logo and metadata from the legacy flex rules.
-   Explicit zero-minimum tracks keep the intrinsic canvas dimensions from growing the row. */
-html.workplace-embedded #wall #national #boat-venues.venues[id] .session-chunk{
- grid-template-rows:minmax(0,1fr);align-items:stretch;overflow:hidden;
-}
-html.workplace-embedded #wall #national #boat-venues.venues[id] .session-chunk>.approved-wordmark{
- display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
- width:100%;height:100%;min-width:0;min-height:0;max-height:none;
- align-self:stretch;align-items:stretch;justify-items:stretch;gap:1px;padding:1px 2px;
- overflow:hidden;box-sizing:border-box;
-}
-html.workplace-embedded #wall #national #boat-venues.venues[id] .session-chunk>.approved-wordmark.has-meeting-meta{
- grid-template-rows:minmax(0,1fr) 14px;
-}
-html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.venue-art{
- grid-column:1;grid-row:1;position:relative;display:block;min-width:0;min-height:0;
- width:100%;height:100%;overflow:hidden;
-}
-html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.venue-art>canvas{
- position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;
- object-fit:contain;transform:none;display:block;
-}
-html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.venue-art>.venue-name{
- position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
- font-size:15px;white-space:nowrap;color:#fff;
-}
-html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.wordmark-mode{
- display:none;
-}
-html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.meeting-meta{
- position:static;grid-column:1;grid-row:2;width:100%;height:14px;line-height:14px;
- min-width:0;min-height:0;font-size:clamp(9px,1vw,11px);letter-spacing:-.04em;
- white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
-}
-/* Animate label text only; the card, title and grade pulse stay put. */
+/* Workplace boat tiles: stretch the inner tracks inside the existing panel.
+   The old fixed 14px metadata track could consume the entire short card.
+   Keep the approved canvas in a non-collapsing artwork area. */
+ html.workplace-embedded #wall #national #boat-venues.venues[id] .session-line{
+  grid-template-rows:minmax(0,1fr);align-self:stretch;align-items:stretch;min-height:0;
+ }
+ html.workplace-embedded #wall #national #boat-venues.venues[id] .session-chunk{
+  grid-template-rows:minmax(0,1fr);align-items:stretch;align-self:stretch;overflow:hidden;
+ }
+ html.workplace-embedded #wall #national #boat-venues.venues[id] .session-chunk>.approved-wordmark{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  width:100%;height:auto;min-width:0;min-height:0;max-height:none;
+  align-self:stretch;align-items:stretch;justify-items:stretch;gap:1px;padding:1px 2px;
+  overflow:hidden;box-sizing:border-box;container:boat-tile / size;
+ }
+ html.workplace-embedded #wall #national #boat-venues.venues[id] .session-chunk>.approved-wordmark.has-meeting-meta{
+  grid-template-rows:minmax(0,1fr) minmax(0,min(14px,40%));
+ }
+ html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.venue-art{
+  grid-column:1;grid-row:1;position:relative;display:block;min-width:0;min-height:0;
+  width:100%;height:auto;align-self:stretch;overflow:hidden;
+ }
+ html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.venue-art>canvas{
+  position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;
+  object-fit:contain;transform:none;display:block;
+ }
+ html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.venue-art>.venue-name{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:15px;white-space:nowrap;color:#fff;
+ }
+ html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.wordmark-mode{
+  display:none;
+ }
+ html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.meeting-meta{
+  position:static;grid-column:1;grid-row:2;width:100%;height:auto;line-height:14px;
+  min-width:0;min-height:0;font-size:clamp(9px,1vw,11px);letter-spacing:-.04em;
+  white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
+ }
+ /* In a severely compressed workplace iframe, keep both artwork and
+    meeting metadata readable by sharing the card horizontally instead. */
+ @container boat-tile (max-height:30px){
+  html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark.has-meeting-meta>.venue-art{
+   position:absolute;inset:1px 44% 1px 2px;width:auto;height:auto;
+  }
+  html.workplace-embedded #wall #national #boat-venues.venues[id] .approved-wordmark>.meeting-meta{
+   position:absolute;inset:1px 2px 1px 57%;width:auto;height:auto;
+   align-content:center;line-height:1.1;font-size:clamp(8px,1vw,10px);
+  }
+ }
+ /* Animate label text only; the card, title and grade pulse stay put. */
 #wall #national .meeting-meta>.meeting-meta-track{
  display:inline-block;width:max-content;max-width:none;white-space:nowrap;
 }
