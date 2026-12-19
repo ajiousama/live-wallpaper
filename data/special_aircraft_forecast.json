@@ -1,78 +1,30 @@
 {
   "schemaVersion": 1,
-  "generatedAtJst": "2026-12-19T23:57:05+09:00",
+  "generatedAtJst": "2026-12-20T07:57:52+09:00",
   "lookaheadDays": 7,
   "sourceChecks": {
     "jal": {
       "status": "checked",
       "sourceUrl": "https://oyaji-photo.club/category/jal/",
-      "publishedDates": [
-        "2026-12-19"
-      ],
+      "publishedDates": [],
       "articleErrors": [],
       "nextDayPublished": false
     },
     "anaOperations": {
       "status": "checked_type_only_not_tail_assignment",
       "sourceUrl": "https://www.tsuitachimochi.net/flights/operations?airline=ANA",
-      "siteUpdatedAt": "2026-12-19T23:55:44.957675+09:00",
+      "siteUpdatedAt": "2026-12-20T07:57:22.688347+09:00",
       "note": "機種別棒ダイヤは機体記号の確定割当ではない"
     },
     "anaLocations": {
       "status": "no_monitored_aircraft_listed",
       "sourceUrl": "https://www.tsuitachimochi.net/flights/aircraft-locations",
-      "siteUpdatedAt": "2026-12-19 23:50:28",
+      "siteUpdatedAt": "2026-12-20 07:55:30",
       "registrationsSeen": [],
       "nextVerified": false,
       "note": "Nextはレジ番と便名が同一レコードで照合できる場合のみ採用"
     }
   },
-  "events": [
-    {
-      "date": "2026-12-19",
-      "direction": "departure",
-      "airline": "JAL",
-      "flightNumber": "430",
-      "flightDisplay": "JL430",
-      "registration": "JA344J",
-      "livery": "JAL トゥンクトゥンクJET",
-      "origin": "松山",
-      "destination": "羽田",
-      "departureScheduled": "07:30",
-      "arrivalScheduled": "08:50",
-      "evidence": "unofficial_aircraft_plan",
-      "sourceUrl": "https://oyaji-photo.club/20261219jl/"
-    },
-    {
-      "date": "2026-12-19",
-      "direction": "arrival",
-      "airline": "JAL",
-      "flightNumber": "2309",
-      "flightDisplay": "JL2309",
-      "registration": "JA228J",
-      "livery": "J-AIR創立30周年記念JET",
-      "origin": "伊丹",
-      "destination": "松山",
-      "departureScheduled": "18:10",
-      "arrivalScheduled": "19:00",
-      "evidence": "unofficial_aircraft_plan",
-      "sourceUrl": "https://oyaji-photo.club/20261219jl/"
-    },
-    {
-      "date": "2026-12-19",
-      "direction": "departure",
-      "airline": "JAL",
-      "flightNumber": "2310",
-      "flightDisplay": "JL2310",
-      "registration": "JA228J",
-      "livery": "J-AIR創立30周年記念JET",
-      "origin": "松山",
-      "destination": "伊丹",
-      "departureScheduled": "19:30",
-      "arrivalScheduled": "20:25",
-      "evidence": "unofficial_aircraft_plan",
-      "sourceUrl": "https://oyaji-photo.club/20261219jl/"
-    }
-  ],
+  "events": [],
   "note": "JAL日別記事は非公式な機材予定。ANA機種予測から特定の機体番号を推測しない。機体番号付きADS-B照合は別の監視システムで確認する。"
 }
