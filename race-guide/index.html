@@ -1445,8 +1445,22 @@ const matsuyamaVerifiedMeetings=[
  {kind:'offsite',name:'佐世保',start:'20261210',end:'20261213',grade:'GⅢ',title:'開設76周年記念 九十九島賞争奪戦'},
  {kind:'offsite',name:'広島',start:'20261212',end:'20261214',grade:'FⅠ',mode:'☀️'},
  {kind:'offsite',name:'小田原',start:'20261214',end:'20261216',grade:'FⅠ',title:'J:COMカップ争奪戦'},
- {kind:'home',name:'高松 IN 松山',start:'20261218',end:'20261220',grade:'FⅡ',title:'ＲＮＣ杯',mode:'🌅'}
+ {kind:'home',name:'高松 IN 松山',start:'20261218',end:'20261220',grade:'FⅡ',title:'ＲＮＣ杯',mode:'🌅'},
+ {kind:'offsite',name:'豊橋',start:'20261219',end:'20261221',grade:'FⅠ',title:'２１プロモーション杯',mode:'☀️'},
+ {kind:'offsite',name:'川崎',start:'20261219',end:'20261222',grade:'GⅢ',title:'開設77周年記念 桜花賞・海老澤清杯',mode:'🌙'}
 ];
+// Official Matsuyama published sale dates, only as a date-bounded schedule fallback.
+// Never override a usable same-day sales row or a closure.
+function matsuyamaTickerFacility(facility,date){
+ if(!['20261221','20261222'].includes(date)||facility?.closed||facility?.status==='verified_row'||(facility?.status==='partial'&&facility.sales?.length))return facility;
+ const sales=matsuyamaVerifiedMeetings.filter(e=>e.kind==='offsite'&&e.start<=date&&e.end>=date).map(e=>e.name);
+ return {...facility,name:'松山競輪場',status:'partial',sales,calendarOnly:true,source:'https://www.matsuyamakeirin.jp/race/'};
+}
+// Use only actual values in captions, not fetch-state placeholders.
+function matsuyamaDisplayValue(value){
+ const t=String(value??'').trim();
+ return /^(?:[-―—ー]+|不明|未定|N\/?A|undefined|null|[（(]?(?:開催名|グレード|開催状況|情報)?(?:未確認|未取得|取得中)[）)]?)$/i.test(t)?'':t;
+}
 // Use complete official venue names before joining offsite sales to daily race metadata.
 function matsuyamaVenueName(value){
  const raw=norm(typeof value==='object'&&value!==null?(value.name||value.venue||''):value);
@@ -1488,31 +1502,32 @@ function matsuyamaSaleRank(name,rows,now){
 function matsuyamaMeetingLabel(name,rows,now,kind='offsite'){
  const date=day(new Date(now)),canonical=matsuyamaVenueName(name),venue=rows.find(v=>v.group==='keirin'&&matsuyamaVenueName(v.name)===canonical);
  const record=matsuyamaMeetingRecords(date).find(e=>e.kind===kind&&e.start<=date&&e.end>=date&&(kind==='home'||matsuyamaVenueName(e.name)===canonical));
- const title=record?.title||venue?.event||venue?.event_epg||'';
- const grade=matsuyamaGrade(record?.grade||venue?.grade);
- const stage=venue?meetingLabels(venue).filter(x=>x!==matsuyamaGrade(venue.grade)):record?.end===date?'最終日':'';
- return [venue?.mode||record?.mode,(kind==='home'&&record?.name)||canonical,grade||'（グレード未確認）',title?'「'+title+'」':'（開催名未確認）',...(Array.isArray(stage)?stage:[stage])].filter(Boolean).join(' ');
+ const title=[record?.title,venue?.event,venue?.event_epg].map(matsuyamaDisplayValue).find(Boolean)||'';
+ const grade=[record?.grade,venue?.grade].map(g=>matsuyamaGrade(matsuyamaDisplayValue(g))).find(g=>['GP','GⅠ','GⅡ','GⅢ','FⅠ','FⅡ'].includes(g))||'';
+ const stage=(venue?meetingLabels(venue).filter(x=>x!==matsuyamaGrade(venue.grade)):[]).map(matsuyamaDisplayValue).filter(Boolean);
+ if(!stage.length&&record){if(record.end===date)stage.push('最終日');else if(record.start===date)stage.push('初日');}
+ return [venue?.mode||record?.mode,(kind==='home'&&record?.name)||canonical,grade,title?'「'+title+'」':'',...stage].map(matsuyamaDisplayValue).filter(Boolean).join(' ');
 }
 function matsuyamaInfo(rows,facilities,now){
  const home=rows.find(v=>v.group==='keirin'&&norm(v.name)==='松山');
- const facility=facilities.find(f=>f.name==='松山競輪場');
+ const facility=matsuyamaTickerFacility(facilities.find(f=>f.name==='松山競輪場'),day(new Date(now)));
  const verified=facility?.status==='verified_row'&&Array.isArray(facility.sales);
  const sales=(verified||facility?.status==='partial')&&Array.isArray(facility.sales)?[...new Set(facility.sales.map(matsuyamaVenueName).filter(Boolean))].sort((a,b)=>matsuyamaSaleRank(a,rows,now)-matsuyamaSaleRank(b,rows,now)):[];
  const scheduledHome=matsuyamaMeetingRecords(day(new Date(now))).find(e=>e.kind==='home'&&e.start<=day(new Date(now))&&e.end>=day(new Date(now)));
- const homeText=home?(home.confirmed?'本場開催終了　'+matsuyamaMeetingLabel('松山',rows,now,'home'):home.end>now||home.pending?['本場開催中',matsuyamaMeetingLabel('松山',rows,now,'home')].join('　'):'本場開催・終了未確認　'+matsuyamaMeetingLabel('松山',rows,now,'home')):scheduledHome?'本場開催予定　'+matsuyamaMeetingLabel('松山',rows,now,'home')+'（開催状況未確認）':(facility?.calendarOnly||latestOffsite(day(new Date(now)))?.home_status==='not_held')?'本日は本場非開催日':'本場開催情報取得未確認';
+ const homeText=home?(home.confirmed?'本場開催終了　':home.end>now||home.pending?'本場開催中　':'本場開催　')+matsuyamaMeetingLabel('松山',rows,now,'home'):scheduledHome?'本場開催予定　'+matsuyamaMeetingLabel('松山',rows,now,'home'):(facility?.calendarOnly||latestOffsite(day(new Date(now)))?.home_status==='not_held')?'本日は本場非開催日':'';
  const salesEnded=verified&&sales.length>0&&sales.every(name=>{const v=rows.find(r=>r.group==='keirin'&&matsuyamaVenueName(r.name)===name);return !!v&&(v.confirmed===true||(Number.isFinite(v.verifiedLastRaceAt)&&v.verifiedLastRaceAt<=now));});
- const saleText=facility?.closed?'本日は休館日（発売・払戻なし）':salesEnded?'本日の場外発売は終了':sales.length?sales.map(n=>matsuyamaMeetingLabel(n,rows,now)).join(' ／ ')+(verified?'':'（その他未確認）'):verified?'本日の場外発売なし':'発売情報未確認';
+ const saleText=facility?.closed?'本日は休館日（発売・払戻なし）':salesEnded?'本日の場外発売は終了':sales.length?sales.map(n=>matsuyamaMeetingLabel(n,rows,now)).join(' ／ '):verified?'本日の場外発売なし':'';
+ const saleHeading=facility?.calendarOnly?'場外発売予定（確認分）':verified?'場外発売':'場外発売（確認分）';
  const targets=rows.filter(v=>v.group==='keirin'&&(norm(v.name)==='松山'||sales.some(n=>n===matsuyamaVenueName(v.name))));
  const races=targets.flatMap(v=>(v.races||[]).filter(r=>r.at>now&&!r.finished).map(r=>({...r,name:norm(v.name)}))).sort((a,b)=>a.at-b.at);
- return {homeText,saleText,sales:salesEnded||facility?.closed?[]:sales,tickerText:facility?.closed?'本日は休館日です　◆　場外発売・払戻はありません':races.length?races.map(r=>r.name+' '+r.no+'R '+r.time+'発走'+(r.raceName?' '+r.raceName:'')).join('　◆　'):salesEnded?'本日の場外発売は終了しました':verified&&!sales.length?'本日の場外発売なし':verified?'本日の場外発売：'+saleText+'　◆　次の発走情報なし／未取得':homeText+'　◆　場外発売情報未確認'};
+ return {homeText,saleText,saleHeading,sales:salesEnded||facility?.closed?[]:sales,tickerText:facility?.closed?'本日は休館日です　◆　場外発売・払戻はありません':races.length?races.map(r=>r.name+' '+r.no+'R '+r.time+'発走'+(r.raceName?' '+r.raceName:'')).join('　◆　'):salesEnded?'本日の場外発売は終了しました':verified&&!sales.length?'本日の場外発売なし':''};
 }
 function matsuyamaHeaderText(rows,facilities,now){
  const info=matsuyamaInfo(rows,facilities,now);
  const facility=facilities.find(f=>f.name==='松山競輪場');
  if(facility?.closed)return '本日は休館日（発売・払戻なし）';
  const sales=info.sales.map(name=>matsuyamaMeetingLabel(name,rows,now));
- if(sales.length)return info.homeText+'　◆　場外発売'+(facility?.calendarOnly?'予定':facility?.status==='partial'?'（一部確認）':'')+'：'+sales.join('　／　');
- return info.homeText+'　◆　'+info.saleText;
+ return [info.homeText,sales.length?info.saleHeading+'：'+sales.join('　／　'):info.saleText].filter(Boolean).join('　◆　');
 }
 function matsuyamaUpcomingNotices(date){
  const records=matsuyamaMeetingRecords(date).filter(e=>e.start>date);
@@ -1522,7 +1537,8 @@ function matsuyamaUpcomingNotices(date){
   const list=records.filter(e=>e.kind===kind);
   for(const e of list.filter(e=>e.start===list[0]?.start).sort((a,b)=>matsuyamaGradeRank(a.grade)-matsuyamaGradeRank(b.grade))){
    const dates=md(e.start)+(e.end&&e.end!==e.start?'〜'+md(e.end):'');
-   const display=[dates,kind==='home'?e.name:matsuyamaVenueName(e.name),matsuyamaGrade(e.grade)||'（グレード未確認）',e.title?'「'+e.title+'」':'（開催名未確認）'].filter(Boolean).join(' ');
+   const title=matsuyamaDisplayValue(e.title),grade=matsuyamaGrade(matsuyamaDisplayValue(e.grade));
+   const display=[dates,kind==='home'?e.name:matsuyamaVenueName(e.name),['GP','GⅠ','GⅡ','GⅢ','FⅠ','FⅡ'].includes(grade)?grade:'',title?'「'+title+'」':''].map(matsuyamaDisplayValue).filter(Boolean).join(' ');
    const admission=kind==='home'?matsuyamaAdmissionForMode(e.mode||e.type||e.day_type):'';
    notices.push((kind==='home'?'次回の本場開催：':'次回の場外発売：')+display+(admission?'。'+admission:''));
   }
@@ -1551,7 +1567,7 @@ function renderMatsuyamaHeader(rows,facilities,now){
   label.replaceChildren(img);img.src='logos/'+encodeURIComponent('keirin-松山.png');
  }
 
- const track=el('matsu-header-track'),txt=[matsuyamaHeaderText(rows,facilities,now),...matsuyamaUpcomingNotices(day(new Date(now))),matsuyamaAdmissionNotice(rows,facilities,now)].filter(Boolean).join('　◆　');
+ const track=el('matsu-header-track'),txt=[matsuyamaHeaderText(rows,facilities,now),...matsuyamaUpcomingNotices(day(new Date(now))),matsuyamaAdmissionNotice(rows,facilities,now)].filter(Boolean).join('　◆　')||'開催案内を取得中';
  if(track.dataset.text===txt&&track.dataset.width===String(track.clientWidth))return;
  track.dataset.text=txt;track.dataset.width=String(track.clientWidth);
  const span=node('span','');
@@ -1573,8 +1589,8 @@ function renderMatsuyamaHeader(rows,facilities,now){
 function renderMatsuyama(rows,facilities,now){
  const info=matsuyamaInfo(rows,facilities,now),root=el('matsu-info'),key=JSON.stringify([info.homeText,info.saleText,info.sales]);
  root.dataset.saleCount=String(info.sales.length);
- if(root.dataset.key!==key){root.dataset.key=key;const home=node('div',info.homeText,'matsu-home-line'),sales=node('div','','matsu-sale-line');sales.append(node('strong','場外発売'));if(info.sales.length){const list=node('div','','matsu-sale-logos');list.dataset.count=String(info.sales.length);for(const name of info.sales){const venue=norm(name),tile=node('div','','matsu-sale-logo');const logo=historicLogos.keirin?.[venue];tile.title=venue;if(logo){const img=new Image();img.alt=venue;img.onerror=()=>tile.replaceChildren(node('span',venue));tile.append(img);img.src=logo}else tile.append(node('span',venue));list.append(tile)}sales.append(list)}else sales.append(node('span',info.saleText));root.replaceChildren(home,sales)}
- ticker(el('matsu-ticker'),[matsuyamaAdmissionNotice(rows,facilities,now),info.sales.length?'場外発売：'+info.saleText:'',info.tickerText,...matsuyamaUpcomingNotices(day(new Date(now)))].filter(Boolean).join('　◆　'));
+ if(root.dataset.key!==key){root.dataset.key=key;const home=node('div',info.homeText||'本場開催情報を取得中','matsu-home-line'),sales=node('div','','matsu-sale-line');sales.append(node('strong','場外発売'));if(info.sales.length){const list=node('div','','matsu-sale-logos');list.dataset.count=String(info.sales.length);for(const name of info.sales){const venue=norm(name),tile=node('div','','matsu-sale-logo');const logo=historicLogos.keirin?.[venue];tile.title=venue;if(logo){const img=new Image();img.alt=venue;img.onerror=()=>tile.replaceChildren(node('span',venue));tile.append(img);img.src=logo}else tile.append(node('span',venue));list.append(tile)}sales.append(list)}else sales.append(node('span',info.saleText||'発売情報を取得中'));root.replaceChildren(home,sales)}
+ ticker(el('matsu-ticker'),[matsuyamaAdmissionNotice(rows,facilities,now),info.sales.length?info.saleHeading+'：'+info.saleText:'',info.tickerText,...matsuyamaUpcomingNotices(day(new Date(now)))].filter(Boolean).join('　◆　')||'開催案内を取得中');
 }
 // BOAT Auto publishes guides.xml independently of the slower three-day guide.
 let latestBoatGuide=null, latestBoatGuideDate='';
