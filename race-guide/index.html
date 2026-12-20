@@ -1689,7 +1689,7 @@ function boatVenueName(id,label){
  if(index>0)return boatNames[index];
  return norm(String(label||'').replace(/^[\s☀🌅🌙⭐★☽☼🚤\uFE0F]+/u,'').replace(/^BOAT\s*RACE\s*/i,'').replace(/^(?:ボートレース|競艇)\s*/,''));
 }
-const norm=s=>String(s||'').normalize('NFKC').replace(/\s*[【\[][^】\]]*[】\]]\s*$/g,'').replace(/^(BOATRACE)\s*|けいりん$|けいば$|オート$|競輪場$|競馬場$|競輪$|競馬$/g,'').trim().replace(/^京都向日町$/,'向日町').replace(/^伊東$/,'伊東温泉').replace(/^かわさき$/,'川崎').replace(/^こうち$/,'高知').replace(/^帯広ば$/,'帯広');
+const norm=s=>String(s||'').normalize('NFKC').replace(/\s*[【\[][^】\]]*[】\]]\s*$/g,'').replace(/^(BOATRACE)\s*|けいりん$|けいば$|オート$|競輪場$|競馬場$|競輪$|競馬$/g,'').trim().replace(/^京都向日町$/,'向日町').replace(/^伊東$/,'伊東温泉').replace(/^かわさき$/,'川崎').replace(/^なごや$/,'名古屋').replace(/^こうち$/,'高知').replace(/^帯広ば$/,'帯広');
 const mode=s=>/ミッド/.test(s)?'⭐':/ナイター|ナイト/.test(s)?'🌙':/モーニング/.test(s)?'🌅':'☀️';
 const finished=r=>/^(確定|終了|中止|不成立)$/.test(r.status||'');
 function timeAt(d,t,m){if(!/^\d{1,2}:\d{2}$/.test(t||''))return NaN;let [hr,min]=t.split(':').map(Number);let a=parse(d+String(hr%24).padStart(2,'0')+String(min).padStart(2,'0')+'00 +0900');return a+(hr>=24||m==='⭐'&&hr<5?86400000:0)}
