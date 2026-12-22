@@ -1206,8 +1206,9 @@ function venuePlan(g,n){
 function packedPlan(active,cap,separateMidnight=false){
  const bands=sessionBands('boat',active);const lines=[];let line=[],used=0;
  for(const band of bands){
-  // Workplace keirin: keep all midnight venues together on a fresh row.
-  if(separateMidnight&&band.label==='ミッドナイト'&&line.length){lines.push(line);line=[];used=0}
+  // Workplace keirin: keep midnight on its own row; if night would wrap,
+  // move the entire night group (including the heading) to the next row.
+  if(separateMidnight&&line.length&&(band.key==='⭐'||(band.key==='🌙'&&band.venues.length+1>cap-used))){lines.push(line);line=[];used=0}
   let remaining=band.venues.slice();
   while(remaining.length){
    // A new session gets a visible text heading plus a gap, rather than a full-width row.
