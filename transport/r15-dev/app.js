@@ -4609,7 +4609,12 @@
     }
     // Actual timetable dates independently checked against both JR line
     // timetables, 2469 and 2470. Do not roll these forward as live data.
-    if(['2026-12-18','2026-12-19','2026-12-20','2026-12-23'].includes(now.iso)){
+    // Regular timetable is retained as an explicitly provisional fallback for
+    // the current published timetable edition, rather than expiring daily.
+    // Never infer a live position, delay or arrival alert from these rows.
+    const verifiedArrivalDate=['2026-12-18','2026-12-19','2026-12-20','2026-12-23','2026-12-24'].includes(now.iso);
+    const referenceArrivalDate=now.iso>='2026-12-25'&&now.iso<='2027-01-31';
+    if(verifiedArrivalDate||referenceArrivalDate){
       const south=JR_DEC_SOUTH_ARRIVAL_TIMES.map(r=>r[0]==='9922D'?['4922D',...r.slice(1)]:r);
       south.push(
         ['1058D','10:18','宇和島','松山','limited'],
@@ -4630,7 +4635,7 @@
           .map(([trainNum,arrival,origin,destination,trainClass,officialServiceName])=>({
             trainNum,arrival,origin,destination,trainClass,officialServiceName,side,
             source:'official_timetable',terminating:destination==='松山',
-            position:'',delayMinutes:0,scheduledPreDeparture:'所定時刻のみ・現在位置なし'
+            position:'',delayMinutes:0,scheduledPreDeparture:referenceArrivalDate?'基本ダイヤ（12/23照合）・実運行未確認':'所定時刻のみ・現在位置なし'
           })));
       return valid.concat(fallback);
     }
