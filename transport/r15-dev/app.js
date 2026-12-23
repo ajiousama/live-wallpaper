@@ -227,6 +227,95 @@
     return {...old,...cloud,matsuyamaPassengerArrivals:merged,
       partialArrivalFeed:!['north','south'].every(side=>scheduled.some(row=>row.side===side))};
   }
+  // A railway feed can advertise the same inbound train twice: a real
+  // Yosan/Uwajima position followed by a blank depot/adjacent-line marker.
+  // The fast Worker may retain the latter. Independently recover only
+  // exact train-number + current-day arrival matches, never a guessed position.
+  const JR_RAW_POSITION_URL='https://jr-shikoku-api-data-storage.haruk.in/tmp/currentPositions.json';
+  const JR_RAW_DIAGRAM_URL='https://jr-shikoku-api-data-storage.haruk.in/tmp/diagram-today.json';
+  let jrRawDiagramCache=null;
+  function rawJrStampFresh(stamp,at=Date.now()){
+    const age=at-Date.parse(String(stamp||''));
+    return Number.isFinite(age)&&age>=-15000&&age<=75000;
+  }
+  function rawJrArrivalCandidates(now,rows,baseFresh){
+    return matsuyamaInboundTimetable(now,baseFresh?rows:[]).filter(x=>{
+      const mins=toMinutes(padTime(x.arrival||''))-now.minutes;
+      return mins>=0&&mins<=100&&/^\d{1,5}[MD]$/i.test(String(x.trainNum||''))&&
+        !jrDecCancelledTrain(x.trainNum,now.iso)&&
+        !(baseFresh&&rows.some(y=>y.trainNum===x.trainNum&&y.side===x.side&&
+          padTime(y.arrival||'')===padTime(x.arrival||'')&&jrPositionUsable(y.position)));
+    });
+  }
+  function supplementRawJrRows(candidates,raw,diagram,at=Date.now()){
+    if(!rawJrStampFresh(raw?.fetchedAt,at)||!Array.isArray(raw?.data)||!(diagram instanceof Map))return [];
+    return candidates.flatMap(row=>{
+      const num=String(row.trainNum),route=diagram.get(num);
+      if(typeof route!=='string')return [];
+      const points=route.split('#').map(x=>x.split(',')).filter(x=>x.length>=3);
+      const arrivalIndex=points.findIndex(x=>cleanStation(x[0])==='松山'&&/^着/.test(x[1])&&
+        padTime(x[2])===padTime(row.arrival));
+      if(arrivalIndex<1)return [];
+      const prev=cleanStation(points[arrivalIndex-1][0]);
+      const north=row.side==='north';
+      if(!(north?['三津浜','伊予和気','堀江'].includes(prev):
+        ['市坪','北伊予','南伊予'].includes(prev)))return [];
+      const stations=new Set(points.slice(0,arrivalIndex).map(x=>cleanStation(x[0])));
+      const positions=raw.data.filter(x=>{
+        if(String(x?.TrainNum||'')!==num||x.Line!==(north?'yosan':'uwajima')||
+          Number(x.Direction)!==(north?1:0)||!/^(?:normal|express(?::|$))/.test(String(x.Type||'')))return false;
+        if(x.delay===''||x.delay==null||!Number.isFinite(Number(x.delay))||Number(x.delay)<0||Number(x.delay)>60)return false;
+        const pos=cleanStation(x.Pos);
+        return jrPositionUsable(pos)&&pos!=='松山'&&pos!=='松山駅'&&
+          pos.split(/[～〜]/).every(s=>stations.has(cleanStation(s)));
+      });
+      const unique=[...new Set(positions.map(x=>cleanStation(x.Pos)))];
+      if(unique.length!==1)return [];
+      const p=positions.find(x=>cleanStation(x.Pos)===unique[0]);
+      // Keep timetable metadata and preserve an optional known service name.
+      return [{...row,source:'today_diagram',position:unique[0],delayMinutes:Number(p.delay),
+        scheduledPreDeparture:'',positionSource:'raw_position_and_today_diagram'}];
+    });
+  }
+  async function fetchRawJrJson(url){
+    const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(6000)});
+    if(!r.ok)throw new Error('JR supplemental HTTP '+r.status);
+    return r.json();
+  }
+  async function loadRawJrArrivalSupplement(jr,generatedAt){
+    if(!useCloudflareJr||workplaceTestClock.hasOverride())return null;
+    const now=japanNow(),at=Date.now();
+    const rows=Array.isArray(jr?.matsuyamaPassengerArrivals)?jr.matsuyamaPassengerArrivals:[];
+    const baseFresh=jr?.ok===true&&jr?.positionFeedOk!==false&&rawJrStampFresh(generatedAt,at)&&
+      rawJrStampFresh(jr.positionObservedAt||jr.fetchedAt,at);
+    const candidates=rawJrArrivalCandidates(now,rows,baseFresh);
+    if(!candidates.length)return null;
+    const [raw,diagram]=await Promise.all([
+      fetchRawJrJson(JR_RAW_POSITION_URL),
+      jrRawDiagramCache?.date===now.iso?Promise.resolve(jrRawDiagramCache.map):
+        fetchRawJrJson(JR_RAW_DIAGRAM_URL).then(list=>{
+          if(!Array.isArray(list))throw new Error('JR daily diagram missing');
+          const map=new Map(list.flatMap(x=>Object.entries(x||{})));
+          if(map.size<50)throw new Error('JR daily diagram incomplete');
+          jrRawDiagramCache={date:now.iso,map};return map;
+        })
+    ]);
+    const added=supplementRawJrRows(candidates,raw,diagram);
+    if(!added.length)return null;
+    const key=x=>[x.trainNum,x.side,padTime(x.arrival||'')].join('|');
+    const updates=new Map(added.map(x=>[key(x),x]));
+    const existing=baseFresh?rows:[];
+    const known=new Set(existing.map(key));
+    const merged=existing.map(x=>updates.get(key(x))||x).concat(added.filter(x=>!known.has(key(x))));
+    // A standalone supplement contains arrivals only, and must never revive
+    // stale approach notifications or departure positions.
+    const observed=baseFresh&&Date.parse(jr.positionObservedAt||jr.fetchedAt)<Date.parse(raw.fetchedAt)
+      ?jr.positionObservedAt||jr.fetchedAt:raw.fetchedAt;
+    return {generatedAtJst:baseFresh?generatedAt:raw.fetchedAt,
+      jr:{...(baseFresh?jr:{approaching:[],matsuyamaInboundArrivalAlerts:[]}),
+        ok:true,positionFeedOk:true,fetchedAt:observed,positionObservedAt:observed,
+        matsuyamaPassengerArrivals:merged,partialArrivalFeed:true}};
+  }
   async function loadApproach() {
     const [cloud,legacy]=await Promise.allSettled([
       useCloudflareJr?loadCloudflareJr():Promise.resolve(null),
@@ -242,6 +331,14 @@
     approachLive.generatedAtJst=String(cf?.generatedAtJst||old?.generatedAtJst||'');
     approachLive.ok=!!(cf?.ok||old?.ok);
     approachLive.lastError=approachLive.ok?'':String(cloud.reason||legacy.reason||'');
+    try{
+      const supplemental=await loadRawJrArrivalSupplement(approachLive.ichitsubo,approachLive.generatedAtJst);
+      if(supplemental){
+        approachLive.ichitsubo=supplemental.jr;
+        approachLive.generatedAtJst=supplemental.generatedAtJst;
+        approachLive.ok=true;
+      }
+    }catch(err){console.warn('JR arrival supplement unavailable:',String(err));}
   }
   const AIRPORT_BOARD_URL=new URL('../../data/matsuyama-airport-board.json',document.currentScript?.src||location.href);
   const AIRPORT_DIRECT_URL='https://matsuyama-airport-board.malleable-bugle.workers.dev/board';
