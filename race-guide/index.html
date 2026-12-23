@@ -1530,8 +1530,9 @@ function matsuyamaHeaderText(rows,facilities,now){
  const sales=info.sales.map(name=>matsuyamaMeetingLabel(name,rows,now));
  return [info.homeText,sales.length?info.saleHeading+'：'+sales.join('　／　'):info.saleText].filter(Boolean).join('　◆　');
 }
-function matsuyamaUpcomingNotices(date){
+function matsuyamaUpcomingNotices(date,currentAdmission=''){
  const records=matsuyamaMeetingRecords(date).filter(e=>e.start>date);
+ const seenAdmissions=new Set(currentAdmission?[currentAdmission]:[]);
  const md=d=>Number(d.slice(4,6))+'/'+Number(d.slice(6,8));
  const notices=[];
  for(const kind of ['offsite','home']){
@@ -1541,7 +1542,9 @@ function matsuyamaUpcomingNotices(date){
    const title=matsuyamaDisplayValue(e.title),grade=matsuyamaGrade(matsuyamaDisplayValue(e.grade));
    const display=[dates,kind==='home'?e.name:matsuyamaVenueName(e.name),['GP','GⅠ','GⅡ','GⅢ','FⅠ','FⅡ'].includes(grade)?grade:'',title?'「'+title+'」':''].map(matsuyamaDisplayValue).filter(Boolean).join(' ');
    const admission=kind==='home'?matsuyamaAdmissionForMode(e.mode||e.type||e.day_type):'';
-   notices.push((kind==='home'?'次回の本場開催：':'次回の場外発売：')+display+(admission?'。'+admission:''));
+   const appendAdmission=admission&&!seenAdmissions.has(admission);
+   if(appendAdmission)seenAdmissions.add(admission);
+   notices.push((kind==='home'?'次回の本場開催：':'次回の場外発売：')+display+(appendAdmission?'。'+admission:''));
   }
  }
  return notices;
@@ -1568,7 +1571,8 @@ function renderMatsuyamaHeader(rows,facilities,now){
   label.replaceChildren(img);img.src='logos/'+encodeURIComponent('keirin-松山.png');
  }
 
- const track=el('matsu-header-track'),txt=[matsuyamaHeaderText(rows,facilities,now),...matsuyamaUpcomingNotices(day(new Date(now))),matsuyamaAdmissionNotice(rows,facilities,now)].filter(Boolean).join('　◆　')||'開催案内を取得中';
+ const admission=matsuyamaAdmissionNotice(rows,facilities,now);
+ const track=el('matsu-header-track'),txt=[matsuyamaHeaderText(rows,facilities,now),...matsuyamaUpcomingNotices(day(new Date(now)),admission),admission].filter(Boolean).join('　◆　')||'開催案内を取得中';
  if(track.dataset.text===txt&&track.dataset.width===String(track.clientWidth))return;
  track.dataset.text=txt;track.dataset.width=String(track.clientWidth);
  const span=node('span','');
@@ -1591,7 +1595,8 @@ function renderMatsuyama(rows,facilities,now){
  const info=matsuyamaInfo(rows,facilities,now),root=el('matsu-info'),key=JSON.stringify([info.homeText,info.saleText,info.sales]);
  root.dataset.saleCount=String(info.sales.length);
  if(root.dataset.key!==key){root.dataset.key=key;const home=node('div',info.homeText||'本場開催情報を取得中','matsu-home-line'),sales=node('div','','matsu-sale-line');sales.append(node('strong','場外発売'));if(info.sales.length){const list=node('div','','matsu-sale-logos');list.dataset.count=String(info.sales.length);for(const name of info.sales){const venue=norm(name),tile=node('div','','matsu-sale-logo');const logo=historicLogos.keirin?.[venue];tile.title=venue;if(logo){const img=new Image();img.alt=venue;img.onerror=()=>tile.replaceChildren(node('span',venue));tile.append(img);img.src=logo}else tile.append(node('span',venue));list.append(tile)}sales.append(list)}else sales.append(node('span',info.saleText||'発売情報を取得中'));root.replaceChildren(home,sales)}
- ticker(el('matsu-ticker'),[matsuyamaAdmissionNotice(rows,facilities,now),info.sales.length?info.saleHeading+'：'+info.saleText:'',info.tickerText,...matsuyamaUpcomingNotices(day(new Date(now)))].filter(Boolean).join('　◆　')||'開催案内を取得中');
+ const admission=matsuyamaAdmissionNotice(rows,facilities,now);
+ ticker(el('matsu-ticker'),[admission,info.sales.length?info.saleHeading+'：'+info.saleText:'',info.tickerText,...matsuyamaUpcomingNotices(day(new Date(now)),admission)].filter(Boolean).join('　◆　')||'開催案内を取得中');
 }
 // BOAT Auto publishes guides.xml independently of the slower three-day guide.
 let latestBoatGuide=null, latestBoatGuideDate='';
