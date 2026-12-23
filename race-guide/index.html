@@ -985,11 +985,16 @@ function yearEndFeature(v,date){
  }
  return null;
 }
-// Date-bounded official main races: NAR 2026/12/23 Nagoya card;
+// Date-bounded official main races: NAR/TCK dated cards and JRA published programmes;
 // BOAT RACE 2026/12/31 Queen's Climax final-day published sale schedule.
 // Other dates use only race-card metadata, never an estimated post time.
 const majorPostFallbacks={
  '20261223|名古屋|名古屋大賞典':[{no:10,time:'19:35',kind:'発走'}],
+ '20261224|園田|兵庫ゴールドトロフィー':[{no:11,time:'16:15',kind:'発走'}],
+ '20261226|中山|中山大障害':[{no:10,time:'15:00',kind:'発走'}],
+ '20261226|中山|ホープフルS':[{no:11,time:'15:45',kind:'発走'}],
+ '20261227|中山|有馬記念':[{no:11,time:'15:40',kind:'発走'}],
+ '20261229|大井|東京大賞典':[{no:9,time:'15:40',kind:'発走'}],
  '20261216|川崎|全日本2歳優駿':[{no:11,time:'20:10',kind:'発走'}],
  '20261226|住之江|クイーンズクライマックス シリーズ':[{no:12,time:'17:40',kind:'締切',label:'ドリーム12R'}],
  '20261228|住之江|クイーンズクライマックス':[{no:11,time:'17:06',kind:'締切',label:'11R'},{no:12,time:'17:40',kind:'締切',label:'12R'}],
