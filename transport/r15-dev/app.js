@@ -4609,7 +4609,7 @@
     }
     // Actual timetable dates independently checked against both JR line
     // timetables, 2469 and 2470. Do not roll these forward as live data.
-    if(['2026-12-18','2026-12-19','2026-12-20'].includes(now.iso)){
+    if(['2026-12-18','2026-12-19','2026-12-20','2026-12-23'].includes(now.iso)){
       const south=JR_DEC_SOUTH_ARRIVAL_TIMES.map(r=>r[0]==='9922D'?['4922D',...r.slice(1)]:r);
       south.push(
         ['1058D','10:18','宇和島','松山','limited'],
@@ -4619,7 +4619,7 @@
         ['1066D','14:19','宇和島','松山','limited'],
         ['1068D','15:19','宇和島','松山','limited']
       );
-      if(now.iso!=='2026-12-18')south.push(
+      if(['2026-12-19','2026-12-20'].includes(now.iso))south.push(
         ['8092D','13:03','伊予大洲','松山','limited','伊予灘ものがたり（双海編）'],
         ['8094D','18:30','八幡浜','松山','limited','伊予灘ものがたり（道後編）']
       );
