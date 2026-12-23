@@ -717,6 +717,11 @@ html.workplace-embedded #wall #national #horse-venues.venues[id].has-overseas-la
  background:#ffdc84;color:#251804;border:1px solid #fff0bf;border-radius:5px;
  padding:1px 8px;font-size:clamp(11px,1.25vw,16px);line-height:1.15;font-weight:900;
 }
+#wall #national .featured-meeting-label:not([hidden]){display:inline-flex;align-items:center;gap:4px}
+#wall #national .featured-heading-part{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto}
+#wall #national .featured-heading-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wall #national .featured-heading-time{flex:none;white-space:nowrap}
+#wall #national .featured-separator{flex:none}
 #wall #national .featured-meeting-label[hidden]{display:none}
 #wall #national #boat-venues .venue.boat-grand-prix{
  box-shadow:inset 0 0 0 2px #ffdc84;
@@ -973,18 +978,84 @@ function yearEndFeature(v,date){
  if(v.group==='keirin'&&venue==='いわき平'&&keirinGP2026[date]){
   return {venue,title:keirinGP2026[date],grade:'GP'};
  }
- if(v.group==='horse'&&date.startsWith('202612')&&!v.id.startsWith('overseas.')){
+ if(v.group==='horse'&&!v.id.startsWith('overseas.')){
   const programme=v.id.startsWith('jra.')?jraMajorCalendar:localMajorCalendar;
   const events=programme.filter(([d,n])=>d===date&&n===venue);
   if(events.length)return {venue,title:events.map(x=>x[3]).join('・'),grade:events.find(x=>x[2]==='GⅠ')?.[2]||events[0][2],multiple:events.length>1};
  }
  return null;
 }
-function renderFeaturedMeeting(g,active){
- const line=el(g+'-featured'),features=active.filter(v=>v.featuredMeeting).map(v=>v.featuredMeeting);
- line.hidden=features.length===0;
- line.textContent=features.map(({venue,title,grade,multiple})=>[venue,title,multiple?'':grade].filter(Boolean).join(' ')).join('　／　');
- line.title=line.textContent;
+// Date-bounded official main races: NAR 2026/12/23 Nagoya card;
+// BOAT RACE 2026/12/31 Queen's Climax final-day published sale schedule.
+// Other dates use only race-card metadata, never an estimated post time.
+const majorPostFallbacks={
+ '20261223|名古屋|名古屋大賞典':[{no:10,time:'19:35',kind:'発走'}],
+ '20261216|川崎|全日本2歳優駿':[{no:11,time:'20:10',kind:'発走'}],
+ '20261226|住之江|クイーンズクライマックス シリーズ':[{no:12,time:'17:40',kind:'締切',label:'ドリーム12R'}],
+ '20261228|住之江|クイーンズクライマックス':[{no:11,time:'17:06',kind:'締切',label:'11R'},{no:12,time:'17:40',kind:'締切',label:'12R'}],
+ '20261229|住之江|クイーンズクライマックス':[{no:11,time:'17:06',kind:'締切',label:'11R'},{no:12,time:'17:40',kind:'締切',label:'12R'}],
+ '20261230|住之江|クイーンズクライマックス':[{no:11,time:'17:06',kind:'締切',label:'11R'},{no:12,time:'17:40',kind:'締切',label:'12R'}],
+ '20261231|住之江|クイーンズクライマックス':[{no:11,time:'16:59',kind:'締切',label:'シリーズ11R'},{no:12,time:'17:40',kind:'締切',label:'決定戦12R'}]
+};
+function featuredRaceKey(value){
+ const clean=String(value||'').normalize('NFKC').toUpperCase().replace(/\s/g,'')
+  .replace(/^第\d+回/,'').replace(/オープン$/,'')
+  .replace(/(?:[（(]?(?:JPN(?:III|II|I|[123])|G(?:III|II|I|[123]))[）)]?)$/,'')
+  .replace(/ステークス$/,'S');
+ return ({'朝日杯FS':'朝日杯フューチュリティS','阪神JF':'阪神ジュベナイルF'})[clean]||clean;
+}
+function featuredRaceTimes(v,date,title,grade='',allowGrade=false){
+ const f=v.featuredMeeting,venue=f?.venue||norm(v.name),list=v.races||[];
+ const known=majorPostFallbacks[date+'|'+venue+'|'+title];
+ const timeValid=r=>r&&/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(r.time||'')&&['発走','締切'].includes(r.kind)&&(!Number.isFinite(r.at)||day(new Date(r.at))===date);
+ const format=(r,label='')=>[label,r.time+r.kind].filter(Boolean).join(' ');
+ if(known)return known.flatMap(k=>{
+   const same=list.filter(r=>Number(r.no)===k.no);
+   if(same.some(r=>r.cancelled))return [];
+   const live=same.find(r=>timeValid(r)&&r.kind===k.kind);
+   return [format(live||k,k.label||'')];
+ });
+ const key=featuredRaceKey(title);
+ let candidates=list.filter(r=>key&&featuredRaceKey(r.raceName)===key);
+ if(!candidates.length&&v.group==='horse'&&allowGrade&&grade){
+   // A grade-only match is permitted only for a single unnamed race.
+   candidates=list.filter(r=>!String(r.raceName||'').trim()&&majorGrade(r.grade)===grade);
+ }
+ if(!candidates.length&&v.group!=='horse'){
+   // Finals only, not trials or preliminary/semifinal stages. Ambiguous
+   // multiple finals require identifiable actual race names or dated cards.
+   candidates=list.filter(r=>{
+     const n=String(r.raceName||'').normalize('NFKC').replace(/\s/g,'');
+     return n&&!/予選|準(?:々)?優勝|準(?:々)?決勝|トライアル|選抜/.test(n)&&/優勝戦$|決勝(?:戦)?$|王座決定戦$|賞金女王決定戦$/.test(n);
+   });
+ }
+ const nos=new Set(candidates.map(r=>Number(r.no)));
+ if(nos.size!==1||candidates.some(r=>r.cancelled))return [];
+ const valid=candidates.filter(timeValid).sort((a,b)=>Number(b.kind==='発走')-Number(a.kind==='発走'));
+ return valid.length?[format(valid[0])]:[];
+}
+function featuredHeadingParts(g,active,date){
+ return active.filter(v=>v.featuredMeeting).flatMap(v=>{
+  const f=v.featuredMeeting,{venue,title,grade,multiple}=f;
+  if(g==='horse'&&multiple){
+   const events=(v.id.startsWith('jra.')?jraMajorCalendar:localMajorCalendar).filter(e=>e[0]===date&&e[1]===venue);
+   return events.map(e=>({label:[venue,e[3],e[2]].filter(Boolean).join(' '),time:featuredRaceTimes(v,date,e[3],e[2],false).join('／')}));
+  }
+  return [{label:[venue,title,multiple?'':grade].filter(Boolean).join(' '),time:featuredRaceTimes(v,date,title,grade,true).join('／')}];
+ });
+}
+function renderFeaturedMeeting(g,active,date){
+ const line=el(g+'-featured'),parts=featuredHeadingParts(g,active,date);
+ line.hidden=parts.length===0;
+ line.replaceChildren();
+ parts.forEach(({label,time},i)=>{
+   if(i)line.append(node('span','／','featured-separator'));
+   const item=node('span','','featured-heading-part');
+   item.append(node('span',label,'featured-heading-name'));
+   if(time)item.append(node('span',time,'featured-heading-time'));
+   line.append(item);
+ });
+ line.title=parts.map(p=>[p.label,p.time].filter(Boolean).join(' ')).join('　／　');
 }
 function highlightMajorMeetings(rows,date){
  for(const v of rows){
@@ -1403,7 +1474,7 @@ function nextRacePerVenue(venues,now){
 }
 function render(){el('clock').textContent=jst.format(new Date());let now=december13Preview?december13At:Date.now(),today=day(new Date(now)),root=el('national');if(!root.children.length){for(let [id,label,color] of groups){let s=node('section');s.style.setProperty('--accent',color);let h=node('h2',label,'session-heading');{const featured=node('span','','featured-meeting-label');featured.id=id+'-featured';featured.hidden=true;h.append(featured)}if(id==='boat'||id==='keirin'){let legend=node('span','','session-legend');legend.id=id+'-legend';h.append(legend)}s.append(h);let v=node('div','','venues');v.id=id+'-venues';let t=node('div','','ticker');t.id=id+'-ticker';s.append(v,t);if(id==='auto'&&!workplaceEmbedded){let bottom=node('div','','bottom-pair');bottom.append(s);let home=node('section','','matsuyama-today');home.id='matsuyama-today';home.append(node('h2','🚴 本日の松山競輪場'));let info=node('div','','matsuyama-info');info.id='matsu-info';let homeLine=node('div','','ticker');homeLine.id='matsu-ticker';home.append(info,homeLine);bottom.append(home);root.append(bottom)}else root.append(s)}let r=node('section');r.id='regional';r.append(node('strong','近隣発売案内'));let t=node('div','','ticker');t.id='regional-ticker';r.append(t);root.append(r)}
 let off=latestOffsite(today), facilities=off?.date?.replace(/-/g,'')===today?matsuyamaCalendarFallback(off.facilities||[],today):matsuyamaCalendarFallback([],today);
-let rows=december13Preview?december13Rows():stressMode?stressRows():combined(today);if(december13Preview){facilities=matsuyamaCalendarFallback([],today);el('clock').textContent=jst.format(new Date(now));el('status').textContent='12/13予定試験｜地方4場・ボート17場｜個別時刻は確認済み分のみ';document.querySelector('h1').textContent='公営競技総合開催案内 12/13（日）試験';}if(stressMode){el('status').textContent='負荷試験：44場（架空開催）';el('national').dataset.test='true';document.querySelector('h1').textContent='公営競技総合開催案内｜44場 TEST';}highlightMajorMeetings(rows,today);fitVenuePanels(rows,now);for(let [g] of groups){let all=rows.filter(v=>v.group===g),active=all.filter(v=>!v.confirmed&&(v.end>now||v.pending)),vroot=el(g+'-venues');let key=JSON.stringify([active,failed,!!data,data?.date,resultData?.date,resultData?.auto?.status]);if(vroot.dataset.key!==key){vroot.dataset.key=key;vroot.replaceChildren(...renderBands(g,active));scheduleMeetingMetaSizing();renderFeaturedMeeting(g,active);let legend=el(g+'-legend');if(legend){legend.replaceChildren(...sessionBands(g,active).map(b=>{let item=node('span',b.label+' '+b.venues.length);item.style.setProperty('--session-color',b.color);return item}))}if(!active.length)vroot.append(node('div',g==='auto'&&resultData?.auto?.status==='not_implemented'?'開催・結果取得：未接続':failed&&!resultData?'取得異常':!data||data.date!==today?'本日データ取得中':all.length?(all.every(v=>v.confirmed)?'本日の開催は終了しました':'掲載レース終了（開催終了未確認）'):'開催情報未確認','warning'))}let races=workplaceEmbedded?nextRacePerVenue(active,now):active.flatMap(v=>v.races.filter(r=>r.at>now&&!r.finished&&!r.cancelled).map(r=>({...r,name:emoji(v.id)+norm(v.name)}))).sort((a,b)=>a.at-b.at);const featuredPost=g==='horse'&&!december13Preview&&!stressMode?kawasakiFeaturedPost(all,today,now):'';if(featuredPost)races=races.filter(r=>Number(r.no)!==11||!String(r.name||'').endsWith('川崎'));const nextText=(december13Preview&&g==='horse'?'香港スプリント 15:50発走　◆　香港マイル 17:00発走　◆　香港カップ 17:50発走　◆　中京 1R 09:40発走　◆　中山 1R 09:50発走　◆　阪神 1R 10:00発走':races.map(r=>(r.overseas?r.raceName:r.name+' '+r.no+'R')+' '+r.time+r.kind).join('　◆　'))||(december13Preview?'開催予定・発走時刻未確認':'');const cancelled=all.flatMap(v=>v.races.filter(r=>r.cancelled).map(r=>norm(v.name)+' '+r.no+'R 中止'));const cancellationText=cancelled.length?'⚠ 競走中止情報　'+cancelled.join('　◆　'):'';const priorText=previousPayoutItems(g,today,active).map(p=>p.text).join('　◆　');const colorSample=payoutColorPreview?({boat:'色見本 ❶-❷-❸　◆　❹-❺-❻',keirin:'色見本 ❶-❷-❸　◆　❹-❺-❻　◆　❼-❽-❾'})[g]:'';const payoutText=colorSample||(december13Preview?'':[todayPayoutText(g,today),priorText].filter(Boolean).join('　◆　'));const line=el(g+'-ticker');const onTime=december13Preview||stressMode?[]:raceSoonItems(all,now,true);const soon=onTime.length||december13Preview||stressMode?[]:raceSoonItems(active,now);if(onTime.length||soon.length){renderRaceSoon(line,onTime.length?onTime:soon,!!onTime.length);continue;}line.classList.remove('race-soon','race-now','has-cutoff');const jraEnded=g==='horse'&&!december13Preview&&jraAllVenuesFinished(resultData,today);const confirmation=g==='horse'&&!december13Preview&&!jraEnded?jraConfirmationText(today,now):'';line.classList.toggle('jra-confirmed-alert',!!confirmation);if(confirmation){line.classList.remove('payout-alert','cancellation-alert');ticker(line,confirmation);continue;}const held=workplaceEmbedded&&line.classList.contains('payout-alert')&&Number(line.dataset.payoutUntil||0)>now;const showPayout=!!colorSample||!!payoutText&&(jraEnded||held||!nextText||Math.floor(now/30000)%2===1||!!alertText(g));const showCancelled=!colorSample&&!!cancellationText&&(!nextText&&!payoutText||Math.floor(now/30000)%3===0);line.classList.toggle('cancellation-alert',showCancelled);line.classList.toggle('payout-alert',showPayout&&!showCancelled);ticker(line,showCancelled?cancellationText:showPayout?payoutText:nextText||(featuredPost?'':'次のレース情報なし／未取得'),showCancelled||showPayout?'':featuredPost)}
+let rows=december13Preview?december13Rows():stressMode?stressRows():combined(today);if(december13Preview){facilities=matsuyamaCalendarFallback([],today);el('clock').textContent=jst.format(new Date(now));el('status').textContent='12/13予定試験｜地方4場・ボート17場｜個別時刻は確認済み分のみ';document.querySelector('h1').textContent='公営競技総合開催案内 12/13（日）試験';}if(stressMode){el('status').textContent='負荷試験：44場（架空開催）';el('national').dataset.test='true';document.querySelector('h1').textContent='公営競技総合開催案内｜44場 TEST';}highlightMajorMeetings(rows,today);fitVenuePanels(rows,now);for(let [g] of groups){let all=rows.filter(v=>v.group===g),active=all.filter(v=>!v.confirmed&&(v.end>now||v.pending)),vroot=el(g+'-venues');let key=JSON.stringify([active,failed,!!data,data?.date,resultData?.date,resultData?.auto?.status]);if(vroot.dataset.key!==key){vroot.dataset.key=key;vroot.replaceChildren(...renderBands(g,active));scheduleMeetingMetaSizing();renderFeaturedMeeting(g,active,today);let legend=el(g+'-legend');if(legend){legend.replaceChildren(...sessionBands(g,active).map(b=>{let item=node('span',b.label+' '+b.venues.length);item.style.setProperty('--session-color',b.color);return item}))}if(!active.length)vroot.append(node('div',g==='auto'&&resultData?.auto?.status==='not_implemented'?'開催・結果取得：未接続':failed&&!resultData?'取得異常':!data||data.date!==today?'本日データ取得中':all.length?(all.every(v=>v.confirmed)?'本日の開催は終了しました':'掲載レース終了（開催終了未確認）'):'開催情報未確認','warning'))}let races=workplaceEmbedded?nextRacePerVenue(active,now):active.flatMap(v=>v.races.filter(r=>r.at>now&&!r.finished&&!r.cancelled).map(r=>({...r,name:emoji(v.id)+norm(v.name)}))).sort((a,b)=>a.at-b.at);const featuredPost=g==='horse'&&!december13Preview&&!stressMode?kawasakiFeaturedPost(all,today,now):'';if(featuredPost)races=races.filter(r=>Number(r.no)!==11||!String(r.name||'').endsWith('川崎'));const nextText=(december13Preview&&g==='horse'?'香港スプリント 15:50発走　◆　香港マイル 17:00発走　◆　香港カップ 17:50発走　◆　中京 1R 09:40発走　◆　中山 1R 09:50発走　◆　阪神 1R 10:00発走':races.map(r=>(r.overseas?r.raceName:r.name+' '+r.no+'R')+' '+r.time+r.kind).join('　◆　'))||(december13Preview?'開催予定・発走時刻未確認':'');const cancelled=all.flatMap(v=>v.races.filter(r=>r.cancelled).map(r=>norm(v.name)+' '+r.no+'R 中止'));const cancellationText=cancelled.length?'⚠ 競走中止情報　'+cancelled.join('　◆　'):'';const priorText=previousPayoutItems(g,today,active).map(p=>p.text).join('　◆　');const colorSample=payoutColorPreview?({boat:'色見本 ❶-❷-❸　◆　❹-❺-❻',keirin:'色見本 ❶-❷-❸　◆　❹-❺-❻　◆　❼-❽-❾'})[g]:'';const payoutText=colorSample||(december13Preview?'':[todayPayoutText(g,today),priorText].filter(Boolean).join('　◆　'));const line=el(g+'-ticker');const onTime=december13Preview||stressMode?[]:raceSoonItems(all,now,true);const soon=onTime.length||december13Preview||stressMode?[]:raceSoonItems(active,now);if(onTime.length||soon.length){renderRaceSoon(line,onTime.length?onTime:soon,!!onTime.length);continue;}line.classList.remove('race-soon','race-now','has-cutoff');const jraEnded=g==='horse'&&!december13Preview&&jraAllVenuesFinished(resultData,today);const confirmation=g==='horse'&&!december13Preview&&!jraEnded?jraConfirmationText(today,now):'';line.classList.toggle('jra-confirmed-alert',!!confirmation);if(confirmation){line.classList.remove('payout-alert','cancellation-alert');ticker(line,confirmation);continue;}const held=workplaceEmbedded&&line.classList.contains('payout-alert')&&Number(line.dataset.payoutUntil||0)>now;const showPayout=!!colorSample||!!payoutText&&(jraEnded||held||!nextText||Math.floor(now/30000)%2===1||!!alertText(g));const showCancelled=!colorSample&&!!cancellationText&&(!nextText&&!payoutText||Math.floor(now/30000)%3===0);line.classList.toggle('cancellation-alert',showCancelled);line.classList.toggle('payout-alert',showPayout&&!showCancelled);ticker(line,showCancelled?cancellationText:showPayout?payoutText:nextText||(featuredPost?'':'次のレース情報なし／未取得'),showCancelled||showPayout?'':featuredPost)}
 renderRegional(rows,facilities,now);
 if(workplaceEmbedded)renderMatsuyamaHeader(rows,facilities,now);
 if(!workplaceEmbedded)renderMatsuyama(rows,facilities,now);
