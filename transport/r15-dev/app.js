@@ -525,6 +525,10 @@
         if(iso==='2026-11-30')allowed.push(...(inward?['07:30']:['09:05']));
         if(iso==='2026-12-05')allowed.push(...(inward?['15:15','18:30']:['16:45','20:00']));
       }
+      // 2026-12-22 operator notice: two-day temporary dock cancellation.
+      // https://setonaikaikisen.co.jp/archives/important_news/1033
+      if(iso>='2026-12-25'&&iso<='2026-12-26'&&
+        (inward?['07:30','10:50','15:15','18:30']:['09:05','12:25','16:45','20:00']).includes(departure))return false;
       if(allowed&&!allowed.includes(departure))return false;
     }
     // Hiroshima–Kure cruise ferry: December reduction is weekdays only; the winter dock reduction is daily.
