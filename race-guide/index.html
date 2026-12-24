@@ -1686,10 +1686,10 @@ function renderMatsuyamaHeader(rows,facilities,now){
  const span=node('span','');
  const closed=facilities.some(f=>f.name==='松山競輪場'&&f.closed);
  const phrase='本日は休館日';
- const parts=txt.split(/(本日は休館日|場内には10:00までご入場いただけません)/g);
+ const parts=txt.split(/(本日は休館日|本日の本場開催は中止|本日の場外発売は中止|場内には10:00までご入場いただけません)/g);
  for(const part of parts){
   if(!part)continue;
-  if(part===phrase&&closed)span.append(node('strong',part,'matsu-closed-blink'));
+  if((part===phrase&&closed)||(keirinEmergencyFor(day(new Date(now)))&&['本日の本場開催は中止','本日の場外発売は中止'].includes(part)))span.append(node('strong',part,'matsu-closed-blink'));
   else if(part==='場内には10:00までご入場いただけません')span.append(node('strong',part,'matsu-admission-blink'));
   else span.append(document.createTextNode(part));
  }
