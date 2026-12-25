@@ -1,7 +1,18 @@
 {
   "schemaVersion": 1,
-  "generatedAtUtc": "2026-12-25T16:30:20.054804+00:00",
-  "status": "no_fresh_positions",
-  "aircraft": [],
+  "generatedAtUtc": "2026-12-25T21:34:52.827773+00:00",
+  "status": "observed",
+  "aircraft": [
+    {
+      "registration": "JA880A",
+      "livery": "スターアライアンス塗装",
+      "callsign": "ANA113",
+      "latitude": 58.780906,
+      "longitude": -133.038666,
+      "positionAgeSeconds": 0.872,
+      "source": "https://api.adsb.lol/v2/registration/",
+      "flightToMatsuyamaConfirmed": false
+    }
+  ],
   "note": "全国ADS-Bの観測。便の目的地・次便・松山到着は未確認。欠測は飛行停止を意味しない。"
 }
