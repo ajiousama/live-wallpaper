@@ -1483,7 +1483,7 @@ function nextRacePerVenue(venues,now){
 }
 // 2026-12-25 only: confirmed JKA suspension and Matsuyama sales notice.
 const keirinEmergencyDate='20261225';
-function keirinEmergencyFor(date){return date===keirinEmergencyDate?{cancelled:'岸和田・取手・平塚（順延）／松山・宇都宮・玉野・武雄（打ち切り）／松阪（本日中止）',pending:'',active:['西武園','別府']}:null;}
+function keirinEmergencyFor(date){return date===keirinEmergencyDate?{cancelled:'取手・平塚・松阪（順延）／松山・岸和田・宇都宮・玉野・武雄（打ち切り）',pending:'',active:['西武園','別府']}:null;}
 // 12/25: TIPSTAR confirmed Seibuen; Odds Park confirmed Beppu's seven races on sale. Use today's published racecards if feeds are stale.
 function keirinEmergencyRows(rows,date,emergency){
  if(!emergency)return rows;
