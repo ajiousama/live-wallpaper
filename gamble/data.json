@@ -1,8 +1,8 @@
 {
   "date": "2026-12-26",
   "date_label": "2026年12月26日",
-  "updated_at": "09:51:35",
-  "updated_at_iso": "2026-12-26T09:51:35.126946+09:00",
+  "updated_at": "15:57:10",
+  "updated_at_iso": "2026-12-26T15:57:10.573627+09:00",
   "jra_switch_time": "17:00",
   "keirin": {
     "phase": "本日開催 6場",
@@ -58,7 +58,7 @@
         ],
         "event_name": "ＣＴＣなら３分前まで買える杯",
         "last_time": "10:55",
-        "last_confirmed": false,
+        "last_confirmed": true,
         "races": [
           {
             "race": 1,
@@ -228,48 +228,220 @@
           {
             "race": 4,
             "time": "09:52",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              3,
+              4,
+              7
+            ],
+            "payout": "3,820円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "3-4",
+                  "amount": "540円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "3>4",
+                  "amount": "810円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "3-4-7",
+                  "amount": "1,140円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "3>4>7",
+                  "amount": "3,820円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "3-4",
+                  "amount": "250円"
+                },
+                {
+                  "combo": "3-7",
+                  "amount": "390円"
+                },
+                {
+                  "combo": "4-7",
+                  "amount": "470円"
+                }
+              ]
+            },
+            "winner": "花田雄飛",
+            "origin": "愛知",
             "race_name": "",
             "scheduled_time": ""
           },
           {
             "race": 5,
             "time": "10:13",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              5,
+              3,
+              4
+            ],
+            "payout": "24,650円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "3-5",
+                  "amount": "3,340円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "5>3",
+                  "amount": "6,550円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "3-4-5",
+                  "amount": "1,540円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "5>3>4",
+                  "amount": "24,650円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "3-5",
+                  "amount": "1,140円"
+                },
+                {
+                  "combo": "4-5",
+                  "amount": "600円"
+                },
+                {
+                  "combo": "3-4",
+                  "amount": "300円"
+                }
+              ]
+            },
+            "winner": "吉成晃一",
+            "origin": "熊本",
             "race_name": "",
             "scheduled_time": ""
           },
           {
             "race": 6,
             "time": "10:34",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              2,
+              7,
+              5
+            ],
+            "payout": "3,120円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "2-7",
+                  "amount": "100円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "2>7",
+                  "amount": "120円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "2-5-7",
+                  "amount": "2,100円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "2>7>5",
+                  "amount": "3,120円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "2-7",
+                  "amount": "100円"
+                },
+                {
+                  "combo": "2-5",
+                  "amount": "730円"
+                },
+                {
+                  "combo": "5-7",
+                  "amount": "820円"
+                }
+              ]
+            },
+            "winner": "久保田智之",
+            "origin": "福岡",
             "race_name": "",
             "scheduled_time": ""
           },
           {
             "race": 7,
             "time": "10:55",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              4,
+              1,
+              5
+            ],
+            "payout": "1,340円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "1-4",
+                  "amount": "100円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "4>1",
+                  "amount": "120円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-4-5",
+                  "amount": "1,070円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "4>1>5",
+                  "amount": "1,340円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "1-4",
+                  "amount": "100円"
+                },
+                {
+                  "combo": "4-5",
+                  "amount": "320円"
+                },
+                {
+                  "combo": "1-5",
+                  "amount": "520円"
+                }
+              ]
+            },
+            "winner": "高橋奏多",
+            "origin": "大阪",
             "race_name": "",
             "scheduled_time": ""
           }
@@ -356,132 +528,605 @@
           {
             "race": 1,
             "time": "11:05",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              3,
+              4,
+              1
+            ],
+            "payout": "2,690円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "3-4",
+                  "amount": "650円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "3>4",
+                  "amount": "1,100円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-3-4",
+                  "amount": "400円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "3>4>1",
+                  "amount": "2,690円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "3-4",
+                  "amount": "290円"
+                },
+                {
+                  "combo": "1-3",
+                  "amount": "180円"
+                },
+                {
+                  "combo": "1-4",
+                  "amount": "130円"
+                }
+              ]
+            },
+            "winner": "谷元奎心",
+            "origin": "山口",
             "race_name": "",
             "scheduled_time": ""
           },
           {
             "race": 2,
             "time": "11:30",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              4,
+              2,
+              1
+            ],
+            "payout": "1,330円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "2-4",
+                  "amount": "200円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "4>2",
+                  "amount": "390円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-2-4",
+                  "amount": "440円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "4>2>1",
+                  "amount": "1,330円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "2-4",
+                  "amount": "130円"
+                },
+                {
+                  "combo": "1-4",
+                  "amount": "210円"
+                },
+                {
+                  "combo": "1-2",
+                  "amount": "260円"
+                }
+              ]
+            },
+            "winner": "神尾敬冬",
+            "origin": "静岡",
             "race_name": "",
             "scheduled_time": ""
           },
           {
             "race": 3,
             "time": "11:56",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              4,
+              5,
+              1
+            ],
+            "payout": "4,640円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "4-5",
+                  "amount": "920円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "4>5",
+                  "amount": "2,030円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-4-5",
+                  "amount": "630円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "4>5>1",
+                  "amount": "4,640円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "4-5",
+                  "amount": "320円"
+                },
+                {
+                  "combo": "1-4",
+                  "amount": "540円"
+                },
+                {
+                  "combo": "1-5",
+                  "amount": "120円"
+                }
+              ]
+            },
+            "winner": "相笠翔太",
+            "origin": "福島",
             "race_name": "",
             "scheduled_time": ""
           },
           {
             "race": 4,
             "time": "12:22",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              6,
+              4,
+              1
+            ],
+            "payout": "2,180円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "4-6",
+                  "amount": "1,390円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "6>4",
+                  "amount": "1,720円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-4-6",
+                  "amount": "180円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "6>4>1",
+                  "amount": "2,180円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "4-6",
+                  "amount": "180円"
+                },
+                {
+                  "combo": "1-6",
+                  "amount": "110円"
+                },
+                {
+                  "combo": "1-4",
+                  "amount": "180円"
+                }
+              ]
+            },
+            "winner": "黒滝大翔",
+            "origin": "茨城",
             "race_name": "",
             "scheduled_time": ""
           },
           {
             "race": 5,
             "time": "12:48",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              3,
+              6,
+              4
+            ],
+            "payout": "1,040円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "3-6",
+                  "amount": "550円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "3>6",
+                  "amount": "720円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "3-4-6",
+                  "amount": "220円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "3>6>4",
+                  "amount": "1,040円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "3-6",
+                  "amount": "200円"
+                },
+                {
+                  "combo": "3-4",
+                  "amount": "150円"
+                },
+                {
+                  "combo": "4-6",
+                  "amount": "120円"
+                }
+              ]
+            },
+            "winner": "高野信元",
+            "origin": "愛知",
             "race_name": "",
             "scheduled_time": ""
           },
           {
             "race": 6,
             "time": "13:14",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              4,
+              1,
+              5
+            ],
+            "payout": "8,030円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "1-4",
+                  "amount": "1,090円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "4>1",
+                  "amount": "2,710円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-4-5",
+                  "amount": "710円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "4>1>5",
+                  "amount": "8,030円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "1-4",
+                  "amount": "320円"
+                },
+                {
+                  "combo": "4-5",
+                  "amount": "290円"
+                },
+                {
+                  "combo": "1-5",
+                  "amount": "210円"
+                }
+              ]
+            },
+            "winner": "川越勇星",
+            "origin": "神奈",
             "race_name": "",
             "scheduled_time": ""
           },
           {
             "race": 7,
             "time": "13:40",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              1,
+              6,
+              5
+            ],
+            "payout": "760円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "1-6",
+                  "amount": "150円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "1>6",
+                  "amount": "210円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-5-6",
+                  "amount": "480円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "1>6>5",
+                  "amount": "760円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "1-6",
+                  "amount": "130円"
+                },
+                {
+                  "combo": "1-5",
+                  "amount": "270円"
+                },
+                {
+                  "combo": "5-6",
+                  "amount": "450円"
+                }
+              ]
+            },
+            "winner": "佐藤幸治",
+            "origin": "長崎",
             "race_name": "",
             "scheduled_time": ""
           },
           {
             "race": 8,
             "time": "14:06",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              2,
+              5,
+              7
+            ],
+            "payout": "29,500円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "2-5",
+                  "amount": "340円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "2>5",
+                  "amount": "890円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "2-5-7",
+                  "amount": "11,210円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "2>5>7",
+                  "amount": "29,500円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "2-5",
+                  "amount": "210円"
+                },
+                {
+                  "combo": "2-7",
+                  "amount": "3,490円"
+                },
+                {
+                  "combo": "5-7",
+                  "amount": "4,660円"
+                }
+              ]
+            },
+            "winner": "岸澤賢太",
+            "origin": "埼玉",
             "race_name": "",
             "scheduled_time": ""
           },
           {
             "race": 9,
             "time": "14:33",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              1,
+              4,
+              2
+            ],
+            "payout": "3,180円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "1-4",
+                  "amount": "380円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "1>4",
+                  "amount": "660円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-2-4",
+                  "amount": "1,520円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "1>4>2",
+                  "amount": "3,180円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "1-4",
+                  "amount": "320円"
+                },
+                {
+                  "combo": "1-2",
+                  "amount": "720円"
+                },
+                {
+                  "combo": "2-4",
+                  "amount": "660円"
+                }
+              ]
+            },
+            "winner": "伊藤信",
+            "origin": "大阪",
             "race_name": "",
             "scheduled_time": ""
           },
           {
             "race": 10,
             "time": "15:01",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              1,
+              5,
+              3
+            ],
+            "payout": "490円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "1-5",
+                  "amount": "150円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "1>5",
+                  "amount": "200円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "1-3-5",
+                  "amount": "280円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "1>5>3",
+                  "amount": "490円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "1-5",
+                  "amount": "120円"
+                },
+                {
+                  "combo": "1-3",
+                  "amount": "140円"
+                },
+                {
+                  "combo": "3-5",
+                  "amount": "240円"
+                }
+              ]
+            },
+            "winner": "松崎広太",
+            "origin": "茨城",
             "race_name": "",
             "scheduled_time": ""
           },
           {
             "race": 11,
             "time": "15:30",
-            "status": "発走前",
-            "order": [],
-            "payout": "",
-            "payouts": {},
-            "winner": "",
-            "origin": "",
+            "status": "確定",
+            "order": [
+              2,
+              6,
+              4
+            ],
+            "payout": "160円",
+            "payouts": {
+              "2車複": [
+                {
+                  "combo": "2-6",
+                  "amount": "110円"
+                }
+              ],
+              "2車単": [
+                {
+                  "combo": "2>6",
+                  "amount": "120円"
+                }
+              ],
+              "3連複": [
+                {
+                  "combo": "2-4-6",
+                  "amount": "140円"
+                }
+              ],
+              "3連単": [
+                {
+                  "combo": "2>6>4",
+                  "amount": "160円"
+                }
+              ],
+              "ワイド": [
+                {
+                  "combo": "2-6",
+                  "amount": "100円"
+                },
+                {
+                  "combo": "2-4",
+                  "amount": "150円"
+                },
+                {
+                  "combo": "4-6",
+                  "amount": "160円"
+                }
+              ]
+            },
+            "winner": "森田優弥",
+            "origin": "埼玉",
             "race_name": "",
             "scheduled_time": ""
           },
@@ -580,7 +1225,7 @@
           {
             "race": 1,
             "time": "15:53",
-            "status": "発走前",
+            "status": "結果待ち",
             "order": [],
             "payout": "",
             "payouts": {},
@@ -1149,7 +1794,7 @@
       "code": "10",
       "event_name": "マンスリーＢＯＡＴＲＡＣＥ杯",
       "grade": "",
-      "last_time": "14:27",
+      "last_time": "10:44",
       "active": true,
       "day_type": "モーニング",
       "races": [
@@ -1161,7 +1806,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "みくにあさイチ",
-          "scheduled_time": "08:47"
+          "scheduled_time": "09:47"
         },
         {
           "race": 2,
@@ -1171,7 +1816,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "みくにあさガチ",
-          "scheduled_time": "09:13"
+          "scheduled_time": "09:48"
         },
         {
           "race": 3,
@@ -1181,7 +1826,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "みくにあさズバ",
-          "scheduled_time": "09:39"
+          "scheduled_time": "09:50"
         },
         {
           "race": 4,
@@ -1191,7 +1836,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "みくにあさ推し",
-          "scheduled_time": "10:05"
+          "scheduled_time": "09:51"
         },
         {
           "race": 5,
@@ -1201,7 +1846,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "10:33"
+          "scheduled_time": "09:57"
         },
         {
           "race": 6,
@@ -1211,7 +1856,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "11:03"
+          "scheduled_time": "10:03"
         },
         {
           "race": 7,
@@ -1221,7 +1866,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "11:35"
+          "scheduled_time": "10:09"
         },
         {
           "race": 8,
@@ -1231,7 +1876,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "12:06"
+          "scheduled_time": "10:15"
         },
         {
           "race": 9,
@@ -1241,7 +1886,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "予選特賞",
-          "scheduled_time": "12:39"
+          "scheduled_time": "10:21"
         },
         {
           "race": 10,
@@ -1251,7 +1896,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "予選特賞",
-          "scheduled_time": "13:13"
+          "scheduled_time": "10:27"
         },
         {
           "race": 11,
@@ -1261,7 +1906,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "記者特選",
-          "scheduled_time": "13:49"
+          "scheduled_time": "10:33"
         },
         {
           "race": 12,
@@ -1271,7 +1916,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "カニ坊選抜",
-          "scheduled_time": "14:27"
+          "scheduled_time": "10:44"
         }
       ]
     },
@@ -1331,93 +1976,138 @@
         },
         {
           "race": 4,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            4,
+            2
+          ],
+          "payout": "920円",
+          "popularity": "3",
           "payouts": {},
           "race_name": "ガチトク予選",
-          "scheduled_time": "09:53"
+          "scheduled_time": "09:53",
+          "winner": ""
         },
         {
           "race": 5,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            3,
+            1,
+            4
+          ],
+          "payout": "2,950円",
+          "popularity": "12",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "10:21"
+          "scheduled_time": "10:21",
+          "winner": ""
         },
         {
           "race": 6,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            2,
+            3
+          ],
+          "payout": "152,790円",
+          "popularity": "98",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "10:50"
+          "scheduled_time": "10:50",
+          "winner": ""
         },
         {
           "race": 7,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            6,
+            3
+          ],
+          "payout": "3,120円",
+          "popularity": "10",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "11:22"
+          "scheduled_time": "11:22",
+          "winner": ""
         },
         {
           "race": 8,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            3,
+            5,
+            6
+          ],
+          "payout": "6,800円",
+          "popularity": "28",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "11:55"
+          "scheduled_time": "11:55",
+          "winner": ""
         },
         {
           "race": 9,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            2,
+            3
+          ],
+          "payout": "450円",
+          "popularity": "1",
           "payouts": {},
           "race_name": "推しトク特賞",
-          "scheduled_time": "12:27"
+          "scheduled_time": "12:27",
+          "winner": ""
         },
         {
           "race": 10,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            3,
+            2,
+            4
+          ],
+          "payout": "12,660円",
+          "popularity": "43",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "13:04"
+          "scheduled_time": "13:04",
+          "winner": ""
         },
         {
           "race": 11,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            2
+          ],
+          "payout": "1,020円",
+          "popularity": "3",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "13:39"
+          "scheduled_time": "13:39",
+          "winner": ""
         },
         {
           "race": 12,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            1,
+            5
+          ],
+          "payout": "3,670円",
+          "popularity": "13",
           "payouts": {},
           "race_name": "すなっち特選",
-          "scheduled_time": "14:13"
+          "scheduled_time": "14:13",
+          "winner": ""
         }
       ]
     },
@@ -1426,119 +2116,174 @@
       "code": "03",
       "event_name": "第４９回京葉賞 トータリゼータエンジニアリング杯",
       "grade": "",
-      "last_time": "16:00",
+      "last_time": "16:10",
       "active": true,
       "day_type": "デイ",
       "races": [
         {
           "race": 1,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            3,
+            1,
+            2
+          ],
+          "payout": "6,240円",
+          "popularity": "26",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "10:59"
+          "scheduled_time": "10:59",
+          "winner": ""
         },
         {
           "race": 2,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            3,
+            2
+          ],
+          "payout": "12,920円",
+          "popularity": "56",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "11:25"
+          "scheduled_time": "11:26",
+          "winner": ""
         },
         {
           "race": 3,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            3,
+            2,
+            1
+          ],
+          "payout": "5,270円",
+          "popularity": "22",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "11:51"
+          "scheduled_time": "11:51",
+          "winner": ""
         },
         {
           "race": 4,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            3,
+            1
+          ],
+          "payout": "10,250円",
+          "popularity": "54",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "12:17"
+          "scheduled_time": "12:17",
+          "winner": ""
         },
         {
           "race": 5,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            5,
+            1
+          ],
+          "payout": "4,500円",
+          "popularity": "17",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "12:43"
+          "scheduled_time": "12:43",
+          "winner": ""
         },
         {
           "race": 6,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            3,
+            5
+          ],
+          "payout": "11,700円",
+          "popularity": "43",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "13:09"
+          "scheduled_time": "13:09",
+          "winner": ""
         },
         {
           "race": 7,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            6,
+            5
+          ],
+          "payout": "8,210円",
+          "popularity": "28",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "13:35"
+          "scheduled_time": "13:35",
+          "winner": ""
         },
         {
           "race": 8,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            2,
+            6
+          ],
+          "payout": "14,870円",
+          "popularity": "67",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "14:02"
+          "scheduled_time": "14:02",
+          "winner": ""
         },
         {
           "race": 9,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            5,
+            4,
+            2
+          ],
+          "payout": "4,690円",
+          "popularity": "18",
           "payouts": {},
           "race_name": "予選特賞",
-          "scheduled_time": "14:30"
+          "scheduled_time": "14:30",
+          "winner": ""
         },
         {
           "race": 10,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            6,
+            3,
+            1
+          ],
+          "payout": "5,610円",
+          "popularity": "21",
           "payouts": {},
           "race_name": "予選特賞",
-          "scheduled_time": "14:59"
+          "scheduled_time": "14:59",
+          "winner": ""
         },
         {
           "race": 11,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            4
+          ],
+          "payout": "580円",
+          "popularity": "1",
           "payouts": {},
           "race_name": "予選特選",
-          "scheduled_time": "15:29"
+          "scheduled_time": "15:39",
+          "winner": ""
         },
         {
           "race": 12,
@@ -1548,7 +2293,7 @@
           "popularity": "",
           "payouts": {},
           "race_name": "記者選抜戦",
-          "scheduled_time": "16:00"
+          "scheduled_time": "16:10"
         }
       ]
     },
@@ -1563,113 +2308,168 @@
       "races": [
         {
           "race": 1,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            3,
+            1,
+            5
+          ],
+          "payout": "1,750円",
+          "popularity": "2",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "10:52"
+          "scheduled_time": "10:52",
+          "winner": ""
         },
         {
           "race": 2,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            5,
+            4
+          ],
+          "payout": "2,970円",
+          "popularity": "6",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "11:19"
+          "scheduled_time": "11:19",
+          "winner": ""
         },
         {
           "race": 3,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            3,
+            2,
+            6
+          ],
+          "payout": "2,730円",
+          "popularity": "11",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "11:46"
+          "scheduled_time": "11:46",
+          "winner": ""
         },
         {
           "race": 4,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            5,
+            2
+          ],
+          "payout": "2,860円",
+          "popularity": "10",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "12:13"
+          "scheduled_time": "12:13",
+          "winner": ""
         },
         {
           "race": 5,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            4,
+            2
+          ],
+          "payout": "700円",
+          "popularity": "2",
           "payouts": {},
           "race_name": "東京ベイランチ",
-          "scheduled_time": "12:40"
+          "scheduled_time": "12:40",
+          "winner": ""
         },
         {
           "race": 6,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            6,
+            4,
+            5
+          ],
+          "payout": "52,130円",
+          "popularity": "77",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "13:07"
+          "scheduled_time": "13:07",
+          "winner": ""
         },
         {
           "race": 7,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            5,
+            4,
+            3
+          ],
+          "payout": "6,700円",
+          "popularity": "29",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "13:37"
+          "scheduled_time": "13:37",
+          "winner": ""
         },
         {
           "race": 8,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            1,
+            3
+          ],
+          "payout": "3,950円",
+          "popularity": "16",
           "payouts": {},
           "race_name": "ベイブレイク",
-          "scheduled_time": "14:05"
+          "scheduled_time": "14:05",
+          "winner": ""
         },
         {
           "race": 9,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            5,
+            4,
+            6
+          ],
+          "payout": "4,150円",
+          "popularity": "14",
           "payouts": {},
           "race_name": "予選特賞",
-          "scheduled_time": "14:33"
+          "scheduled_time": "14:33",
+          "winner": ""
         },
         {
           "race": 10,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            1,
+            5
+          ],
+          "payout": "4,670円",
+          "popularity": "14",
           "payouts": {},
           "race_name": "予選特賞",
-          "scheduled_time": "15:03"
+          "scheduled_time": "15:03",
+          "winner": ""
         },
         {
           "race": 11,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            5,
+            1,
+            6
+          ],
+          "payout": "3,680円",
+          "popularity": "15",
           "payouts": {},
           "race_name": "予選特選",
-          "scheduled_time": "15:34"
+          "scheduled_time": "15:34",
+          "winner": ""
         },
         {
           "race": 12,
@@ -1694,123 +2494,183 @@
       "races": [
         {
           "race": 1,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            5,
+            2
+          ],
+          "payout": "2,890円",
+          "popularity": "12",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "10:30"
+          "scheduled_time": "10:30",
+          "winner": ""
         },
         {
           "race": 2,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            1,
+            6
+          ],
+          "payout": "29,560円",
+          "popularity": "74",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "10:57"
+          "scheduled_time": "10:57",
+          "winner": ""
         },
         {
           "race": 3,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            6,
+            3
+          ],
+          "payout": "6,000円",
+          "popularity": "20",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "11:24"
+          "scheduled_time": "11:24",
+          "winner": ""
         },
         {
           "race": 4,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            4,
+            2
+          ],
+          "payout": "1,000円",
+          "popularity": "3",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "11:52"
+          "scheduled_time": "11:52",
+          "winner": ""
         },
         {
           "race": 5,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            3,
+            4
+          ],
+          "payout": "11,950円",
+          "popularity": "44",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "12:23"
+          "scheduled_time": "12:23",
+          "winner": ""
         },
         {
           "race": 6,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            5,
+            1
+          ],
+          "payout": "3,400円",
+          "popularity": "13",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "12:49"
+          "scheduled_time": "12:49",
+          "winner": ""
         },
         {
           "race": 7,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            1,
+            3
+          ],
+          "payout": "2,020円",
+          "popularity": "8",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "13:16"
+          "scheduled_time": "13:16",
+          "winner": ""
         },
         {
           "race": 8,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            3,
+            2,
+            4
+          ],
+          "payout": "17,160円",
+          "popularity": "30",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "13:46"
+          "scheduled_time": "13:46",
+          "winner": ""
         },
         {
           "race": 9,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            1,
+            6
+          ],
+          "payout": "5,770円",
+          "popularity": "20",
           "payouts": {},
           "race_name": "予選特賞",
-          "scheduled_time": "14:17"
+          "scheduled_time": "14:17",
+          "winner": ""
         },
         {
           "race": 10,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            5,
+            4
+          ],
+          "payout": "2,000円",
+          "popularity": "6",
           "payouts": {},
           "race_name": "予選特賞",
-          "scheduled_time": "14:45"
+          "scheduled_time": "14:45",
+          "winner": ""
         },
         {
           "race": 11,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            1,
+            6
+          ],
+          "payout": "3,420円",
+          "popularity": "13",
           "payouts": {},
           "race_name": "予選特選",
-          "scheduled_time": "15:14"
+          "scheduled_time": "15:14",
+          "winner": ""
         },
         {
           "race": 12,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            4,
+            3
+          ],
+          "payout": "1,800円",
+          "popularity": "7",
           "payouts": {},
           "race_name": "ドリーム戦",
-          "scheduled_time": "15:45"
+          "scheduled_time": "15:45",
+          "winner": ""
         }
       ]
     },
@@ -1825,113 +2685,168 @@
       "races": [
         {
           "race": 1,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            4,
+            2
+          ],
+          "payout": "1,220円",
+          "popularity": "5",
           "payouts": {},
-          "race_name": "朝トコ小判R",
-          "scheduled_time": "10:17"
+          "race_name": "朝トコ小判Ｒ",
+          "scheduled_time": "10:17",
+          "winner": ""
         },
         {
           "race": 2,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            2
+          ],
+          "payout": "900円",
+          "popularity": "3",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "10:44"
+          "scheduled_time": "10:44",
+          "winner": ""
         },
         {
           "race": 3,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            4,
+            6
+          ],
+          "payout": "1,020円",
+          "popularity": "1",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "11:12"
+          "scheduled_time": "11:12",
+          "winner": ""
         },
         {
           "race": 4,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            6
+          ],
+          "payout": "440円",
+          "popularity": "1",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "11:41"
+          "scheduled_time": "11:41",
+          "winner": ""
         },
         {
           "race": 5,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            2,
+            3
+          ],
+          "payout": "880円",
+          "popularity": "1",
           "payouts": {},
-          "race_name": "三A傑戦",
-          "scheduled_time": "12:12"
+          "race_name": "三Ａ傑戦",
+          "scheduled_time": "12:12",
+          "winner": ""
         },
         {
           "race": 6,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            6,
+            4
+          ],
+          "payout": "4,070円",
+          "popularity": "13",
           "payouts": {},
-          "race_name": "昼トコ小判R",
-          "scheduled_time": "12:41"
+          "race_name": "昼トコ小判Ｒ",
+          "scheduled_time": "12:41",
+          "winner": ""
         },
         {
           "race": 7,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            6,
+            1,
+            5
+          ],
+          "payout": "6,920円",
+          "popularity": "23",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "13:11"
+          "scheduled_time": "13:11",
+          "winner": ""
         },
         {
           "race": 8,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            6
+          ],
+          "payout": "680円",
+          "popularity": "1",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "13:42"
+          "scheduled_time": "13:42",
+          "winner": ""
         },
         {
           "race": 9,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            3,
+            2,
+            4
+          ],
+          "payout": "13,210円",
+          "popularity": "35",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "14:08"
+          "scheduled_time": "14:11",
+          "winner": ""
         },
         {
           "race": 10,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            2,
+            3
+          ],
+          "payout": "610円",
+          "popularity": "2",
           "payouts": {},
           "race_name": "準優勝戦",
-          "scheduled_time": "14:36"
+          "scheduled_time": "14:39",
+          "winner": ""
         },
         {
           "race": 11,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            5
+          ],
+          "payout": "1,090円",
+          "popularity": "5",
           "payouts": {},
           "race_name": "準優勝戦",
-          "scheduled_time": "15:07"
+          "scheduled_time": "15:10",
+          "winner": ""
         },
         {
           "race": 12,
@@ -1956,83 +2871,123 @@
       "races": [
         {
           "race": 1,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            2,
+            3
+          ],
+          "payout": "860円",
+          "popularity": "1",
           "payouts": {},
           "race_name": "シリーズ戦予選",
-          "scheduled_time": "12:02"
+          "scheduled_time": "12:02",
+          "winner": ""
         },
         {
           "race": 2,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            5,
+            1,
+            4
+          ],
+          "payout": "38,730円",
+          "popularity": "89",
           "payouts": {},
           "race_name": "シリーズ戦予選",
-          "scheduled_time": "12:30"
+          "scheduled_time": "12:30",
+          "winner": ""
         },
         {
           "race": 3,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            4
+          ],
+          "payout": "1,250円",
+          "popularity": "4",
           "payouts": {},
           "race_name": "シリーズ戦予選",
-          "scheduled_time": "12:58"
+          "scheduled_time": "12:58",
+          "winner": ""
         },
         {
           "race": 4,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            2,
+            5
+          ],
+          "payout": "2,630円",
+          "popularity": "9",
           "payouts": {},
           "race_name": "シリーズ戦予選",
-          "scheduled_time": "13:26"
+          "scheduled_time": "13:26",
+          "winner": ""
         },
         {
           "race": 5,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            2,
+            5
+          ],
+          "payout": "1,300円",
+          "popularity": "1",
           "payouts": {},
           "race_name": "シリーズ戦予選",
-          "scheduled_time": "13:55"
+          "scheduled_time": "13:55",
+          "winner": ""
         },
         {
           "race": 6,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            1,
+            3
+          ],
+          "payout": "4,270円",
+          "popularity": "13",
           "payouts": {},
           "race_name": "シリーズ戦予選",
-          "scheduled_time": "14:24"
+          "scheduled_time": "14:24",
+          "winner": ""
         },
         {
           "race": 7,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            5
+          ],
+          "payout": "2,090円",
+          "popularity": "6",
           "payouts": {},
           "race_name": "シリーズ戦予選",
-          "scheduled_time": "14:55"
+          "scheduled_time": "14:55",
+          "winner": ""
         },
         {
           "race": 8,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            1,
+            4
+          ],
+          "payout": "2,700円",
+          "popularity": "10",
           "payouts": {},
           "race_name": "シリーズ戦予選",
-          "scheduled_time": "15:26"
+          "scheduled_time": "15:26",
+          "winner": ""
         },
         {
           "race": 9,
@@ -2087,113 +3042,168 @@
       "races": [
         {
           "race": 1,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            1,
+            3
+          ],
+          "payout": "1,970円",
+          "popularity": "8",
           "payouts": {},
           "race_name": "朝からセンプル",
-          "scheduled_time": "10:42"
+          "scheduled_time": "10:42",
+          "winner": ""
         },
         {
           "race": 2,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            2,
+            6
+          ],
+          "payout": "9,650円",
+          "popularity": "40",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "11:10"
+          "scheduled_time": "11:10",
+          "winner": ""
         },
         {
           "race": 3,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            5
+          ],
+          "payout": "5,790円",
+          "popularity": "21",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "11:39"
+          "scheduled_time": "11:39",
+          "winner": ""
         },
         {
           "race": 4,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            4
+          ],
+          "payout": "480円",
+          "popularity": "1",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "12:09"
+          "scheduled_time": "12:09",
+          "winner": ""
         },
         {
           "race": 5,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            2,
+            4
+          ],
+          "payout": "850円",
+          "popularity": "3",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "12:37"
+          "scheduled_time": "12:37",
+          "winner": ""
         },
         {
           "race": 6,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            5,
+            1,
+            3
+          ],
+          "payout": "26,400円",
+          "popularity": "64",
           "payouts": {},
           "race_name": "昼どきピンクル",
-          "scheduled_time": "13:02"
+          "scheduled_time": "13:02",
+          "winner": ""
         },
         {
           "race": 7,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            5
+          ],
+          "payout": "800円",
+          "popularity": "2",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "13:33"
+          "scheduled_time": "13:33",
+          "winner": ""
         },
         {
           "race": 8,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            4,
+            2
+          ],
+          "payout": "1,150円",
+          "popularity": "6",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "14:00"
+          "scheduled_time": "14:00",
+          "winner": ""
         },
         {
           "race": 9,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            3,
+            2
+          ],
+          "payout": "19,940円",
+          "popularity": "51",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "14:41"
+          "scheduled_time": "14:41",
+          "winner": ""
         },
         {
           "race": 10,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            5,
+            2
+          ],
+          "payout": "2,400円",
+          "popularity": "8",
           "payouts": {},
           "race_name": "準優勝戦",
-          "scheduled_time": "15:12"
+          "scheduled_time": "15:12",
+          "winner": ""
         },
         {
           "race": 11,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            1,
+            4
+          ],
+          "payout": "3,920円",
+          "popularity": "12",
           "payouts": {},
           "race_name": "準優勝戦",
-          "scheduled_time": "15:38"
+          "scheduled_time": "15:38",
+          "winner": ""
         },
         {
           "race": 12,
@@ -2218,123 +3228,183 @@
       "races": [
         {
           "race": 1,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            3,
+            1,
+            4
+          ],
+          "payout": "1,310円",
+          "popularity": "5",
           "payouts": {},
-          "race_name": "ファーストB",
-          "scheduled_time": "10:14"
+          "race_name": "ファーストＢ",
+          "scheduled_time": "10:14",
+          "winner": ""
         },
         {
           "race": 2,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            6,
+            5
+          ],
+          "payout": "52,410円",
+          "popularity": "61",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "10:38"
+          "scheduled_time": "10:38",
+          "winner": ""
         },
         {
           "race": 3,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            6,
+            3
+          ],
+          "payout": "5,250円",
+          "popularity": "19",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "11:06"
+          "scheduled_time": "11:06",
+          "winner": ""
         },
         {
           "race": 4,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            5
+          ],
+          "payout": "6,890円",
+          "popularity": "25",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "11:32"
+          "scheduled_time": "11:32",
+          "winner": ""
         },
         {
           "race": 5,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            6,
+            2
+          ],
+          "payout": "3,600円",
+          "popularity": "14",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "12:01"
+          "scheduled_time": "12:01",
+          "winner": ""
         },
         {
           "race": 6,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            4,
+            3
+          ],
+          "payout": "1,320円",
+          "popularity": "4",
           "payouts": {},
           "race_name": "ランチ特賞",
-          "scheduled_time": "12:26"
+          "scheduled_time": "12:38",
+          "winner": ""
         },
         {
           "race": 7,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            5,
+            1,
+            6
+          ],
+          "payout": "2,930円",
+          "popularity": "8",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "12:55"
+          "scheduled_time": "13:06",
+          "winner": ""
         },
         {
           "race": 8,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            2,
+            6
+          ],
+          "payout": "470円",
+          "popularity": "1",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "13:24"
+          "scheduled_time": "13:34",
+          "winner": ""
         },
         {
           "race": 9,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            6,
+            4,
+            5
+          ],
+          "payout": "28,730円",
+          "popularity": "67",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "13:58"
+          "scheduled_time": "14:07",
+          "winner": ""
         },
         {
           "race": 10,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            1,
+            5
+          ],
+          "payout": "13,500円",
+          "popularity": "35",
           "payouts": {},
           "race_name": "予選特賞",
-          "scheduled_time": "14:22"
+          "scheduled_time": "14:31",
+          "winner": ""
         },
         {
           "race": 11,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            6,
+            2
+          ],
+          "payout": "13,220円",
+          "popularity": "32",
           "payouts": {},
           "race_name": "予選特選",
-          "scheduled_time": "14:49"
+          "scheduled_time": "14:58",
+          "winner": ""
         },
         {
           "race": 12,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            4,
+            3
+          ],
+          "payout": "1,050円",
+          "popularity": "5",
           "payouts": {},
           "race_name": "ヤクルト特選",
-          "scheduled_time": "15:25"
+          "scheduled_time": "15:25",
+          "winner": ""
         }
       ]
     },
@@ -2349,103 +3419,153 @@
       "races": [
         {
           "race": 1,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            3,
+            1,
+            5
+          ],
+          "payout": "2,260円",
+          "popularity": "9",
           "payouts": {},
-          "race_name": "カタメン1予選",
-          "scheduled_time": "10:47"
+          "race_name": "カタメン１予選",
+          "scheduled_time": "10:47",
+          "winner": ""
         },
         {
           "race": 2,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            3,
+            5
+          ],
+          "payout": "860円",
+          "popularity": "2",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "11:16"
+          "scheduled_time": "11:16",
+          "winner": ""
         },
         {
           "race": 3,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            3,
+            5
+          ],
+          "payout": "3,370円",
+          "popularity": "17",
           "payouts": {},
-          "race_name": "カタメン3予選",
-          "scheduled_time": "11:49"
+          "race_name": "カタメン３予選",
+          "scheduled_time": "11:49",
+          "winner": ""
         },
         {
           "race": 4,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            4,
+            6
+          ],
+          "payout": "12,070円",
+          "popularity": "41",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "12:20"
+          "scheduled_time": "12:20",
+          "winner": ""
         },
         {
           "race": 5,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            2,
+            4,
+            3
+          ],
+          "payout": "16,950円",
+          "popularity": "50",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "12:46"
+          "scheduled_time": "12:46",
+          "winner": ""
         },
         {
           "race": 6,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            2,
+            3
+          ],
+          "payout": "3,300円",
+          "popularity": "返",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "13:22"
+          "scheduled_time": "13:22",
+          "winner": ""
         },
         {
           "race": 7,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            5,
+            1
+          ],
+          "payout": "7,100円",
+          "popularity": "25",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "13:51"
+          "scheduled_time": "13:51",
+          "winner": ""
         },
         {
           "race": 8,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            2,
+            5
+          ],
+          "payout": "6,030円",
+          "popularity": "25",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "14:20"
+          "scheduled_time": "14:20",
+          "winner": ""
         },
         {
           "race": 9,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            5,
+            1
+          ],
+          "payout": "2,320円",
+          "popularity": "6",
           "payouts": {},
           "race_name": "予選特賞",
-          "scheduled_time": "14:51"
+          "scheduled_time": "14:51",
+          "winner": ""
         },
         {
           "race": 10,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            2,
+            4
+          ],
+          "payout": "1,390円",
+          "popularity": "2",
           "payouts": {},
           "race_name": "予選特賞",
-          "scheduled_time": "15:23"
+          "scheduled_time": "15:23",
+          "winner": ""
         },
         {
           "race": 11,
@@ -2480,23 +3600,33 @@
       "races": [
         {
           "race": 1,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            3,
+            4
+          ],
+          "payout": "1,240円",
+          "popularity": "1",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "15:19"
+          "scheduled_time": "15:19",
+          "winner": ""
         },
         {
           "race": 2,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            5,
+            6
+          ],
+          "payout": "2,230円",
+          "popularity": "9",
           "payouts": {},
           "race_name": "予選",
-          "scheduled_time": "15:43"
+          "scheduled_time": "15:43",
+          "winner": ""
         },
         {
           "race": 3,
@@ -2611,23 +3741,33 @@
       "races": [
         {
           "race": 1,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            4,
+            3,
+            2
+          ],
+          "payout": "12,140円",
+          "popularity": "39",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "15:21"
+          "scheduled_time": "15:21",
+          "winner": ""
         },
         {
           "race": 2,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            6,
+            2
+          ],
+          "payout": "2,030円",
+          "popularity": "4",
           "payouts": {},
           "race_name": "一般",
-          "scheduled_time": "15:47"
+          "scheduled_time": "15:47",
+          "winner": ""
         },
         {
           "race": 3,
@@ -2878,7 +4018,7 @@
             "race_name": "２歳七",
             "course": "",
             "scheduled_time": "11:40",
-            "status": "発走前"
+            "status": "結果待ち"
           }
         ]
       },
@@ -2895,7 +4035,7 @@
             "race_name": "ゆく年疾風戦Ｃ５",
             "course": "",
             "scheduled_time": "11:55",
-            "status": "発走前"
+            "status": "結果待ち"
           }
         ]
       },
@@ -2912,7 +4052,7 @@
             "race_name": "２歳選抜牝馬",
             "course": "",
             "scheduled_time": "14:25",
-            "status": "発走前"
+            "status": "結果待ち"
           }
         ]
       }
@@ -2967,8 +4107,8 @@
         "race": 11
       }
     ],
-    "payout": "",
-    "payout_kind": ""
+    "payout": "1405万3430円",
+    "payout_kind": "確定"
   },
   "source": {
     "schedule": "Free WiFi EPG",
