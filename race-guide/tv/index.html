@@ -75,12 +75,12 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#09111c;color:#ff
 </head>
 <body>
 <div id="screen"><div id="header"><span id="title">公営競技総合開催案内 No.11　BRAVIA版</span><span id="clock"></span></div>
-<div id="status">BRAVIA v9 / ブラウザ起動確認中</div><div id="majorbar" class="strip"><span class="striplabel">注目レース</span><div id="majortrack" class="track"><span id="majorline" class="marquee">開催情報取得中</span></div></div>
+<div id="status">BRAVIA v9G / ブラウザ起動確認中</div><div id="majorbar" class="strip"><span class="striplabel">注目レース</span><div id="majortrack" class="track"><span id="majorline" class="marquee">開催情報取得中</span></div></div>
 <div id="main"><div class="panel boat" id="boat"></div><div class="panel horse" id="horse"></div><div class="panel keirin" id="keirin"></div><div class="panel auto" id="auto"></div></div>
 <div id="racebar" class="strip"><span class="striplabel">発走速報</span><div id="racetrack" class="track"><span id="raceline" class="marquee">開催情報取得中</span></div></div><div id="footer">No.11 BRAVIA版 ／ 自動更新60秒 ／ ボートは締切予定・その他は発走予定</div></div>
 <noscript>JavaScript が無効のため、開催情報を表示できません。</noscript>
 <script type="text/javascript">
-window.onerror=function(message){var e=document.getElementById("status");if(e){e.className="warn";while(e.firstChild)e.removeChild(e.firstChild);e.appendChild(document.createTextNode("BRAVIA v9 描画エラー: "+message));}return false;};
+window.onerror=function(message){var e=document.getElementById("status");if(e){e.className="warn";while(e.firstChild)e.removeChild(e.firstChild);e.appendChild(document.createTextNode("BRAVIA v9G 描画エラー: "+message));}return false;};
 </script>
 <script type="text/javascript">
 (function(){
@@ -236,7 +236,7 @@ function render(){var out=build(),st=byId("status"),i;activateFeatures(out);last
  var msg=snapshot?snapshot.date+" "+(snapshot.updated_at||"時刻不明")+"更新　"+source:"API未取得";
  if(warning)msg="注意："+(snapshot&&snapshot.date!==day()?"前日以前のデータ　":(lastError||source==="予備"||snapshot&&age(snapshot)>20?"古い可能性　":""))+msg;
  if(lastError)msg+=" ／ "+lastError;if(proxyError&&source!=="速報データ")msg+=" ／ 速報接続不可";if(epgError)msg+=" ／ 予備時刻未取得";if(checkedAt)msg+=" ／ 確認 "+checkedAt+" "+(checkOK?"OK":"未成功");if(busy&&!snapshot)msg="初回データ取得中";
- st.className=warning?"warn":"";txt(st,"v9 "+msg);for(i=0;i<groups.length;i++)renderPanel(groups[i],out[groups[i]]);fitPanels(out);
+ st.className=warning?"warn":"";txt(st,"v9G "+msg);for(i=0;i<groups.length;i++)renderPanel(groups[i],out[groups[i]]);fitPanels(out);
 }
 function refresh(){if(busy)return;busy=true;lastError="";var pending=4, gotData=false;checkCount++;
  function complete(){pending--;if(pending===0){busy=false;checkedAt=time();checkOK=gotData;if(!snapshot)lastError="更新失敗";else if(snapshot.date!==day()||age(snapshot)>20)lastError="新しいデータ待ち";render();}}
