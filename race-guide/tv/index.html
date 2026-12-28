@@ -42,7 +42,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#09111c;color:#ff
 (function(){
 "use strict";
 var PRIMARY="https://race-guide-api-production.up.railway.app/data.json";
-var BACKUP="../gamble/data.json";
+var BACKUP="../../gamble/data.json";
 var EPG="https://raw.githubusercontent.com/ajiousama/himitsu/main/public_sports_epg_local.xml";
 var names={boat:"ボートレース",horse:"競馬",keirin:"競輪",auto:"オートレース"};
 var groups=["boat","horse","keirin","auto"], snapshot=null, xml=null, state="取得中", source="", busy=false, page=0, lastError="", epgError=false;
