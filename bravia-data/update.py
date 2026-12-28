@@ -4,6 +4,7 @@ import json
 import pathlib
 import urllib.request
 import sys
+from nar_results import collect, merge
 
 API = 'https://race-guide-api-production.up.railway.app/data.json'
 JST = dt.timezone(dt.timedelta(hours=9))
@@ -37,10 +38,19 @@ def main():
     if data['date']!=now.date().isoformat() or ts.date()!=now.date() or not (dt.timedelta(minutes=-2)<=now-ts<=dt.timedelta(minutes=30)):
         raise ValueError('upstream not current; keep existing')
     copy=convert(data)
-    if OUTPUT.exists():
-        old=json.loads(OUTPUT.read_text())
-        if stamp(copy)<=stamp(old):
-            print('No newer source snapshot');return
+    old=json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
+    if old and stamp(copy)<stamp(old):
+        raise ValueError('source timestamp regressed; keep existing')
+    previous=old.get('local_all',{}).get('venues',[]) if old.get('date')==copy['date'] else []
+    try:
+        supplement=collect(copy['date'])
+        if supplement:copy['local_all']['venues']=merge(copy['local_all']['venues'],supplement,previous)
+        elif previous and not copy['local_all']['venues']:copy['local_all']['venues']=previous
+    except Exception as exc:
+        print('NAR supplement temporarily unavailable:',exc)
+        if previous and not copy['local_all']['venues']:copy['local_all']['venues']=previous
+    if copy==old:
+        print('No newer source snapshot or NAR results');return
     OUTPUT.parent.mkdir(parents=True,exist_ok=True)
     temp=OUTPUT.with_suffix('.tmp')
     temp.write_text(json.dumps(copy,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')

@@ -52,6 +52,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#09111c;color:#ff
 <table id="main"><tr><td class="outer"><div class="panel boat" id="boat"></div></td><td class="outer"><div class="panel horse" id="horse"></div></td></tr><tr><td class="outer"><div class="panel keirin" id="keirin"></div></td><td class="outer"><div class="panel auto" id="auto"></div></td></tr></table>
 <div id="racebar" class="strip"><span class="striplabel">発走速報</span><div id="racetrack" class="track"><span id="raceline" class="marquee">開催情報取得中</span></div></div><div id="footer">自動更新60秒 ／ 12秒ごと表示切替 ／ ボートは締切予定・その他は発走予定</div></div>
 <noscript>JavaScript が無効のため、開催情報を表示できません。</noscript>
+<script type="text/javascript" src="../boat-wordmarks-hq-a.js?v=1"></script>
+<script type="text/javascript" src="../boat-wordmarks-hq-b.js?v=1"></script>
 <script type="text/javascript">
 (function(){
 "use strict";
@@ -155,7 +157,10 @@ function buildTickers(out){var major=[],soon=[],later=[],large=[],i,j,g,v,k,r,mi
  if(!major.length)major.push({text:"本日の特集レース情報",cls:"dim"});setStrip("major",major);
  later.sort(function(a,b){return a.at-b.at;});var all=soon.concat(later.slice(0,15)).concat(large.slice(0,6));if(!all.length)all.push({text:"開催情報確認中／発走予定なし",cls:"dim"});setStrip("race",all);
 }
-function venueCell(tr,v,sub){var td=node("td","venue"),image=node("img","venue-logo"),wrap=node("div","venue-text");image.alt="";image.onerror=function(){this.style.display="none";};image.src="../logos/"+encodeURIComponent(v.group+"-"+v.name+".png");td.appendChild(image);wrap.appendChild(node("span",v.feature?"majorname":"",v.name));if(v.feature){wrap.appendChild(document.createTextNode(" "));wrap.appendChild(node("span","badge flash-badge",v.feature.grade));}if(sub)wrap.appendChild(node("span","sub",sub));td.appendChild(wrap);tr.appendChild(td);}
+var boatNames=["桐生","戸田","江戸川","平和島","多摩川","浜名湖","蒲郡","常滑","津","三国","びわこ","住之江","尼崎","鳴門","丸亀","児島","宮島","徳山","下関","若松","芦屋","福岡","唐津","大村"];
+function venueArt(v){var i,rows,canvas,image;if(v.group==="boat"){i=boatNames.indexOf(v.name);rows=(window.boatWordmarkRowsA||[]).concat(window.boatWordmarkRowsB||[]);if(i>=0&&rows[Math.floor(i/4)]){canvas=node("canvas","venue-logo");canvas.width=80;canvas.height=40;if(canvas.getContext){image=new Image();image.onload=function(){try{canvas.getContext("2d").drawImage(image,(i%4)*80,0,80,40,0,0,80,40);}catch(e){canvas.style.display="none";}};image.onerror=function(){canvas.style.display="none";};image.src="data:image/png;base64,"+rows[Math.floor(i/4)];return canvas;}}}
+ image=node("img","venue-logo");image.alt="";image.onerror=function(){this.style.display="none";};image.src="../logos/"+encodeURIComponent(v.group+"-"+v.name+".png");return image;}
+function venueCell(tr,v,sub){var td=node("td","venue"),wrap=node("div","venue-text");td.appendChild(venueArt(v));wrap.appendChild(node("span",v.feature?"majorname":"",v.name));if(v.feature){wrap.appendChild(document.createTextNode(" "));wrap.appendChild(node("span","badge flash-badge",v.feature.grade));}if(sub)wrap.appendChild(node("span","sub",sub));td.appendChild(wrap);tr.appendChild(td);}
 
 function renderPanel(g,vs){
  var box=byId(g), heading=node("div","heading"), count,table=node("table","rows"),tr,i,start,limit,number=5,pages=Math.max(1,Math.ceil(vs.length/number)),idx=page%pages;
