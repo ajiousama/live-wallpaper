@@ -57,8 +57,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#09111c;color:#ff
 .keirin .heading{color:#f472b6;background:#142131}
 .auto .heading{color:#fb923c;background:#142131}
 .count{font-size:.72em;color:#b8d2e5;padding:0}
-.cards{table-layout:fixed;border-collapse:separate;border-spacing:3px 2px;width:100%;position:absolute;top:18%;left:0;height:62%}
-.card{background:#20416c;color:#fff;border:1px solid #395d80;text-align:center;vertical-align:middle;overflow:hidden;font-weight:bold;white-space:nowrap;padding:0 2px;height:100%}
+.cards{table-layout:fixed;border-collapse:separate;border-spacing:3px 2px;width:100%;position:absolute;top:1.22em;left:0;height:60%}
+.card{background:#20416c;color:#fff;border:1px solid #395d80;text-align:center;vertical-align:middle;overflow:hidden;font-weight:bold;white-space:nowrap;padding:0 2px;height:auto}
 .card .cardname{white-space:nowrap;overflow:hidden;display:block;font-size:.77em;line-height:1.13em}
 .card .venue-logo{float:none;display:inline-block;vertical-align:middle;margin:0 3px 0 0;max-width:45%;width:auto;max-height:1.17em;height:auto;background:#fff;padding:0}
 .card .badge{margin-right:0;font-size:.7em;padding:0 2px}
@@ -66,7 +66,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#09111c;color:#ff
 .card .cardsub{font-size:.64em;color:#d4e2ef;display:block;white-space:nowrap;overflow:hidden;line-height:1.03em;font-weight:normal}
 .card.mode-night{border-top:2px solid #c6a4f0}.card.mode-midnight{border-top:2px solid #ffc45a}.card.mode-morning{border-top:2px solid #5bd1fe}.card.mode-day{border-top:2px solid #b3d46b}
 .cards .cardblank{background:transparent;border:0}
-.sportticker{position:absolute;left:0;bottom:0;width:100%;height:20%;min-height:1em;line-height:1.05em;white-space:nowrap;overflow:hidden;background:#050a10;font-size:.76em;color:#edf5ff}
+.sportticker{position:absolute;left:0;bottom:0;width:100%;height:1.16em;min-height:1em;line-height:1.05em;white-space:nowrap;overflow:hidden;background:#050a10;font-size:.76em;color:#edf5ff}
 .sportticker .marquee{padding:0}
 .sportticker .track{left:0;width:100%}
 #racebar{left:2%;width:96%;top:92.2%;height:3.7%}
@@ -224,7 +224,7 @@ function renderPanel(g,vs){
   for(i=0;i<vs.length;i++){v=vs[i];var mode=session(v);if(mode==="night")second.push(v);else if(mode==="midnight")third.push(v);else first.push(v);}
   if(first.length)rows.push(first);if(second.length)rows.push(second);if(third.length)rows.push(third);
   cols=1;for(i=0;i<rows.length;i++)cols=Math.max(cols,rows[i].length);cols=Math.min(10,Math.max(cols,Math.min(7,vs.length)));
- }else{cols=g==="boat"?Math.min(8,Math.max(1,vs.length)):g==="horse"?Math.min(7,Math.max(1,vs.length)):Math.min(5,Math.max(1,vs.length));rows=[vs];}
+ }else{cols=g==="boat"?Math.min(8,Math.max(1,vs.length)):g==="horse"?Math.min(7,Math.max(5,vs.length)):Math.max(5,vs.length);rows=[vs];}
  if(!vs.length){var t=node("tr"),td=node("td","dim","開催情報未取得／開催なし");td.colSpan=cols;t.appendChild(td);table.appendChild(t);}
  for(i=0;i<rows.length;i++){var rr=rows[i];for(var j=0;j<rr.length;j+=cols)rowAppend(table,rr.slice(j,j+cols),cols);}
  box.appendChild(table);
@@ -248,7 +248,7 @@ function refresh(){if(busy)return;busy=true;lastError="";var pending=4;
  request(MIRROR,function(err,body){if(!err)use(body,"専用データ");complete();});
  request(EPG,function(err,body){epgError=!!err;if(!err)xml=body;complete();});
 }
-function fitPanels(out){var h=document.documentElement.clientHeight||window.innerHeight||720,available=Math.max(260,Math.floor(h*.76)-20),boatN=out?out.boat.length:15,horseN=out?out.horse.length:3,keirinN=out?out.keirin.length:11,autoN=out?out.auto.length:2,weights=[Math.max(1.3,Math.ceil(boatN/8)*1.13),Math.max(1.18,Math.ceil(horseN/7)*1.15),Math.max(1.5,Math.ceil(keirinN/5)*.86),Math.max(.95,Math.ceil(autoN/5)*.92)],total=0,i;for(i=0;i<weights.length;i++)total+=weights[i];for(i=0;i<groups.length;i++){var el=byId(groups[i]),height=Math.floor(available*weights[i]/total);el.style.height=height+"px";}}
+function fitPanels(out){var h=document.documentElement.clientHeight||window.innerHeight||720,available=Math.max(260,Math.floor(h*.76)-20),boatN=out?out.boat.length:15,horseN=out?out.horse.length:3,keirinN=out?out.keirin.length:11,autoN=out?out.auto.length:2,weights=[Math.max(1.3,Math.ceil(boatN/8)*1.13),Math.max(1.18,Math.ceil(horseN/7)*1.15),Math.max(1.5,Math.ceil(keirinN/5)*.86),Math.max(.95,Math.ceil(autoN/5)*.92)],total=0,i;for(i=0;i<weights.length;i++)total+=weights[i];for(i=0;i<groups.length;i++){var el=byId(groups[i]),height=Math.floor(available*weights[i]/total);el.style.height=height+"px";var ts=el.getElementsByTagName("table");if(ts.length){var font=Math.max(12,Math.floor(Math.min((document.documentElement.clientWidth||window.innerWidth||1280)/1280,h/720)*22)),space=Math.max(24,height-Math.ceil(font*2.35)-4),t=ts[0];t.style.top=Math.ceil(font*1.23)+"px";t.style.height=space+"px";var trs=t.getElementsByTagName("tr"),rowHeight=Math.max(12,Math.floor(space/Math.max(1,trs.length))-2);for(var j=0;j<trs.length;j++){trs[j].style.height=rowHeight+"px";}}}}
 function resize(){var w=document.documentElement.clientWidth||window.innerWidth||1280,h=document.documentElement.clientHeight||window.innerHeight||720;byId("screen").style.fontSize=Math.max(12,Math.floor(Math.min(w/1280,h/720)*22))+"px";fitPanels(lastOut);}
 function tick(){var minute=time();txt(byId("clock"),day()+" "+minute);if(lastOut&&lastMinute!==minute){lastMinute=minute;buildTickers(lastOut);for(var i=0;i<groups.length;i++)setStrip(groups[i],sportParts(groups[i],lastOut[groups[i]]));}}
 window.onresize=resize;resize();tick();render();refresh();
