@@ -75,12 +75,12 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#09111c;color:#ff
 </head>
 <body>
 <div id="screen"><div id="header"><span id="title">公営競技総合開催案内 No.11　BRAVIA版</span><span id="clock"></span></div>
-<div id="status">BRAVIA v8 / ブラウザ起動確認中</div><div id="majorbar" class="strip"><span class="striplabel">注目レース</span><div id="majortrack" class="track"><span id="majorline" class="marquee">開催情報取得中</span></div></div>
+<div id="status">BRAVIA v9 / ブラウザ起動確認中</div><div id="majorbar" class="strip"><span class="striplabel">注目レース</span><div id="majortrack" class="track"><span id="majorline" class="marquee">開催情報取得中</span></div></div>
 <div id="main"><div class="panel boat" id="boat"></div><div class="panel horse" id="horse"></div><div class="panel keirin" id="keirin"></div><div class="panel auto" id="auto"></div></div>
 <div id="racebar" class="strip"><span class="striplabel">発走速報</span><div id="racetrack" class="track"><span id="raceline" class="marquee">開催情報取得中</span></div></div><div id="footer">No.11 BRAVIA版 ／ 自動更新60秒 ／ ボートは締切予定・その他は発走予定</div></div>
 <noscript>JavaScript が無効のため、開催情報を表示できません。</noscript>
 <script type="text/javascript">
-window.onerror=function(message){var e=document.getElementById("status");if(e){e.className="warn";while(e.firstChild)e.removeChild(e.firstChild);e.appendChild(document.createTextNode("BRAVIA v8 描画エラー: "+message));}return false;};
+window.onerror=function(message){var e=document.getElementById("status");if(e){e.className="warn";while(e.firstChild)e.removeChild(e.firstChild);e.appendChild(document.createTextNode("BRAVIA v9 描画エラー: "+message));}return false;};
 </script>
 <script type="text/javascript">
 (function(){
@@ -92,7 +92,7 @@ var MIRROR="https://raw.githubusercontent.com/ajiousama/live-wallpaper/main/brav
 var LOCAL_COPY="../../bravia-data/latest.json";
 var EPG="https://raw.githubusercontent.com/ajiousama/himitsu/main/public_sports_epg_local.xml";
 var names={boat:"ボートレース",horse:"中央・地方競馬",keirin:"競輪",auto:"オートレース"};
-var groups=["boat","horse","keirin","auto"], snapshot=null, xml=null, state="取得中", source="", busy=false, page=0, lastError="", proxyError=false, epgError=false, lastOut=null, lastMinute="", flashOn=true;
+var groups=["boat","horse","keirin","auto"], snapshot=null, xml=null, state="取得中", source="", busy=false, page=0, lastError="", proxyError=false, epgError=false, lastOut=null, lastMinute="", flashOn=true, checkedAt="", checkOK=false, checkCount=0;
 function byId(id){return document.getElementById(id);}
 function pad(n){return n<10?"0"+n:String(n);}
 function now(){return new Date(new Date().getTime()+9*3600000);}
@@ -112,7 +112,7 @@ function request(url,done,useCache){var x,ended=false,timer;
  try{x=new XMLHttpRequest();x.open("GET",useCache?url:url+(url.indexOf("?")<0?"?":"&")+"t="+new Date().getTime(),true);x.onreadystatechange=function(){if(x.readyState===4){try{if(x.status>=200&&x.status<300)finish(null,x.responseText);else finish("HTTP "+x.status);}catch(e){finish("通信不可");}}};timer=setTimeout(function(){finish("時間切れ");try{x.abort();}catch(e){}},10000);x.send(null);}catch(e){finish("通信不可");}
 }
 function readJSON(body){if(!window.JSON||!window.JSON.parse)throw Error("JSON非対応");var v=window.JSON.parse(body);if(!v||!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||!v.keirin||!v.boats)throw Error("形式不正");return v;}
-function makeVenue(g,v){var r={},k,m,rr,i,n;v=v||{};var a={group:g,name:norm(v.venue||v.name||v.display_name),grade:String(v.grade||""),mode:String(v.day_type||v.type||""),meeting:String(v.meeting_day||""),event:String(v.event_name||""),races:r,cancelled:/中止|取り止め|取止め/.test(String(v.status||"")),fallback:false};
+function makeVenue(g,v){var r={},k,m,rr,i,n;v=v||{};var a={group:g,name:norm(v.venue||v.name||v.display_name),grade:String(v.grade||""),mode:String(v.day_type||v.type||""),meeting:String(v.meeting_day||""),event:String(v.event_name||""),races:r,cancelled:/中止|取り止め|取止め/.test(String(v.status||"")),fallback:v.source==="EPG予備"};
  m=v.race_meta||{};for(k in m){if(own(m,k)&&/^\d+$/.test(k)){rr=m[k]||{};r[k]={no:Number(k),time:validTime(rr.time)?rr.time:"",name:rr.name||"",status:"",order:[],payout:""};}}
  rr=list(v.races);for(i=0;i<rr.length;i++){var x=rr[i];n=Number(x.race||x.no);if(!n)continue;var old=r[n]||{};r[n]={no:n,time:validTime(x.scheduled_time||x.time)?(x.scheduled_time||x.time):(old.time||""),name:x.race_name||old.name||"",status:String(x.status||""),order:list(x.order),payout:String(x.payout||"")};}
  return a;
@@ -235,23 +235,23 @@ function age(s){var d=String(s.updated_at_iso||"").match(/^(\d{4})-(\d{2})-(\d{2
 function render(){var out=build(),st=byId("status"),i;activateFeatures(out);lastOut=out;buildTickers(out);var warning=!!lastError||!snapshot||source==="予備"||epgError||(snapshot&&(snapshot.date!==day()||age(snapshot)>20));
  var msg=snapshot?snapshot.date+" "+(snapshot.updated_at||"時刻不明")+"更新　"+source:"API未取得";
  if(warning)msg="注意："+(snapshot&&snapshot.date!==day()?"前日以前のデータ　":(lastError||source==="予備"||snapshot&&age(snapshot)>20?"古い可能性　":""))+msg;
- if(lastError)msg+=" ／ "+lastError;if(proxyError&&source!=="速報データ")msg+=" ／ 速報接続不可";if(epgError)msg+=" ／ 予備時刻未取得";if(busy&&!snapshot)msg="初回データ取得中";
- st.className=warning?"warn":"";txt(st,"v8 "+msg);for(i=0;i<groups.length;i++)renderPanel(groups[i],out[groups[i]]);fitPanels(out);
+ if(lastError)msg+=" ／ "+lastError;if(proxyError&&source!=="速報データ")msg+=" ／ 速報接続不可";if(epgError)msg+=" ／ 予備時刻未取得";if(checkedAt)msg+=" ／ 確認 "+checkedAt+" "+(checkOK?"OK":"未成功");if(busy&&!snapshot)msg="初回データ取得中";
+ st.className=warning?"warn":"";txt(st,"v9 "+msg);for(i=0;i<groups.length;i++)renderPanel(groups[i],out[groups[i]]);fitPanels(out);
 }
-function refresh(){if(busy)return;busy=true;lastError="";var pending=4;
- function complete(){pending--;if(pending===0){busy=false;if(!snapshot)lastError="更新失敗";else if(snapshot.date!==day()||age(snapshot)>20)lastError="新しいデータ待ち";render();}}
- function use(body,src){try{var data=readJSON(body),priority={"速報データ":3,"通常":2,"専用データ":1,"予備":0};if(snapshot&&(data.date<snapshot.date||(data.date===snapshot.date&&(age(data)>age(snapshot)+0.05||(data.updated_at_iso===snapshot.updated_at_iso&&priority[src]<priority[source])))))return false;
+function refresh(){if(busy)return;busy=true;lastError="";var pending=4, gotData=false;checkCount++;
+ function complete(){pending--;if(pending===0){busy=false;checkedAt=time();checkOK=gotData;if(!snapshot)lastError="更新失敗";else if(snapshot.date!==day()||age(snapshot)>20)lastError="新しいデータ待ち";render();}}
+ function use(body,src){try{var data=readJSON(body);gotData=true;var priority={"速報データ":3,"通常":2,"専用データ":1,"予備":0};if(snapshot&&(data.date<snapshot.date||(data.date===snapshot.date&&(age(data)>age(snapshot)+0.05||(data.updated_at_iso===snapshot.updated_at_iso&&priority[src]<priority[source])))))return false;
   if(snapshot&&data.date===snapshot.date&&venues(snapshot.local_all).length&&!venues(data.local_all).length)data.local_all=snapshot.local_all;
   snapshot=data;source=src;render();return true;}catch(e){return false;}}
  request(LOCAL_COPY,function(err,body){if(!err&&use(body,"専用データ")){complete();return;}request(BACKUP,function(e,b){if(!e)use(b,"予備");complete();});});
- request(LIVE_PROXY,function(err,body){proxyError=!!err;if(!err&&!use(body,"速報データ")&&source!=="速報データ")proxyError=true;complete();},true);
+ request(LIVE_PROXY+(LIVE_PROXY.indexOf("?")<0?"?":"&")+"minute="+Math.floor(new Date().getTime()/60000),function(err,body){proxyError=!!err;if(!err&&!use(body,"速報データ")&&source!=="速報データ")proxyError=true;complete();},true);
  request(MIRROR,function(err,body){if(!err)use(body,"専用データ");complete();});
  request(EPG,function(err,body){epgError=!!err;if(!err)xml=body;complete();});
 }
 function fitPanels(out){var h=document.documentElement.clientHeight||window.innerHeight||720,available=Math.max(260,Math.floor(h*.76)-20),boatN=out?out.boat.length:15,horseN=out?out.horse.length:3,keirinN=out?out.keirin.length:11,autoN=out?out.auto.length:2,weights=[Math.max(1.3,Math.ceil(boatN/8)*1.13),Math.max(1.18,Math.ceil(horseN/7)*1.15),Math.max(1.5,Math.ceil(keirinN/5)*.86),Math.max(.95,Math.ceil(autoN/5)*.92)],total=0,i;for(i=0;i<weights.length;i++)total+=weights[i];for(i=0;i<groups.length;i++){var el=byId(groups[i]),height=Math.floor(available*weights[i]/total);el.style.height=height+"px";var ts=el.getElementsByTagName("table");if(ts.length){var font=Math.max(12,Math.floor(Math.min((document.documentElement.clientWidth||window.innerWidth||1280)/1280,h/720)*22)),space=Math.max(24,height-Math.ceil(font*2.35)-4),t=ts[0];t.style.top=Math.ceil(font*1.23)+"px";t.style.height=space+"px";var trs=t.getElementsByTagName("tr"),rowHeight=Math.max(12,Math.floor(space/Math.max(1,trs.length))-2);for(var j=0;j<trs.length;j++){trs[j].style.height=rowHeight+"px";}}}}
 function resize(){var w=document.documentElement.clientWidth||window.innerWidth||1280,h=document.documentElement.clientHeight||window.innerHeight||720;byId("screen").style.fontSize=Math.max(12,Math.floor(Math.min(w/1280,h/720)*22))+"px";fitPanels(lastOut);}
-function tick(){var minute=time();txt(byId("clock"),day()+" "+minute);if(lastOut&&lastMinute!==minute){lastMinute=minute;buildTickers(lastOut);for(var i=0;i<groups.length;i++)setStrip(groups[i],sportParts(groups[i],lastOut[groups[i]]));}}
-window.onresize=resize;resize();tick();render();refresh();
+function tick(){var minute=time();txt(byId("clock"),day()+" "+minute);if(lastOut&&lastMinute!==minute){lastMinute=minute;render();}}
+if(window.braviaServerSeed){snapshot=window.braviaServerSeed;source="速報データ";checkedAt=time();checkOK=true;}window.onresize=resize;resize();tick();render();if(!snapshot){refresh();}
 setInterval(tick,1000);setInterval(scrollStrips,100);setInterval(flash,800);setInterval(function(){if(lastOut){for(var i=0;i<groups.length;i++)setStrip(groups[i],sportParts(groups[i],lastOut[groups[i]]));}},15000);setInterval(refresh,60000);
 }());
 </script>
