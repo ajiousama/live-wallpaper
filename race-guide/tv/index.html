@@ -20,9 +20,9 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#09111c;color:#ff
 .boat .heading{background:#13527b}.horse .heading{background:#236a40}.keirin .heading{background:#80531b}.auto .heading{background:#74445e}
 .count{float:right;font-size:.77em;padding-top:3px;color:#fff}
 .rows{position:absolute;left:1%;top:15%;width:98%;height:83%;table-layout:fixed;border-collapse:collapse}
-.rows td,.rows th{padding:2px 4px;border-bottom:1px solid #354d63;vertical-align:middle;overflow:hidden}
+.rows td,.rows th{padding:1px 4px;border-bottom:1px solid #354d63;vertical-align:middle;overflow:hidden}
 .rows th{font-size:.74em;color:#b8d2e5;text-align:left;font-weight:normal;white-space:nowrap;height:11%}
-.rows td{font-size:.92em;line-height:1.1}
+.rows td{font-size:.92em;line-height:1.05}.rows .empty td{border-bottom:0}
 .venue{font-weight:bold;color:#fff}
 .sub{display:block;color:#b8d2e5;font-size:.69em;white-space:nowrap;overflow:hidden}
 .next{color:#fff4b4;white-space:nowrap}
@@ -43,6 +43,8 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#09111c;color:#ff
 "use strict";
 var PRIMARY="https://race-guide-api-production.up.railway.app/data.json";
 var BACKUP="../../gamble/data.json";
+var MIRROR="https://raw.githubusercontent.com/ajiousama/live-wallpaper/main/bravia-data/latest.json";
+var LOCAL_COPY="../../bravia-data/latest.json";
 var EPG="https://raw.githubusercontent.com/ajiousama/himitsu/main/public_sports_epg_local.xml";
 var names={boat:"ボートレース",horse:"競馬",keirin:"競輪",auto:"オートレース"};
 var groups=["boat","horse","keirin","auto"], snapshot=null, xml=null, state="取得中", source="", busy=false, page=0, lastError="", epgError=false;
@@ -98,7 +100,7 @@ function summary(v){var r=[],k,i,next=null,last=null,pending=null,minute=mins(ti
 }
 function cell(tr,cls,s,sub){var td=node("td",cls,s);if(sub)td.appendChild(node("span","sub",sub));tr.appendChild(td);return td;}
 function renderPanel(g,vs){
- var box=byId(g), heading=node("div","heading"), count,table=node("table","rows"),tr,i,start,limit,number=6,pages=Math.max(1,Math.ceil(vs.length/number)),idx=page%pages;
+ var box=byId(g), heading=node("div","heading"), count,table=node("table","rows"),tr,i,start,limit,number=5,pages=Math.max(1,Math.ceil(vs.length/number)),idx=page%pages;
  while(box.firstChild)box.removeChild(box.firstChild);
  heading.appendChild(node("span","count",vs.length+"場　"+(idx+1)+"/"+pages));heading.appendChild(document.createTextNode(names[g]));box.appendChild(heading);
  tr=node("tr");var a=node("th","","開催場"),b=node("th","",g==="boat"?"次の締切予定":"次の発走予定"),c=node("th","","最新確定・3連単");a.style.width="33%";b.style.width="30%";c.style.width="37%";tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);table.appendChild(tr);
@@ -109,7 +111,7 @@ function renderPanel(g,vs){
  cell(tr,v.cancelled?"urgent":q&&mins(q.time)-mins(time())<=3?"urgent":"next",ntext,q?q.name:"");
  var l=s.last;cell(tr,l?"result":"dim",l?l.no+"R "+(l.order.length?l.order.join("-"):"確定"):"確定未取得",l?l.payout:"");table.appendChild(tr);}
  if(!vs.length){tr=node("tr");var td=cell(tr,"dim",g==="horse"?"開催・結果未取得":"開催情報なし / 未取得");td.colSpan=3;table.appendChild(tr);}
- for(i=limit-start;i<number;i++){tr=node("tr");cell(tr,"dim"," ");cell(tr,"dim"," ");cell(tr,"dim"," ");table.appendChild(tr);}
+ for(i=limit-start;i<number;i++){tr=node("tr","empty");cell(tr,"dim"," ");cell(tr,"dim"," ");cell(tr,"dim"," ");table.appendChild(tr);}
  box.appendChild(table);
 }
 function age(s){var d=String(s.updated_at_iso||"").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/);if(!d)return Infinity;return (new Date().getTime()-(Date.UTC(+d[1],+d[2]-1,+d[3],+d[4],+d[5],+d[6])-9*3600000))/60000;}
@@ -120,10 +122,10 @@ function render(){var out=build(),st=byId("status"),i,warning=!!lastError||!snap
  st.className=warning?"warn":"";txt(st,msg);for(i=0;i<groups.length;i++)renderPanel(groups[i],out[groups[i]]);
 }
 function refresh(){if(busy)return;busy=true;lastError="";var pending=2;function complete(){pending--;if(!pending){busy=false;render();}}
- function use(body,src){try{var data=readJSON(body);if(snapshot&&data.date<snapshot.date)throw Error("古い日付");snapshot=data;source=src;return true;}catch(e){return false;}}
- request(PRIMARY,function(err,body){if(!err&&use(body,"通常")&&snapshot.date===day()){complete();return;}
-  request(BACKUP,function(e,b){if(!e&&use(b,"予備")){lastError="通常データ未取得";}else{lastError="更新失敗・保存済み表示";}complete();});
- });
+ function use(body,src){try{var data=readJSON(body);if(snapshot&&(data.date<snapshot.date||(data.date===snapshot.date&&age(data)>age(snapshot)+0.05)))return false;snapshot=data;source=src;render();return true;}catch(e){return false;}}
+ function fresh(){return snapshot&&snapshot.date===day()&&age(snapshot)<=12;}
+ function fallback(){request(LOCAL_COPY,function(err,body){if(!err)use(body,"専用データ");if(fresh()){complete();return;}request(BACKUP,function(e,b){if(!e)use(b,"予備");if(!snapshot)lastError="更新失敗";else if(!fresh())lastError="新しいデータ待ち";complete();});});}
+ request(MIRROR,function(err,body){if(!err)use(body,"専用データ");if(fresh()){complete();return;}request(PRIMARY,function(e,b){if(!e)use(b,"通常");if(fresh()){complete();return;}fallback();});});
  request(EPG,function(err,body){epgError=!!err;if(!err)xml=body;complete();});
 }
 function resize(){var w=document.documentElement.clientWidth||window.innerWidth||1280,h=document.documentElement.clientHeight||window.innerHeight||720;byId("screen").style.fontSize=Math.max(12,Math.floor(Math.min(w/1280,h/720)*22))+"px";var i;for(i=0;i<groups.length;i++)byId(groups[i]).style.height=Math.max(100,Math.floor(h*.77/2)-12)+"px";}
