@@ -44,16 +44,43 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#09111c;color:#ff
 .urgent-text{color:#ff7777;font-weight:bold}
 .major-row{background:#312b20}
 
+
+/* No.11 venue-first layout: old Opera-compatible block and table layout. */
+#header{left:2%;width:96%;height:6.2%}
+#status{left:2%;top:7.7%;width:96%;height:3.4%}
+#majorbar{left:2%;width:96%;top:11.2%;height:3.5%}
+#main{left:2%;width:96%;top:15.5%;height:76%;display:block;border:0}
+.panel{position:relative;display:block;background:#142131;border:1px solid #33465d;margin:0 0 4px 0;overflow:hidden;width:99.7%;height:auto}
+.heading{height:auto;padding:1px 6px;background:#142131;font-size:.95em;line-height:1.12em;white-space:nowrap}
+.boat .heading{color:#38bdf8;background:#142131}
+.horse .heading{color:#4ade80;background:#142131}
+.keirin .heading{color:#f472b6;background:#142131}
+.auto .heading{color:#fb923c;background:#142131}
+.count{font-size:.72em;color:#b8d2e5;padding:0}
+.cards{table-layout:fixed;border-collapse:separate;border-spacing:3px 2px;width:100%;position:absolute;top:18%;left:0;height:62%}
+.card{background:#20416c;color:#fff;border:1px solid #395d80;text-align:center;vertical-align:middle;overflow:hidden;font-weight:bold;white-space:nowrap;padding:0 2px;height:100%}
+.card .cardname{white-space:nowrap;overflow:hidden;display:block;font-size:.77em;line-height:1.13em}
+.card .venue-logo{float:none;display:inline-block;vertical-align:middle;margin:0 3px 0 0;max-width:45%;width:auto;max-height:1.17em;height:auto;background:#fff;padding:0}
+.card .badge{margin-right:0;font-size:.7em;padding:0 2px}
+.card-major{border:2px solid #c9a74b;background:#312b20}
+.card .cardsub{font-size:.64em;color:#d4e2ef;display:block;white-space:nowrap;overflow:hidden;line-height:1.03em;font-weight:normal}
+.card.mode-night{border-top:2px solid #c6a4f0}.card.mode-midnight{border-top:2px solid #ffc45a}.card.mode-morning{border-top:2px solid #5bd1fe}.card.mode-day{border-top:2px solid #b3d46b}
+.cards .cardblank{background:transparent;border:0}
+.sportticker{position:absolute;left:0;bottom:0;width:100%;height:20%;min-height:1em;line-height:1.05em;white-space:nowrap;overflow:hidden;background:#050a10;font-size:.76em;color:#edf5ff}
+.sportticker .marquee{padding:0}
+.sportticker .track{left:0;width:100%}
+#racebar{left:2%;width:96%;top:92.2%;height:3.7%}
+#footer{left:2%;width:96%}
 </style>
 </head>
 <body>
-<div id="screen"><div id="header"><span id="title">公営競技総合開催案内　BRAVIA版</span><span id="clock"></span></div>
-<div id="status">BRAVIA v7 / ブラウザ起動確認中</div><div id="majorbar" class="strip"><span class="striplabel">注目レース</span><div id="majortrack" class="track"><span id="majorline" class="marquee">開催情報取得中</span></div></div>
-<table id="main"><tr><td class="outer"><div class="panel boat" id="boat"></div></td><td class="outer"><div class="panel horse" id="horse"></div></td></tr><tr><td class="outer"><div class="panel keirin" id="keirin"></div></td><td class="outer"><div class="panel auto" id="auto"></div></td></tr></table>
-<div id="racebar" class="strip"><span class="striplabel">発走速報</span><div id="racetrack" class="track"><span id="raceline" class="marquee">開催情報取得中</span></div></div><div id="footer">自動更新60秒 ／ 12秒ごと表示切替 ／ ボートは締切予定・その他は発走予定</div></div>
+<div id="screen"><div id="header"><span id="title">公営競技総合開催案内 No.11　BRAVIA版</span><span id="clock"></span></div>
+<div id="status">BRAVIA v8 / ブラウザ起動確認中</div><div id="majorbar" class="strip"><span class="striplabel">注目レース</span><div id="majortrack" class="track"><span id="majorline" class="marquee">開催情報取得中</span></div></div>
+<div id="main"><div class="panel boat" id="boat"></div><div class="panel horse" id="horse"></div><div class="panel keirin" id="keirin"></div><div class="panel auto" id="auto"></div></div>
+<div id="racebar" class="strip"><span class="striplabel">発走速報</span><div id="racetrack" class="track"><span id="raceline" class="marquee">開催情報取得中</span></div></div><div id="footer">No.11 BRAVIA版 ／ 自動更新60秒 ／ ボートは締切予定・その他は発走予定</div></div>
 <noscript>JavaScript が無効のため、開催情報を表示できません。</noscript>
 <script type="text/javascript">
-window.onerror=function(message){var e=document.getElementById("status");if(e){e.className="warn";while(e.firstChild)e.removeChild(e.firstChild);e.appendChild(document.createTextNode("BRAVIA v7 描画エラー: "+message));}return false;};
+window.onerror=function(message){var e=document.getElementById("status");if(e){e.className="warn";while(e.firstChild)e.removeChild(e.firstChild);e.appendChild(document.createTextNode("BRAVIA v8 描画エラー: "+message));}return false;};
 </script>
 <script type="text/javascript">
 (function(){
@@ -64,7 +91,7 @@ var BACKUP="../../gamble/data.json";
 var MIRROR="https://raw.githubusercontent.com/ajiousama/live-wallpaper/main/bravia-data/latest.json";
 var LOCAL_COPY="../../bravia-data/latest.json";
 var EPG="https://raw.githubusercontent.com/ajiousama/himitsu/main/public_sports_epg_local.xml";
-var names={boat:"ボートレース",horse:"競馬",keirin:"競輪",auto:"オートレース"};
+var names={boat:"ボートレース",horse:"中央・地方競馬",keirin:"競輪",auto:"オートレース"};
 var groups=["boat","horse","keirin","auto"], snapshot=null, xml=null, state="取得中", source="", busy=false, page=0, lastError="", proxyError=false, epgError=false, lastOut=null, lastMinute="", flashOn=true;
 function byId(id){return document.getElementById(id);}
 function pad(n){return n<10?"0"+n:String(n);}
@@ -163,27 +190,53 @@ var boatLogos={"桐生":"iVBORw0KGgoAAAANSUhEUgAAAFAAAAAoAgMAAAAUDpWSAAAADFBMVEU
 function venueArt(v){var img=node("img","venue-logo");img.alt="";img.onerror=function(){this.style.display="none";};if(v.group==="boat"&&own(boatLogos,v.name)){img.src="data:image/png;base64,"+boatLogos[v.name];}else img.src="../logos/"+encodeURIComponent(v.group+"-"+v.name+".png");return img;}
 function venueCell(tr,v,sub){var td=node("td","venue"),wrap=node("div","venue-text");try{td.appendChild(venueArt(v));}catch(e){}wrap.appendChild(node("span",v.feature?"majorname":"",v.name));if(v.feature){wrap.appendChild(document.createTextNode(" "));wrap.appendChild(node("span","badge flash-badge",v.feature.grade));}if(sub)wrap.appendChild(node("span","sub",sub));td.appendChild(wrap);tr.appendChild(td);}
 
+function session(v){var m=v.mode||"";return /ミッド|深夜/.test(m)?"midnight":/ナイター|夜/.test(m)?"night":/モーニング|早朝/.test(m)?"morning":"day";}
+function sessionMark(v){var m=session(v);return m==="midnight"?"★":m==="night"?"夜":m==="morning"?"朝":"";}
+function cardFor(v){
+ var td=node("td","card mode-"+session(v)+(v.feature?" card-major":"")),line=node("div","cardname"),meta=node("span","cardsub"),c=summary(v),label=v.name;
+ try{line.appendChild(venueArt(v));}catch(e){}
+ line.appendChild(document.createTextNode(label+(sessionMark(v)?" "+sessionMark(v):"")));
+ if(v.feature)line.appendChild(node("span","badge flash-badge",v.feature.grade));else if(v.grade)line.appendChild(node("span","badge",gradeLabel(v.grade)));
+ td.appendChild(line);
+ var q=c.next,l=c.last,sub=v.cancelled?"中止":q?q.no+"R "+q.time:c.ended?"終了":c.pending?c.pending.no+"R 確認中":"時刻未確認";
+ if(v.meeting)sub+=" "+v.meeting;if(v.fallback)sub+=" 予備";
+ txt(meta,sub);td.appendChild(meta);return td;
+}
+function sportParts(g,vs){var out=[],soon=[],next=[],last=[],i,v,c,q,r,d,kind= g==="boat"?"締切":"発走",minute=mins(time());
+ for(i=0;i<vs.length;i++){v=vs[i];c=summary(v);if(v.cancelled){soon.push({text:v.name+" 開催中止",cls:"urgent-text"});continue;}
+ q=c.next;if(q&&validTime(q.time)){d=mins(q.time)-minute;var t=v.name+" "+q.no+"R "+q.time+kind;if(d>=0&&d<=3)soon.push({text:v.name+" "+q.no+"R "+(d===0?kind+"予定時刻":"まもなく"+(g==="boat"?"締め切ります":"発走"))+" "+q.time,cls:"urgent-text"});else next.push({text:t,cls:"next",at:d});}
+ r=c.last;if(r)last.push({text:v.name+" "+r.no+"R 確定 "+(r.order.length?r.order.join("-"):"")+(r.payout?" "+r.payout:""),cls:"result"});
+ }
+ next.sort(function(a,b){return a.at-b.at;});
+ if(soon.length)return soon.concat(next).concat(last);
+ if(last.length&&Math.floor(new Date().getTime()/30000)%2===1)return last.concat(next);
+ out=next.concat(last);return out.length?out:[{text:"発走・確定情報未取得／開催確認中",cls:"dim"}];
+}
+function rowAppend(table,vs,cols){var tr=node("tr"),i;for(i=0;i<cols;i++){if(i<vs.length){tr.appendChild(cardFor(vs[i]));}else{tr.appendChild(node("td","cardblank"," "));}}table.appendChild(tr);}
 function renderPanel(g,vs){
- var box=byId(g), heading=node("div","heading"), count,table=node("table","rows"),tr,i,start,limit,number=5,pages=Math.max(1,Math.ceil(vs.length/number)),idx=page%pages;
+ var box=byId(g), heading=node("div","heading"),table=node("table","cards"),i,cols,rows=[],first=[],second=[],third=[],line,track,ticker;
  while(box.firstChild)box.removeChild(box.firstChild);
- heading.appendChild(node("span","count",vs.length+"場　"+(idx+1)+"/"+pages));heading.appendChild(document.createTextNode(names[g]));box.appendChild(heading);
- tr=node("tr");var a=node("th","","開催場"),b=node("th","",g==="boat"?"次の締切予定":"次の発走予定"),c=node("th","","最新確定・3連単");a.style.width="33%";b.style.width="30%";c.style.width="37%";tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);table.appendChild(tr);
- start=idx*number;limit=Math.min(start+number,vs.length);
- for(i=start;i<limit;i++){var v=vs[i],s=summary(v),label=v.name,sub=[v.feature?"":gradeLabel(v.grade),v.meeting,v.mode].join(" ").replace(/^\s+|\s+$/g,"");if(v.fallback)sub=(sub?sub+" ":"")+"予備時刻";
- tr=node("tr",v.feature?"major-row":"");venueCell(tr,v,sub);
- var q=s.next, ntext=v.cancelled?"中止":q?q.no+"R "+q.time:s.ended?"終了":s.pending?s.pending.no+"R 確認中":"時刻未確認";
- cell(tr,v.cancelled?"urgent":q&&mins(q.time)-mins(time())<=3?"urgent":"next",ntext,q?q.name:"");
- var l=s.last;cell(tr,l?"result":"dim",l?l.no+"R "+(l.order.length?l.order.join("-"):"確定"):"確定未取得",l?l.payout:"");table.appendChild(tr);}
- if(!vs.length){tr=node("tr");var td=cell(tr,"dim",g==="horse"?"開催・結果未取得":"開催情報なし / 未取得");td.colSpan=3;table.appendChild(tr);}
- for(i=limit-start;i<number;i++){tr=node("tr","empty");cell(tr,"dim"," ");cell(tr,"dim"," ");cell(tr,"dim"," ");table.appendChild(tr);}
+ heading.appendChild(node("span","count",vs.length+"場"));heading.appendChild(document.createTextNode(names[g]+"　"));
+ var f=[],v;for(i=0;i<vs.length;i++){v=vs[i];if(v.feature)f.push(v.feature.grade+" "+v.feature.name+(v.feature.time?" "+v.feature.time:""));}
+ if(f.length)heading.appendChild(node("span","majorname",f.join("／")));
+ box.appendChild(heading);
+ if(g==="keirin"){
+  for(i=0;i<vs.length;i++){v=vs[i];var mode=session(v);if(mode==="night")second.push(v);else if(mode==="midnight")third.push(v);else first.push(v);}
+  if(first.length)rows.push(first);if(second.length)rows.push(second);if(third.length)rows.push(third);
+  cols=1;for(i=0;i<rows.length;i++)cols=Math.max(cols,rows[i].length);cols=Math.min(10,Math.max(cols,Math.min(7,vs.length)));
+ }else{cols=g==="boat"?Math.min(8,Math.max(1,vs.length)):g==="horse"?Math.min(7,Math.max(1,vs.length)):Math.min(5,Math.max(1,vs.length));rows=[vs];}
+ if(!vs.length){var t=node("tr"),td=node("td","dim","開催情報未取得／開催なし");td.colSpan=cols;t.appendChild(td);table.appendChild(t);}
+ for(i=0;i<rows.length;i++){var rr=rows[i];for(var j=0;j<rr.length;j+=cols)rowAppend(table,rr.slice(j,j+cols),cols);}
  box.appendChild(table);
+ ticker=node("div","sportticker");track=node("div","track");track.id=g+"track";line=node("span","marquee");line.id=g+"line";track.appendChild(line);ticker.appendChild(track);box.appendChild(ticker);
+ delete strips[g];setStrip(g,sportParts(g,vs));
 }
 function age(s){var d=String(s.updated_at_iso||"").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/);if(!d)return Infinity;return (new Date().getTime()-(Date.UTC(+d[1],+d[2]-1,+d[3],+d[4],+d[5],+d[6])-9*3600000))/60000;}
 function render(){var out=build(),st=byId("status"),i;activateFeatures(out);lastOut=out;buildTickers(out);var warning=!!lastError||!snapshot||source==="予備"||epgError||(snapshot&&(snapshot.date!==day()||age(snapshot)>20));
  var msg=snapshot?snapshot.date+" "+(snapshot.updated_at||"時刻不明")+"更新　"+source:"API未取得";
  if(warning)msg="注意："+(snapshot&&snapshot.date!==day()?"前日以前のデータ　":(lastError||source==="予備"||snapshot&&age(snapshot)>20?"古い可能性　":""))+msg;
  if(lastError)msg+=" ／ "+lastError;if(proxyError&&source!=="速報データ")msg+=" ／ 速報接続不可";if(epgError)msg+=" ／ 予備時刻未取得";if(busy&&!snapshot)msg="初回データ取得中";
- st.className=warning?"warn":"";txt(st,"v7 "+msg);for(i=0;i<groups.length;i++)renderPanel(groups[i],out[groups[i]]);
+ st.className=warning?"warn":"";txt(st,"v8 "+msg);for(i=0;i<groups.length;i++)renderPanel(groups[i],out[groups[i]]);fitPanels(out);
 }
 function refresh(){if(busy)return;busy=true;lastError="";var pending=4;
  function complete(){pending--;if(pending===0){busy=false;if(!snapshot)lastError="更新失敗";else if(snapshot.date!==day()||age(snapshot)>20)lastError="新しいデータ待ち";render();}}
@@ -195,10 +248,11 @@ function refresh(){if(busy)return;busy=true;lastError="";var pending=4;
  request(MIRROR,function(err,body){if(!err)use(body,"専用データ");complete();});
  request(EPG,function(err,body){epgError=!!err;if(!err)xml=body;complete();});
 }
-function resize(){var w=document.documentElement.clientWidth||window.innerWidth||1280,h=document.documentElement.clientHeight||window.innerHeight||720;byId("screen").style.fontSize=Math.max(12,Math.floor(Math.min(w/1280,h/720)*22))+"px";var i;for(i=0;i<groups.length;i++)byId(groups[i]).style.height=Math.max(100,Math.floor(h*.76/2)-12)+"px";}
-function tick(){var minute=time();txt(byId("clock"),day()+" "+minute);if(lastOut&&lastMinute!==minute){lastMinute=minute;buildTickers(lastOut);}}
+function fitPanels(out){var h=document.documentElement.clientHeight||window.innerHeight||720,available=Math.max(260,Math.floor(h*.76)-20),boatN=out?out.boat.length:15,horseN=out?out.horse.length:3,keirinN=out?out.keirin.length:11,autoN=out?out.auto.length:2,weights=[Math.max(1.3,Math.ceil(boatN/8)*1.13),Math.max(1.18,Math.ceil(horseN/7)*1.15),Math.max(1.5,Math.ceil(keirinN/5)*.86),Math.max(.95,Math.ceil(autoN/5)*.92)],total=0,i;for(i=0;i<weights.length;i++)total+=weights[i];for(i=0;i<groups.length;i++){var el=byId(groups[i]),height=Math.floor(available*weights[i]/total);el.style.height=height+"px";}}
+function resize(){var w=document.documentElement.clientWidth||window.innerWidth||1280,h=document.documentElement.clientHeight||window.innerHeight||720;byId("screen").style.fontSize=Math.max(12,Math.floor(Math.min(w/1280,h/720)*22))+"px";fitPanels(lastOut);}
+function tick(){var minute=time();txt(byId("clock"),day()+" "+minute);if(lastOut&&lastMinute!==minute){lastMinute=minute;buildTickers(lastOut);for(var i=0;i<groups.length;i++)setStrip(groups[i],sportParts(groups[i],lastOut[groups[i]]));}}
 window.onresize=resize;resize();tick();render();refresh();
-setInterval(tick,1000);setInterval(scrollStrips,100);setInterval(flash,800);setInterval(function(){page++;render();},12000);setInterval(refresh,60000);
+setInterval(tick,1000);setInterval(scrollStrips,100);setInterval(flash,800);setInterval(function(){if(lastOut){for(var i=0;i<groups.length;i++)setStrip(groups[i],sportParts(groups[i],lastOut[groups[i]]));}},15000);setInterval(refresh,60000);
 }());
 </script>
 </body>
