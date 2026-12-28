@@ -58,6 +58,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#09111c;color:#ff
 (function(){
 "use strict";
 var PRIMARY="https://race-guide-api-production.up.railway.app/data.json";
+var LIVE_PROXY="https://bravia-race-data.vercel.app/api/data";
 var BACKUP="../../gamble/data.json";
 var MIRROR="https://raw.githubusercontent.com/ajiousama/live-wallpaper/main/bravia-data/latest.json";
 var LOCAL_COPY="../../bravia-data/latest.json";
@@ -78,9 +79,9 @@ function own(o,k){return Object.prototype.hasOwnProperty.call(o,k);}
 function validTime(t){return /^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(String(t||""));}
 function mins(t){if(!validTime(t))return -1;var v=String(t).split(":");return Number(v[0])*60+Number(v[1]);}
 function textOf(e,tag){var a=e.getElementsByTagName(tag);if(!a.length)return "";return a[0].textContent!==undefined?a[0].textContent:(a[0].text||"");}
-function request(url,done){var x,ended=false,timer;
+function request(url,done,useCache){var x,ended=false,timer;
  function finish(err,body){if(ended)return;ended=true;clearTimeout(timer);done(err,body);}
- try{x=new XMLHttpRequest();x.open("GET",url+(url.indexOf("?")<0?"?":"&")+"t="+new Date().getTime(),true);x.onreadystatechange=function(){if(x.readyState===4){try{if(x.status>=200&&x.status<300)finish(null,x.responseText);else finish("HTTP "+x.status);}catch(e){finish("通信不可");}}};timer=setTimeout(function(){finish("時間切れ");try{x.abort();}catch(e){}},12000);x.send(null);}catch(e){finish("通信不可");}
+ try{x=new XMLHttpRequest();x.open("GET",useCache?url:url+(url.indexOf("?")<0?"?":"&")+"t="+new Date().getTime(),true);x.onreadystatechange=function(){if(x.readyState===4){try{if(x.status>=200&&x.status<300)finish(null,x.responseText);else finish("HTTP "+x.status);}catch(e){finish("通信不可");}}};timer=setTimeout(function(){finish("時間切れ");try{x.abort();}catch(e){}},12000);x.send(null);}catch(e){finish("通信不可");}
 }
 function readJSON(body){var v=JSON.parse(body);if(!v||!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||!v.keirin||!v.boats)throw Error("形式不正");return v;}
 function makeVenue(g,v){var r={},k,m,rr,i,n;v=v||{};var a={group:g,name:norm(v.venue||v.name||v.display_name),grade:String(v.grade||""),mode:String(v.day_type||v.type||""),meeting:String(v.meeting_day||""),event:String(v.event_name||""),races:r,cancelled:/中止|取り止め|取止め/.test(String(v.status||"")),fallback:false};
@@ -184,10 +185,13 @@ function render(){var out=build(),st=byId("status"),i;activateFeatures(out);last
  if(lastError)msg+=" ／ "+lastError;if(epgError)msg+=" ／ 予備時刻未取得";if(busy)msg+=" ／ 更新中";
  st.className=warning?"warn":"";txt(st,msg);for(i=0;i<groups.length;i++)renderPanel(groups[i],out[groups[i]]);
 }
-function refresh(){if(busy)return;busy=true;lastError="";var pending=2;function complete(){pending--;if(!pending){busy=false;render();}}
- function use(body,src){try{var data=readJSON(body);if(snapshot&&(data.date<snapshot.date||(data.date===snapshot.date&&age(data)>age(snapshot)+0.05)))return false;snapshot=data;source=src;render();return true;}catch(e){return false;}}
+function refresh(){if(busy)return;busy=true;lastError="";var pending=3;function complete(){pending--;if(!pending){busy=false;render();}}
+ function use(body,src){try{var data=readJSON(body),priority={"速報データ":3,"通常":2,"専用データ":1,"予備":0};if(snapshot&&(data.date<snapshot.date||(data.date===snapshot.date&&(age(data)>age(snapshot)+0.05||(data.updated_at_iso===snapshot.updated_at_iso&&priority[src]<priority[source])))))return false;
+ if(snapshot&&data.date===snapshot.date&&venues(snapshot.local_all).length&&!venues(data.local_all).length)data.local_all=snapshot.local_all;
+ snapshot=data;source=src;render();return true;}catch(e){return false;}}
  function fresh(){return snapshot&&snapshot.date===day()&&age(snapshot)<=12;}
  function fallback(){request(LOCAL_COPY,function(err,body){if(!err)use(body,"専用データ");if(fresh()){complete();return;}request(BACKUP,function(e,b){if(!e)use(b,"予備");if(!snapshot)lastError="更新失敗";else if(!fresh())lastError="新しいデータ待ち";complete();});});}
+ request(LIVE_PROXY,function(err,body){if(!err)use(body,"速報データ");complete();},true);
  request(MIRROR,function(err,body){if(!err)use(body,"専用データ");if(fresh()){complete();return;}request(PRIMARY,function(e,b){if(!e)use(b,"通常");if(fresh()){complete();return;}fallback();});});
  request(EPG,function(err,body){epgError=!!err;if(!err)xml=body;complete();});
 }
