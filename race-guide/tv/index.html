@@ -8,12 +8,12 @@
 html,body{margin:0;padding:0;width:100%;height:100%;background:#09111c;color:#fff;font-family:Arial,Meiryo,sans-serif;overflow:hidden}
 #screen{position:absolute;left:0;top:0;width:100%;height:100%;font-size:20px}
 #header,#footer{position:absolute;left:3%;width:94%;overflow:hidden;white-space:nowrap}
-#header{top:2%;height:8%;border-bottom:2px solid #557795}
+#header{top:1%;height:6.8%;border-bottom:1px solid #557795}
 #title{float:left;font-size:1.38em;font-weight:bold;color:#fff}
 #clock{float:right;color:#c6eaff;font-size:1.24em;font-weight:bold}
-#status{position:absolute;left:3%;top:11%;width:94%;height:5%;white-space:nowrap;overflow:hidden;color:#c6eaff;font-size:.91em}
+#status{position:absolute;left:3%;top:8.4%;width:94%;height:3.5%;white-space:nowrap;overflow:hidden;color:#c6eaff;font-size:.75em}
 #status.warn{color:#ffdb65;font-weight:bold}
-#main{position:absolute;left:3%;top:17%;width:94%;height:77%;table-layout:fixed;border-collapse:separate;border-spacing:6px 6px}
+#main{position:absolute;left:3%;top:16.5%;width:94%;height:76%;table-layout:fixed;border-collapse:separate;border-spacing:6px 6px}
 .outer{width:50%;height:50%;vertical-align:top;padding:0;overflow:hidden;background:#142436;border:1px solid #5e7893}
 .panel{position:relative;width:100%;height:100%;overflow:hidden}
 .heading{height:13%;font-weight:bold;padding:0 8px;color:#fff;white-space:nowrap;overflow:hidden;background:#244d71}
@@ -29,14 +29,28 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#09111c;color:#ff
 .result{color:#a0f3ce;white-space:nowrap}
 .dim{color:#adc0d1;font-size:.78em}
 .urgent{color:#ff7f7f;font-weight:bold}
-#footer{bottom:1%;height:4%;font-size:.75em;color:#b9cce0}
+#footer{bottom:0.5%;height:3%;font-size:.61em;color:#b9cce0}
+.strip{position:absolute;left:3%;width:94%;overflow:hidden;white-space:nowrap;border:1px solid #455d77;background:#07121e;height:4.2%;font-size:.90em}
+#majorbar{top:12%;border-color:#a68947;color:#ffda80;background:#252013}
+#racebar{top:92.5%;height:3.7%;color:#fff;border-color:#4d728d}
+.striplabel{display:block;float:left;position:relative;background:#203b55;font-weight:bold;color:#fff;padding:2px 7px;z-index:2}
+#majorbar .striplabel{background:#795b17}
+.track{position:absolute;left:10%;top:0;width:89%;height:100%;overflow:hidden;white-space:nowrap}
+.marquee{display:inline-block;position:absolute;left:0;top:0;padding:2px 0;white-space:nowrap}
+.badge{display:inline-block;color:#fff7c4;background:#6b4b11;padding:1px 3px;font-weight:bold;font-size:.83em;margin-right:4px}
+.majorname{color:#ffdc83}
+.venue-logo{float:left;display:block;background:#fff;margin:0 5px 0 0;padding:1px;max-width:2.8em;max-height:1.6em;width:auto;height:auto}
+.venue-text{overflow:hidden;white-space:nowrap}
+.urgent-text{color:#ff7777;font-weight:bold}
+.major-row{background:#312b20}
+
 </style>
 </head>
 <body>
 <div id="screen"><div id="header"><span id="title">公営競技総合開催案内　BRAVIA版</span><span id="clock"></span></div>
-<div id="status">画面起動成功 / データ取得中</div>
+<div id="status">画面起動成功 / データ取得中</div><div id="majorbar" class="strip"><span class="striplabel">注目レース</span><div id="majortrack" class="track"><span id="majorline" class="marquee">開催情報取得中</span></div></div>
 <table id="main"><tr><td class="outer"><div class="panel boat" id="boat"></div></td><td class="outer"><div class="panel horse" id="horse"></div></td></tr><tr><td class="outer"><div class="panel keirin" id="keirin"></div></td><td class="outer"><div class="panel auto" id="auto"></div></td></tr></table>
-<div id="footer">自動更新　60秒 ／ 多数開催時は12秒ごとに切替　　ボートは締切予定、その他は発走予定</div></div>
+<div id="racebar" class="strip"><span class="striplabel">発走速報</span><div id="racetrack" class="track"><span id="raceline" class="marquee">開催情報取得中</span></div></div><div id="footer">自動更新60秒 ／ 12秒ごと表示切替 ／ ボートは締切予定・その他は発走予定</div></div>
 <noscript>JavaScript が無効のため、開催情報を表示できません。</noscript>
 <script type="text/javascript">
 (function(){
@@ -47,7 +61,7 @@ var MIRROR="https://raw.githubusercontent.com/ajiousama/live-wallpaper/main/brav
 var LOCAL_COPY="../../bravia-data/latest.json";
 var EPG="https://raw.githubusercontent.com/ajiousama/himitsu/main/public_sports_epg_local.xml";
 var names={boat:"ボートレース",horse:"競馬",keirin:"競輪",auto:"オートレース"};
-var groups=["boat","horse","keirin","auto"], snapshot=null, xml=null, state="取得中", source="", busy=false, page=0, lastError="", epgError=false;
+var groups=["boat","horse","keirin","auto"], snapshot=null, xml=null, state="取得中", source="", busy=false, page=0, lastError="", epgError=false, lastOut=null, lastMinute="", flashOn=true;
 function byId(id){return document.getElementById(id);}
 function pad(n){return n<10?"0"+n:String(n);}
 function now(){return new Date(new Date().getTime()+9*3600000);}
@@ -81,13 +95,15 @@ function parseEPG(body,date,out){if(!body||!window.DOMParser)return false;var do
   x=cards[id];if(/中止|取り止め|取止め|順延/.test(title)){x.cancelled=true;continue;}
   m=title.match(/【\s*(\d{1,2})R\s*】\s*(\d{1,2}:\d{2})発走/);if(!m||!validTime(m[2]))continue;
   var mode=desc.match(/開催区分:\s*([^\n]+)/);if(mode)x.mode=mode[1];
-  x.races[Number(m[1])]={no:Number(m[1]),time:m[2],name:"",status:"",order:[],payout:""};
+  var descLines=desc.split(/\r?\n/),rn="",di;
+  for(di=0;di<descLines.length;di++){if(descLines[di]&&!/^(開催区分|発走予定|締切予定|取得元|取得状態)[:：]/.test(descLines[di])&&!/^(オートレース|地方競馬|競輪|ボートレース)\s/.test(descLines[di])){rn=descLines[di];break;}}
+  x.races[Number(m[1])]={no:Number(m[1]),time:m[2],name:rn,status:"",order:[],payout:""};
  }
  for(id in cards){if(!own(cards,id))continue;x=cards[id];if(x.cancelled)continue;keys=[];for(k in x.races)if(own(x.races,k))keys.push(Number(k));keys.sort(function(a,b){return a-b;});if(keys.length<6)continue;for(i=0;i<keys.length;i++){if(keys[i]!==i+1)break;}if(i!==keys.length)continue;
   g=map[id].group;v=null;for(j=0;j<out[g].length;j++){if(out[g][j].name===map[id].name){v=out[g][j];break;}}
   if(!v){v={group:g,name:map[id].name,grade:"",mode:x.mode,meeting:"",event:"",races:{},cancelled:false,fallback:true};out[g].push(v);}
   if(v.cancelled)continue;
-  for(i=0;i<keys.length;i++){n=keys[i];if(!v.races[n]){v.races[n]=x.races[n];v.fallback=true;}else if(!v.races[n].time){v.races[n].time=x.races[n].time;v.fallback=true;}}
+  for(i=0;i<keys.length;i++){n=keys[i];if(!v.races[n]){v.races[n]=x.races[n];v.fallback=true;}else if(!v.races[n].time){v.races[n].time=x.races[n].time;v.fallback=true;}if(!v.races[n].name)v.races[n].name=x.races[n].name;}
  }
  return true;
 }
@@ -99,14 +115,56 @@ function summary(v){var r=[],k,i,next=null,last=null,pending=null,minute=mins(ti
  return {next:next,last:last,pending:pending,total:r.length,ended:r.length>0&&last&&last.no===r[r.length-1].no};
 }
 function cell(tr,cls,s,sub){var td=node("td",cls,s);if(sub)td.appendChild(node("span","sub",sub));tr.appendChild(td);return td;}
+
+/* Verified year-end dates and main-race post/cutoff times shared with No.11.
+   Kawaguchi 12R is the title final only on Dec 31. */
+var knownFeatures=[
+ ["2026-12-28","2026-12-28","keirin","いわき平","GP","ヤンググランプリ",[[11,"16:30"]]],
+ ["2026-12-29","2026-12-29","keirin","いわき平","GP","ガールズグランプリ",[[11,"16:30"]]],
+ ["2026-12-30","2026-12-30","keirin","いわき平","GP","KEIRINグランプリ",[[11,"16:30"]]],
+ ["2026-12-29","2026-12-29","horse","大井","GⅠ","東京大賞典",[[9,"15:40"]]],
+ ["2026-12-28","2026-12-30","boat","住之江","PGⅠ","クイーンズクライマックス",[[11,"17:06"],[12,"17:40"]]],
+ ["2026-12-31","2026-12-31","boat","住之江","PGⅠ","クイーンズクライマックス",[[11,"16:59"],[12,"17:40"]]],
+ ["2026-12-27","2026-12-30","auto","川口","SG","スーパースター王座決定戦",[]],
+ ["2026-12-31","2026-12-31","auto","川口","SG","スーパースター王座決定戦",[[12,"17:30"]]]
+];
+function gradeLabel(s){s=norm(s).toUpperCase().replace(/\s/g,"");return ({F1:"FⅠ",F2:"FⅡ",G1:"GⅠ",G2:"GⅡ",G3:"GⅢ",PG1:"PGⅠ",JPN1:"JpnⅠ",JPN2:"JpnⅡ",JPN3:"JpnⅢ",JPNⅠ:"JpnⅠ",JPNⅡ:"JpnⅡ",JPNⅢ:"JpnⅢ"})[s]||s;}
+function featured(v,d){var i,k,rs=[],x,t,grade=gradeLabel(v.grade);
+ if(v.cancelled||!d)return null;
+ for(i=0;i<knownFeatures.length;i++){k=knownFeatures[i];if(d>=k[0]&&d<=k[1]&&v.group===k[2]&&v.name===k[3]){
+  for(var j=0;j<k[6].length;j++){x=v.races[k[6][j][0]];if(x&&/中止|取消|取止め/.test(x.status))continue;t=x&&validTime(x.time)?x.time:k[6][j][1];rs.push(k[6][j][0]+"R "+t+(v.group==="boat"?"締切":"発走"));}
+  if(!v.meeting){var nday=Number(d.substr(8,2));if(v.group==="auto"&&v.name==="川口")v.meeting=nday===31?"最終日":(nday-26)+"日目";else if(v.group==="keirin"&&v.name==="いわき平")v.meeting=nday===28?"初日":nday===30?"最終日":"2日目";else if(v.group==="boat"&&v.name==="住之江")v.meeting=nday===31?"最終日":(nday-25)+"日目";}return {grade:k[4],name:k[5],time:rs.join("／")};}}
+ if(!/^(SG|PGⅠ|GP|GⅠ|Jpn[ⅠⅡⅢ]|J・GⅠ)$/.test(grade))return null;
+ if(!v.event)return null;var candidates=[];
+ for(var n in v.races)if(own(v.races,n)){x=v.races[n];if(!/中止|取消|取止め/.test(x.status)&&validTime(x.time)&&/優勝戦$|決勝(?:戦)?$|王座決定戦$/.test(x.name)&&!/準優勝|準決勝|予選|トライアル/.test(x.name))candidates.push(x);}
+ if(candidates.length===1)rs.push(candidates[0].no+"R "+candidates[0].time+(v.group==="boat"?"締切":"発走"));
+ return {grade:grade,name:v.event,time:rs.join("／")};
+}
+function activateFeatures(out){var d=snapshot&&snapshot.date!==day()?"":day(),g,i,j,v;for(i=0;i<groups.length;i++){g=groups[i];for(j=0;j<out[g].length;j++){v=out[g][j];v.feature=featured(v,d);v.sortIndex=j;}out[g].sort(function(a,b){return (b.feature?1:0)-(a.feature?1:0)||a.sortIndex-b.sortIndex;});}}
+var strips={};
+function joinParts(parts){var label="",i;for(i=0;i<parts.length;i++)label+=parts[i].text+"|"+parts[i].cls+"|";return label;}
+function setStrip(key,parts){var line=byId(key+"line"),track=byId(key+"track"),mark=joinParts(parts),st=strips[key]||{left:0,mark:"",pause:12};
+ if(st.mark===mark)return;st.mark=mark;st.left=0;st.pause=12;strips[key]=st;while(line.firstChild)line.removeChild(line.firstChild);
+ for(var i=0;i<parts.length;i++){if(i&&parts[i].sep!==false)line.appendChild(document.createTextNode("　◆　"));line.appendChild(node("span",parts[i].cls||"",parts[i].text));}line.style.left="0px";
+}
+function scrollStrips(){var k,s,line,track;for(k in strips)if(own(strips,k)){s=strips[k];line=byId(k+"line");track=byId(k+"track");if(!line||!track)continue;var lineW=Math.max(line.offsetWidth||0,line.scrollWidth||0);if(lineW<=track.clientWidth){s.left=0;line.style.left="0px";continue;}if(s.pause>0){s.pause--;continue;}s.left-=5;if(s.left < -lineW-15)s.left=track.clientWidth;line.style.left=s.left+"px";}}
+function flash(){flashOn=!flashOn;var es=document.getElementsByTagName("span"),i,e;for(i=0;i<es.length;i++){e=es[i];if(/(^| )flash-badge( |$)/.test(e.className||"")){e.style.color=flashOn?"#fff7c4":"#c18b25";}else if(/(^| )urgent-text( |$)/.test(e.className||"")){e.style.color=flashOn?"#ff7777":"#e3a3a3";}}var tds=document.getElementsByTagName("td");for(i=0;i<tds.length;i++)if(tds[i].className==="urgent"){tds[i].style.color=flashOn?"#ff7777":"#e3a3a3";}}
+function buildTickers(out){var major=[],soon=[],later=[],large=[],i,j,g,v,k,r,minute=mins(time()),d,s,kind,title;for(i=0;i<groups.length;i++){g=groups[i];for(j=0;j<out[g].length;j++){v=out[g][j];if(v.feature){major.push({text:v.feature.grade,cls:"badge flash-badge"});major.push({text:v.name+" "+v.feature.name+(v.feature.time?"　"+v.feature.time:""),cls:"majorname",sep:false});}
+  if(v.cancelled)continue;s=summary(v);r=s.next;if(r&&validTime(r.time)){d=mins(r.time)-minute;kind=g==="boat"?"締切":"発走";title=v.name+" "+r.no+"R "+r.time+kind+(r.name?" "+r.name:"");if(d>=0&&d<=3)soon.push({text:v.name+" "+r.no+"R "+(d===0?kind+"予定時刻":"まもなく"+(g==="boat"?"締め切ります":"発走"))+" "+r.time,cls:"urgent-text"});else if(d>3)later.push({text:title,cls:"",at:d});}
+  r=s.last;if(r&&r.payout&&Number(r.payout.replace(/[^0-9]/g,""))>=10000)large.push({text:"高額払戻 "+v.name+" "+r.no+"R "+r.payout,cls:"result"});}}
+ if(!major.length)major.push({text:"本日の特集レース情報",cls:"dim"});setStrip("major",major);
+ later.sort(function(a,b){return a.at-b.at;});var all=soon.concat(later.slice(0,15)).concat(large.slice(0,6));if(!all.length)all.push({text:"開催情報確認中／発走予定なし",cls:"dim"});setStrip("race",all);
+}
+function venueCell(tr,v,sub){var td=node("td","venue"),image=node("img","venue-logo"),wrap=node("div","venue-text");image.alt="";image.onerror=function(){this.style.display="none";};image.src="../logos/"+encodeURIComponent(v.group+"-"+v.name+".png");td.appendChild(image);wrap.appendChild(node("span",v.feature?"majorname":"",v.name));if(v.feature){wrap.appendChild(document.createTextNode(" "));wrap.appendChild(node("span","badge flash-badge",v.feature.grade));}if(sub)wrap.appendChild(node("span","sub",sub));td.appendChild(wrap);tr.appendChild(td);}
+
 function renderPanel(g,vs){
  var box=byId(g), heading=node("div","heading"), count,table=node("table","rows"),tr,i,start,limit,number=5,pages=Math.max(1,Math.ceil(vs.length/number)),idx=page%pages;
  while(box.firstChild)box.removeChild(box.firstChild);
  heading.appendChild(node("span","count",vs.length+"場　"+(idx+1)+"/"+pages));heading.appendChild(document.createTextNode(names[g]));box.appendChild(heading);
  tr=node("tr");var a=node("th","","開催場"),b=node("th","",g==="boat"?"次の締切予定":"次の発走予定"),c=node("th","","最新確定・3連単");a.style.width="33%";b.style.width="30%";c.style.width="37%";tr.appendChild(a);tr.appendChild(b);tr.appendChild(c);table.appendChild(tr);
  start=idx*number;limit=Math.min(start+number,vs.length);
- for(i=start;i<limit;i++){var v=vs[i],s=summary(v),label=v.name,sub=[v.grade,v.meeting,v.mode].join(" ").replace(/^\s+|\s+$/g,"");if(v.fallback)sub=(sub?sub+" ":"")+"予備時刻";
- tr=node("tr");cell(tr,"venue",label,sub);
+ for(i=start;i<limit;i++){var v=vs[i],s=summary(v),label=v.name,sub=[v.feature?"":gradeLabel(v.grade),v.meeting,v.mode].join(" ").replace(/^\s+|\s+$/g,"");if(v.fallback)sub=(sub?sub+" ":"")+"予備時刻";
+ tr=node("tr",v.feature?"major-row":"");venueCell(tr,v,sub);
  var q=s.next, ntext=v.cancelled?"中止":q?q.no+"R "+q.time:s.ended?"終了":s.pending?s.pending.no+"R 確認中":"時刻未確認";
  cell(tr,v.cancelled?"urgent":q&&mins(q.time)-mins(time())<=3?"urgent":"next",ntext,q?q.name:"");
  var l=s.last;cell(tr,l?"result":"dim",l?l.no+"R "+(l.order.length?l.order.join("-"):"確定"):"確定未取得",l?l.payout:"");table.appendChild(tr);}
@@ -115,7 +173,7 @@ function renderPanel(g,vs){
  box.appendChild(table);
 }
 function age(s){var d=String(s.updated_at_iso||"").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})/);if(!d)return Infinity;return (new Date().getTime()-(Date.UTC(+d[1],+d[2]-1,+d[3],+d[4],+d[5],+d[6])-9*3600000))/60000;}
-function render(){var out=build(),st=byId("status"),i,warning=!!lastError||!snapshot||source==="予備"||epgError||(snapshot&&(snapshot.date!==day()||age(snapshot)>20));
+function render(){var out=build(),st=byId("status"),i;activateFeatures(out);lastOut=out;buildTickers(out);var warning=!!lastError||!snapshot||source==="予備"||epgError||(snapshot&&(snapshot.date!==day()||age(snapshot)>20));
  var msg=snapshot?snapshot.date+" "+(snapshot.updated_at||"時刻不明")+"更新　"+source:"API未取得";
  if(warning)msg="注意："+(snapshot&&snapshot.date!==day()?"前日以前のデータ　":(lastError||source==="予備"||snapshot&&age(snapshot)>20?"古い可能性　":""))+msg;
  if(lastError)msg+=" ／ "+lastError;if(epgError)msg+=" ／ 予備時刻未取得";if(busy)msg+=" ／ 更新中";
@@ -128,10 +186,10 @@ function refresh(){if(busy)return;busy=true;lastError="";var pending=2;function 
  request(MIRROR,function(err,body){if(!err)use(body,"専用データ");if(fresh()){complete();return;}request(PRIMARY,function(e,b){if(!e)use(b,"通常");if(fresh()){complete();return;}fallback();});});
  request(EPG,function(err,body){epgError=!!err;if(!err)xml=body;complete();});
 }
-function resize(){var w=document.documentElement.clientWidth||window.innerWidth||1280,h=document.documentElement.clientHeight||window.innerHeight||720;byId("screen").style.fontSize=Math.max(12,Math.floor(Math.min(w/1280,h/720)*22))+"px";var i;for(i=0;i<groups.length;i++)byId(groups[i]).style.height=Math.max(100,Math.floor(h*.77/2)-12)+"px";}
-function tick(){txt(byId("clock"),day()+" "+time());}
+function resize(){var w=document.documentElement.clientWidth||window.innerWidth||1280,h=document.documentElement.clientHeight||window.innerHeight||720;byId("screen").style.fontSize=Math.max(12,Math.floor(Math.min(w/1280,h/720)*22))+"px";var i;for(i=0;i<groups.length;i++)byId(groups[i]).style.height=Math.max(100,Math.floor(h*.76/2)-12)+"px";}
+function tick(){var minute=time();txt(byId("clock"),day()+" "+minute);if(lastOut&&lastMinute!==minute){lastMinute=minute;buildTickers(lastOut);}}
 window.onresize=resize;resize();tick();render();refresh();
-setInterval(tick,1000);setInterval(function(){page++;render();},12000);setInterval(refresh,60000);
+setInterval(tick,1000);setInterval(scrollStrips,100);setInterval(flash,800);setInterval(function(){page++;render();},12000);setInterval(refresh,60000);
 }());
 </script>
 </body>
