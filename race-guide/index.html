@@ -2069,12 +2069,16 @@ const matsuyamaVerifiedMeetings=[
  {kind:'offsite',name:'小田原',start:'20261214',end:'20261216',grade:'FⅠ',title:'J:COMカップ争奪戦'},
  {kind:'home',name:'高松 IN 松山',start:'20261218',end:'20261220',grade:'FⅡ',title:'ＲＮＣ杯',mode:'🌅'},
  {kind:'offsite',name:'豊橋',start:'20261219',end:'20261221',grade:'FⅠ',title:'２１プロモーション杯',mode:'☀️'},
- {kind:'offsite',name:'川崎',start:'20261219',end:'20261222',grade:'GⅢ',title:'開設77周年記念 桜花賞・海老澤清杯',mode:'🌙'}
+ {kind:'offsite',name:'川崎',start:'20261219',end:'20261222',grade:'GⅢ',title:'開設77周年記念 桜花賞・海老澤清杯',mode:'🌙'},
+ {kind:'offsite',name:'いわき平',start:'20261228',end:'20261230',grade:'GP',title:'KEIRINグランプリ2026',mode:'☀️'},
+ {kind:'offsite',name:'武雄',start:'20261228',end:'20261230',grade:'FⅠ',mode:'🌙'}
 ];
 // Official Matsuyama published sale dates, only as a date-bounded schedule fallback.
 // Never override a usable same-day sales row or a closure.
 function matsuyamaTickerFacility(facility,date){
- if(!['20261221','20261222'].includes(date)||facility?.closed||facility?.status==='verified_row'||(facility?.status==='partial'&&facility.sales?.length))return facility;
+ if(!['20261221','20261222','20261228','20261229','20261230'].includes(date)||facility?.closed||facility?.status==='verified_row'||(facility?.status==='partial'&&facility.sales?.length))return facility;
+ // 12/28 official Matsuyama site confirms GP and Takeo sales 12/28–30;
+ // KEIRIN.JP is unavailable. This supplement never extends beyond the three-day schedule.
  const sales=matsuyamaVerifiedMeetings.filter(e=>e.kind==='offsite'&&e.start<=date&&e.end>=date).map(e=>e.name);
  return {...facility,name:'松山競輪場',status:'partial',sales,calendarOnly:true,source:'https://www.matsuyamakeirin.jp/race/'};
 }
@@ -2128,7 +2132,8 @@ function matsuyamaMeetingLabel(name,rows,now,kind='offsite'){
  const grade=[record?.grade,venue?.grade].map(g=>matsuyamaGrade(matsuyamaDisplayValue(g))).find(g=>['GP','GⅠ','GⅡ','GⅢ','FⅠ','FⅡ'].includes(g))||'';
  const stage=(venue?meetingLabels(venue).filter(x=>x!==matsuyamaGrade(venue.grade)):[]).map(matsuyamaDisplayValue).filter(Boolean);
  if(!stage.length&&record){if(record.end===date)stage.push('最終日');else if(record.start===date)stage.push('初日');}
- return [venue?.mode||record?.mode,(kind==='home'&&record?.name)||canonical,grade,title?'「'+title+'」':'',...stage].map(matsuyamaDisplayValue).filter(Boolean).join(' ');
+ const salesNote=kind==='offsite'&&canonical==='武雄'&&date>='20261228'&&date<='20261230'?'（昼開催終了まで）':'';
+ return [venue?.mode||record?.mode,(kind==='home'&&record?.name)||canonical,grade,title?'「'+title+'」':'',...stage,salesNote].map(matsuyamaDisplayValue).filter(Boolean).join(' ');
 }
 function matsuyamaInfo(rows,facilities,now){
  if(keirinEmergencyFor(day(new Date(now))))return {homeText:'本日の本場開催は中止',saleText:'本日の場外発売は中止',saleHeading:'場外発売',sales:[],tickerText:'システム障害のため本場開催・車券発売中止'};
@@ -2305,12 +2310,12 @@ function appendCurrentBoatGuide(doc,guide,date){
  }
 }
 // Same-day canonical public-sports cards are a second timetable source for
-// keirin and NAR when the legacy ganble feed is missing or incomplete.
+// keirin, NAR and auto when the legacy ganble feed is missing or incomplete.
 function appendCurrentRaceGuide(doc, xml, date){
  if(!xml)return;
  const guide=new DOMParser().parseFromString(xml,'application/xml');
  if(guide.querySelector('parsererror'))return;
- const allowed=id=>/^(keirin|chihou)\./.test(id||'');
+ const allowed=id=>/^(keirin|chihou|auto)\./.test(id||'');
  const collect=source=>{
   const sets=new Map();
   for(const p of source.querySelectorAll('programme')){
