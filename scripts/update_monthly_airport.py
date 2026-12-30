@@ -23,7 +23,7 @@ def parse_days(s,y,m):
         if (a and int(a)!=m) or (c and int(c)!=m): raise ValueError("cross-month note")
         for n in range(int(b),int(d or b)+1): out.add(date(y,m,n))
     return out
-def variants(note,y,m,time):
+def variants(note,y,m,time,direction=None):
     days={date(y,m,d) for d in range(1,calendar.monthrange(y,m)[1]+1)}
     changes={}
     note=norm(note).replace(" ","").replace("。",";")
@@ -33,8 +33,14 @@ def variants(note,y,m,time):
             days-=parse_days(part[3:],y,m)
             continue
         match=re.fullmatch(r"(.+):(\d+)分(早|遅)発着",part)
-        if not match: raise ValueError("unsupported remark "+part)
-        spec,n,sign=match.groups()
+        separate=re.fullmatch(r"(.+):(\d+)分(早|遅)発[・,](\d+)分(早|遅)着",part)
+        if match:
+            spec,n,sign=match.groups()
+        elif separate and direction in ("departure","arrival"):
+            spec,dep_n,dep_sign,arr_n,arr_sign=separate.groups()
+            n,sign=(dep_n,dep_sign) if direction=="departure" else (arr_n,arr_sign)
+        else:
+            raise ValueError("unsupported remark "+part)
         selected=set()
         if spec.startswith("毎週"):
             w=re.match(r"毎週([月火水木金土日、,・]+)",spec)
@@ -73,7 +79,7 @@ def parse(html,route):
     records=[]
     for direction,rows in zip(("departure","arrival"),tables):
         for dep,arr,flight,note in rows:
-            for t,dates in variants(note,start.year,start.month,dep if direction=="departure" else arr).items():
+            for t,dates in variants(note,start.year,start.month,dep if direction=="departure" else arr,direction).items():
                 records.append(dict(board="air",kind="flight",direction=direction,time=t,service=flight,dest=ROUTES[route],info="国内線",source="air_"+route,start=start.isoformat(),end=end.isoformat(),dates=dates,id=f"auto-air-{route}-{direction}-{flight.replace(' ','')}-{start:%Y%m}-{t.replace(':','')}"))
     if not records or len({r["id"] for r in records})!=len(records): raise ValueError("empty or duplicate records")
     return start,end,records

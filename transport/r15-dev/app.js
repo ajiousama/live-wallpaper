@@ -443,7 +443,7 @@
     // If the monthly aviation data has expired, keep the last verified recurring
     // timetable visible as a clearly dated fallback until the user updates it.
     const verifiedMonth = data.verifiedMonth || String(data.checked || '').slice(0,7);
-    const staleAirFallback = r.board === 'air' && verifiedMonth && iso.slice(0,7) > verifiedMonth && !Array.isArray(r.dates) && !data.records.some(n => n.board==='air' && n.direction===r.direction && n.service===r.service && n.dest===r.dest && n.start && n.start<=iso && n.end && n.end>=iso);
+    const staleAirFallback = r.board === 'air' && verifiedMonth && iso.slice(0,7) > verifiedMonth && !Array.isArray(r.dates) && !data.records.some(n => n.board==='air' && n.direction===r.direction && n.dest===r.dest && n.start && n.start<=iso && n.end && n.end>=iso);
     if (r.start && iso < r.start) return false;
     const recordEnd=r.source==='koto'&&r.end==='2026-11-30'?'2027-01-31':r.end;
     // January booking listings for these exact services. An unlisted day is

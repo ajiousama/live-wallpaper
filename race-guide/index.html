@@ -950,7 +950,7 @@ function isBoatGrandPrix(v,today){
 // Exact date + venue programme matches (never infer major events from a venue name).
 // JRA 2026/2027 GⅠ calendars and NAR's 2026 dirt-grade race list.
 const jraMajorCalendar=[["20261220","阪神","GⅠ","朝日杯フューチュリティS"],["20261226","中山","J・GⅠ","中山大障害"],["20261226","中山","GⅠ","ホープフルS"],["20261227","中山","GⅠ","有馬記念"],["20270221","東京","GⅠ","フェブラリーS"],["20270328","中京","GⅠ","高松宮記念"],["20270404","阪神","GⅠ","大阪杯"],["20270411","阪神","GⅠ","桜花賞"],["20270417","中山","J・GⅠ","中山グランドジャンプ"],["20270418","中山","GⅠ","皐月賞"],["20270502","京都","GⅠ","天皇賞（春）"],["20270509","東京","GⅠ","NHKマイルC"],["20270516","東京","GⅠ","ヴィクトリアマイル"],["20270523","東京","GⅠ","オークス"],["20270530","東京","GⅠ","日本ダービー"],["20270606","東京","GⅠ","安田記念"],["20270613","阪神","GⅠ","宝塚記念"],["20270926","中山","GⅠ","スプリンターズS"],["20271017","京都","GⅠ","秋華賞"],["20271024","京都","GⅠ","菊花賞"],["20271031","東京","GⅠ","天皇賞（秋）"],["20271114","京都","GⅠ","エリザベス女王杯"],["20271121","京都","GⅠ","マイルチャンピオンシップ"],["20271128","東京","GⅠ","ジャパンC"],["20271205","中京","GⅠ","チャンピオンズC"],["20271212","阪神","GⅠ","阪神ジュベナイルF"],["20271219","阪神","GⅠ","朝日杯フューチュリティS"],["20271225","中山","J・GⅠ","中山大障害"],["20271226","中山","GⅠ","有馬記念"],["20271228","中山","GⅠ","ホープフルS"]];
-const localMajorCalendar=[["20261216","川崎","JpnⅠ","全日本2歳優駿"],["20261223","名古屋","JpnⅢ","名古屋大賞典"],["20261224","園田","JpnⅢ","兵庫ゴールドトロフィー"],["20261229","大井","GⅠ","東京大賞典"]];
+const localMajorCalendar=[["20261216","川崎","JpnⅠ","全日本2歳優駿"],["20261223","名古屋","JpnⅢ","名古屋大賞典"],["20261224","園田","JpnⅢ","兵庫ゴールドトロフィー"],["20261229","大井","GⅠ","東京大賞典"],["20270120","船橋","JpnⅢ","ブルーバードカップ"]];
 const keirinGP2026={'20261228':'ヤンググランプリ','20261229':'ガールズグランプリ','20261230':'KEIRINグランプリ'}; // Official Iwaki series.
 const gradeTypography={'G1':'GⅠ','GI':'GⅠ','JPN1':'JpnⅠ','JPNI':'JpnⅠ','JPN2':'JpnⅡ','JPNII':'JpnⅡ','JPN3':'JpnⅢ','JPNIII':'JpnⅢ','GP':'GP'};
 function majorGrade(value){
@@ -989,6 +989,7 @@ function yearEndFeature(v,date){
 // BOAT RACE 2026/12/31 Queen's Climax final-day published sale schedule.
 // Other dates use only race-card metadata, never an estimated post time.
 const majorPostFallbacks={
+ '20270120|船橋|ブルーバードカップ':[{time:'20:05',kind:'発走'}], // NAR official scheduled post time; race number not yet confirmed.
  '20261223|名古屋|名古屋大賞典':[{no:10,time:'19:35',kind:'発走'}],
  '20261224|園田|兵庫ゴールドトロフィー':[{no:11,time:'16:15',kind:'発走'}],
  '20261226|中山|中山大障害':[{no:10,time:'15:00',kind:'発走'}],
@@ -1019,7 +1020,7 @@ function featuredRaceTimes(v,date,title,grade='',allowGrade=false){
  const timeValid=r=>r&&/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(r.time||'')&&['発走','締切'].includes(r.kind)&&(!Number.isFinite(r.at)||day(new Date(r.at))===date);
  const format=(r,label='')=>[label,r.time+r.kind].filter(Boolean).join(' ');
  if(known)return known.flatMap(k=>{
-   const same=list.filter(r=>Number(r.no)===k.no);
+   const same=list.filter(r=>k.no==null?featuredRaceKey(r.raceName)===featuredRaceKey(title):Number(r.no)===k.no);
    if(same.some(r=>r.cancelled))return [];
    const live=same.find(r=>timeValid(r)&&r.kind===k.kind);
    return [format(live||k,k.label||'')];
@@ -2071,12 +2072,14 @@ const matsuyamaVerifiedMeetings=[
  {kind:'offsite',name:'豊橋',start:'20261219',end:'20261221',grade:'FⅠ',title:'２１プロモーション杯',mode:'☀️'},
  {kind:'offsite',name:'川崎',start:'20261219',end:'20261222',grade:'GⅢ',title:'開設77周年記念 桜花賞・海老澤清杯',mode:'🌙'},
  {kind:'offsite',name:'いわき平',start:'20261228',end:'20261230',grade:'GP',title:'KEIRINグランプリ2026',mode:'☀️'},
- {kind:'offsite',name:'武雄',start:'20261228',end:'20261230',grade:'FⅠ',mode:'🌙'}
+ {kind:'offsite',name:'武雄',start:'20261228',end:'20261230',grade:'FⅠ',mode:'🌙'},
+ // January table, verified 2026-12-30: https://www.matsuyamakeirin.jp/race/
+ ...[{"kind":"home","name":"松山","start":"20270101","end":"20270103","grade":"FⅡ","mode":"🌅","title":"四国東通杯 前検日コメントならウィンチケット杯"},{"kind":"home","name":"松山","start":"20270108","end":"20270110","grade":"FⅡ","mode":"⭐","title":"楽天ケイドリームス杯"},{"kind":"home","name":"松山","start":"20270116","end":"20270118","grade":"FⅡ","mode":"🌙","title":"前検日コメントならウィンチケット杯 第2回OHTANI杯争奪戦"},{"kind":"offsite","name":"取手","start":"20270101","end":"20270103","grade":"FⅠ","mode":"☀️","title":""},{"kind":"offsite","name":"立川","start":"20270104","end":"20270107","grade":"GⅢ","mode":"☀️","title":""},{"kind":"offsite","name":"和歌山","start":"20270109","end":"20270112","grade":"GⅢ","mode":"☀️","title":""},{"kind":"offsite","name":"大宮","start":"20270114","end":"20270117","grade":"GⅢ","mode":"☀️","title":""},{"kind":"offsite","name":"防府","start":"20270121","end":"20270123","grade":"FⅠ","mode":"☀️","title":""},{"kind":"offsite","name":"岐阜","start":"20270124","end":"20270126","grade":"FⅠ","mode":"☀️","title":""},{"kind":"offsite","name":"高松in玉野","start":"20270128","end":"20270131","grade":"GⅢ","mode":"☀️","title":""},{"kind":"offsite","name":"熊本","start":"20270103","end":"20270105","grade":"FⅠ","mode":"☀️","title":""},{"kind":"offsite","name":"取手","start":"20270111","end":"20270113","grade":"FⅠ","mode":"☀️","title":""},{"kind":"offsite","name":"岸和田","start":"20270117","end":"20270119","grade":"FⅠ","mode":"☀️","title":""},{"kind":"offsite","name":"前橋","start":"20270123","end":"20270125","grade":"FⅠ","mode":"☀️","title":""},{"kind":"offsite","name":"宇都宮","start":"20270127","end":"20270129","grade":"FⅠ","mode":"☀️","title":""},{"kind":"offsite","name":"豊橋","start":"20270131","end":"20270131","grade":"FⅠ","mode":"☀️","title":""},{"kind":"offsite","name":"小松島","start":"20270113","end":"20270115","grade":"FⅠ","mode":"☀️","title":""},{"kind":"offsite","name":"広島","start":"20270101","end":"20270103","grade":"FⅠ","mode":"🌙","title":""},{"kind":"offsite","name":"玉野","start":"20270109","end":"20270111","grade":"FⅠ","mode":"🌙","title":""},{"kind":"offsite","name":"いわき平","start":"20270121","end":"20270124","grade":"GⅢ","mode":"🌙","title":""},{"kind":"offsite","name":"川崎","start":"20270125","end":"20270127","grade":"FⅠ","mode":"🌙","title":"ジャパンカップ"}]
 ];
 // Official Matsuyama published sale dates, only as a date-bounded schedule fallback.
 // Never override a usable same-day sales row or a closure.
 function matsuyamaTickerFacility(facility,date){
- if(!['20261221','20261222','20261228','20261229','20261230'].includes(date)||facility?.closed||facility?.status==='verified_row'||(facility?.status==='partial'&&facility.sales?.length))return facility;
+ if(!(['20261221','20261222','20261228','20261229','20261230'].includes(date)||(date>='20270101'&&date<='20270131'))||facility?.closed||facility?.status==='verified_row'||(facility?.status==='partial'&&facility.sales?.length))return facility;
  // 12/28 official Matsuyama site confirms GP and Takeo sales 12/28–30;
  // KEIRIN.JP is unavailable. This supplement never extends beyond the three-day schedule.
  const sales=matsuyamaVerifiedMeetings.filter(e=>e.kind==='offsite'&&e.start<=date&&e.end>=date).map(e=>e.name);
