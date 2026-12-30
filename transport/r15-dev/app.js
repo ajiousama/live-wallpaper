@@ -511,6 +511,9 @@
     const departure=inward?r.originDepartureTime:r.time;
     // Operator notice 2026-10-14; the entry/exit days have exceptions.
     if(r.source==='port_highspeed') {
+      // Operator notice (2026-12-30 13:15): Jan 1 weather-related planned suspension.
+      // https://setonaikaikisen.co.jp/archives/important_news/6026
+      if(iso==='2027-01-01'&&['07:30','09:05','10:50','12:25'].includes(departure))return false;
       let allowed=null;
       if(iso>='2026-10-31'&&iso<='2026-11-13') {
         allowed=inward?['07:30','10:50','15:15','18:30']:['09:05','12:25','16:45','20:00'];
@@ -1321,6 +1324,35 @@
   ];
   const LIMO_AIRPORT_TO_CITY = ['08:10','08:45','09:05','09:10','09:20','09:40','10:05','10:10','10:35','11:00','11:05','11:25','11:30','11:35','11:45','13:45','13:50','14:05','14:10','14:25','15:00','15:35','15:40','16:05','16:10','16:45','16:50','17:15','17:55','18:00','18:05','19:00','19:05','19:15','19:20','19:55','20:00','21:20','21:30','21:35'];
 
+  // Official airport limousine table valid 2026-12-01 through 2027-01-04.
+  // https://www.iyotetsu.co.jp/railbus/limousine/airport/202612/timetable.pdf
+  // Read the JR station column, not the Ehimeshimbunshamae column.
+  const LIMO_DEC_JR_TO_AIRPORT = [["06:25","06:40"],["07:05","07:20"],["07:25","07:40"],["08:05","08:20"],["08:15","08:30"],["08:45","09:00"],["09:15","09:30"],["09:55","10:10"],["10:10","10:25"],["10:20","10:35"],["10:45","11:00"],["11:25","11:40"],["11:50","12:05"],["12:20","12:35"],["12:55","13:10"],["13:30","13:45"],["14:25","14:40"],["15:00","15:15"],["15:30","15:45"],["15:40","15:55"],["15:55","16:10"],["16:30","16:45"],["16:55","17:10"],["17:15","17:30"],["17:40","17:55"],["18:00","18:15"],["18:20","18:35"],["18:45","19:00"]];
+  const LIMO_DEC_AIRPORT_TO_CITY = ["08:10","08:45","09:05","09:10","09:20","09:40","10:05","10:15","10:45","11:00","11:05","11:35","11:40","11:45","13:45","13:50","14:05","14:10","14:25","15:00","15:35","15:40","16:05","16:10","16:50","16:55","17:15","17:55","18:00","18:05","19:00","19:10","19:15","19:55","20:00","21:20","21:30","21:35"];
+  function airportOrdinaryHoliday(iso) {
+    // Route 38 official timetable: 12/29–1/3 treated as holidays.
+    // https://www.iyotetsu.co.jp/railbus/timetable/time/38.pdf
+    return ferryWeekend(iso)||(iso>='2026-12-29'&&iso<='2027-01-03');
+  }
+  function airportLimoSchedule(iso) {
+    if(iso<'2026-12-01')return {city:LIMO_CITY_TO_AIRPORT,jr:LIMO_JR_TO_AIRPORT,from:LIMO_AIRPORT_TO_CITY,verified:true};
+    const from=new Set(LIMO_DEC_AIRPORT_TO_CITY);
+    const verified=iso<='2027-01-04';
+    if(verified){
+      const winter=iso>='2026-12-26'&&iso<='2027-01-03';
+      if(winter){from.delete('10:45');from.add('10:10');from.delete('19:10');from.add('19:05');}
+      // JJP409 date exception; JAL3607 also normally serves 20:00.
+      if(['2026-12-25','2026-12-30','2027-01-01'].includes(iso)){
+        from.add('20:10');
+        if(winter)from.delete('20:00');
+      }
+      if(iso>='2026-12-25'){from.delete('21:20');from.add('21:15');}
+    }
+    // For Jan 5 onward the complete new table has not been verified. Do not
+    // present the prior timetable as a current departure or timed alert.
+    return {city:LIMO_CITY_TO_AIRPORT,jr:LIMO_DEC_JR_TO_AIRPORT,from:[...from].sort(),verified};
+  }
+
   const ORDINARY_WEEKDAY_CITY_TO_AIRPORT = [
     ['07:10','07:42'],['07:20','07:52'],['07:35','08:07'],['07:45','08:17'],['08:00','08:32'],['08:15','08:47'],['08:30','09:02'],['08:45','09:17'],['09:00','09:32'],['09:15','09:47'],['09:30','10:02'],['09:45','10:17'],['10:00','10:32'],['10:15','10:47'],['10:30','11:02'],['10:45','11:17'],['11:00','11:32'],['11:15','11:47'],['11:30','12:02'],
     ['11:45','12:17'],['12:00','12:32'],['12:15','12:47'],['12:30','13:02'],['12:45','13:17'],['13:00','13:32'],['13:15','13:47'],['13:30','14:02'],['13:45','14:17'],['14:00','14:32'],['14:15','14:47'],['14:30','15:02'],['14:45','15:17'],['15:00','15:32'],['15:15','15:47'],['15:30','16:02'],['15:45','16:17'],['16:00','16:32'],['16:15','16:47'],
@@ -1350,21 +1382,22 @@
     return list.find(t => toMinutes(t) >= nowMinutes) || null;
   }
   function airportAccessNotes(now, direction) {
-    const weekend = now.dow === 0 || now.dow === 6;
+    const weekend = airportOrdinaryHoliday(now.iso);
+    const schedule=airportLimoSchedule(now.iso);
     if (direction === 'departure') {
-      const limoCity = nextPair(LIMO_CITY_TO_AIRPORT, now.minutes);
-      const limoJr = nextPair(LIMO_JR_TO_AIRPORT, now.minutes);
+      const limoCity = schedule.verified?nextPair(schedule.city, now.minutes):null;
+      const limoJr = schedule.verified?nextPair(schedule.jr, now.minutes):null;
       const ordinary = nextPair(weekend ? ORDINARY_WEEKEND_CITY_TO_AIRPORT : ORDINARY_WEEKDAY_CITY_TO_AIRPORT, now.minutes);
       return [
-        limoCity ? `空港リムジン　松山市駅 ${limoCity[0]}発 → 松山空港 ${limoCity[1]}着` : '空港リムジン（松山市駅発）　運行終了',
-        limoJr ? `空港リムジン　JR松山駅前 ${limoJr[0]}発 → 松山空港 ${limoJr[1]}着` : '空港リムジン（JR松山駅前発）　運行終了',
+        !schedule.verified?'空港リムジン（松山市駅発）　新時刻表確認中':limoCity ? `空港リムジン　松山市駅 ${limoCity[0]}発 → 松山空港 ${limoCity[1]}着` : '空港リムジン（松山市駅発）　運行終了',
+        !schedule.verified?'空港リムジン（JR松山駅前発）　新時刻表確認中':limoJr ? `空港リムジン　JR松山駅前 ${limoJr[0]}発 → 松山空港 ${limoJr[1]}着` : '空港リムジン（JR松山駅前発）　運行終了',
         ordinary ? `普通便　松山市駅 ${ordinary[0]}発 → JR松山駅前 → 空港通り → 松山空港 ${ordinary[1]}着` : '普通便（松山市駅→松山空港）　運行終了'
       ];
     }
-    const limo = nextTime(LIMO_AIRPORT_TO_CITY, now.minutes);
+    const limo = schedule.verified?nextTime(schedule.from, now.minutes):null;
     const ordinary = nextPair(weekend ? ORDINARY_WEEKEND_AIRPORT_TO_CITY : ORDINARY_WEEKDAY_AIRPORT_TO_CITY, now.minutes);
     return [
-      limo ? `空港リムジン　松山空港 ${limo}発 → JR松山駅前 → 松山市駅 → 大街道・道後方面` : '空港リムジン（松山空港発）　運行終了',
+      !schedule.verified?'空港リムジン（松山空港発）　新時刻表確認中':limo ? `空港リムジン　松山空港 ${limo}発 → JR松山駅前 → 松山市駅 → 大街道・道後方面` : '空港リムジン（松山空港発）　運行終了',
       ordinary ? `普通便　松山空港 ${ordinary[0]}発 → 空港通り → JR松山駅前 → 松山市駅 ${ordinary[1]}着` : '普通便（松山空港→松山市駅）　運行終了'
     ];
   }
@@ -3686,12 +3719,14 @@
   }
 
   function airportBusTakeover(now) {
-    const weekend=now.dow===0||now.dow===6;
+    const weekend=airportOrdinaryHoliday(now.iso);
+    const schedule=airportLimoSchedule(now.iso);
+    const limoTimes=schedule.verified?schedule.from:[];
     const ordinary=weekend?ORDINARY_WEEKEND_AIRPORT_TO_CITY:ORDINARY_WEEKDAY_AIRPORT_TO_CITY;
     const alerts=[];
-    LIMO_AIRPORT_TO_CITY.forEach((t,i)=>{
+    limoTimes.forEach((t,i)=>{
       const d=toMinutes(t)-now.minutes; if(d>=-1&&d<=4){
-        const final=i===LIMO_AIRPORT_TO_CITY.length-1; const action=d<=2?'発車します':'まもなく乗車できます';
+        const final=i===limoTimes.length-1; const action=d<=2?'発車します':'まもなく乗車できます';
         alerts.push({time:t,text:final?`まもなく道後温泉方面行きのバスが${action}。`:`まもなく道後温泉方面行きのバスが${action}。`,diff:d});
       }
     });
@@ -3818,12 +3853,14 @@
   }
 
   function airportNextTimes(now) {
-    const weekend=now.dow===0||now.dow===6;
-    const limo=LIMO_AIRPORT_TO_CITY.filter(t=>toMinutes(t)>=now.minutes).slice(0,2);
+    const weekend=airportOrdinaryHoliday(now.iso);
+    const schedule=airportLimoSchedule(now.iso);
+    const limo=schedule.verified?schedule.from.filter(t=>toMinutes(t)>=now.minutes).slice(0,2):[];
     const ordinaryList=weekend?ORDINARY_WEEKEND_AIRPORT_TO_CITY:ORDINARY_WEEKDAY_AIRPORT_TO_CITY;
     const ordinary=ordinaryList.filter(([t])=>toMinutes(t)>=now.minutes).slice(0,2);
     return {
       limo,
+      limoVerified:schedule.verified,
       ordinary,
       ordinaryStops:'南吉田口 → 富久口 → 空港通り → JR松山駅前 → 愛媛新聞社前 → 松山市駅'
     };
@@ -3900,7 +3937,7 @@
         ? `先発 ${first}発　｜　次発 ${next}発`
         : `先発 ${first}発　｜　次発なし`;
     };
-    const limoText=twoDepartureText(bus.limo);
+    const limoText=bus.limoVerified?twoDepartureText(bus.limo):'新時刻表確認中';
     const ordinaryText=twoDepartureText(bus.ordinary.map(x=>x[0]));
     const directionMark=arrival?'⭐到着⭐':'💎出発💎';
     const snapClock=airportDataFresh()&&slowLive.airport.fallback ? slowLive.airport.fetchedAt.slice(11,16) : '';
@@ -7308,6 +7345,9 @@
   function ferryTickerItems(now=japanNow()) {
     const rows=slowLive.ferry?.items; const items=[];
     if(Array.isArray(rows)&&rows.length){rows.forEach(x=>{const st=String(x.status||'');const cls=/欠航|休航/.test(st)?'ferry-cancel':/減便|一部/.test(st)?'ferry-reduced':'ferry-normal';items.push(`<span class="${cls}">フェリーLIVE｜${x.name}｜${delayBadge(x,'port')}${st}</span>`);});}
+    if(now.iso==='2026-12-31'||now.iso==='2027-01-01'){
+      items.unshift('<span class="ferry-cancel">1/1 リニアジェット 広島・松山両港発 7:30・9:05・10:50・12:25 計画運休（悪天候予報）｜以降の便は運航判断待ち</span>');
+    }
     items.unshift(...specialVesselEventNotices(now));
     items.unshift(...berthedCruiseNotices(now));
     if(!items.length)items.push('フェリーLIVE｜公式運航情報を取得中');
