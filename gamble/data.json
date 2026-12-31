@@ -1,8 +1,8 @@
 {
   "date": "2027-01-01",
   "date_label": "2027年01月01日",
-  "updated_at": "08:33:54",
-  "updated_at_iso": "2027-01-01T08:33:54.482345+09:00",
+  "updated_at": "08:41:54",
+  "updated_at_iso": "2027-01-01T08:41:54.124346+09:00",
   "jra_switch_time": "17:00",
   "keirin": {
     "phase": "本日開催 9場",
@@ -1869,13 +1869,18 @@
       "races": [
         {
           "race": 1,
-          "status": "発走前",
-          "order": [],
-          "payout": "",
-          "popularity": "",
+          "status": "確定",
+          "order": [
+            1,
+            2,
+            3
+          ],
+          "payout": "1,020円",
+          "popularity": "3",
           "payouts": {},
           "race_name": "朝トク予選",
-          "scheduled_time": "08:35"
+          "scheduled_time": "08:35",
+          "winner": ""
         },
         {
           "race": 2,
