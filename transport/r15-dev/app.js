@@ -534,6 +534,10 @@
         (inward?['07:30','10:50','15:15','18:30']:['09:05','12:25','16:45','20:00']).includes(departure))return false;
       if(allowed&&!allowed.includes(departure))return false;
     }
+    // 2026-12-31 12:25 operator update: 2027-01-01 weather-related cruise ferry cancellations.
+    // https://setonaikaikisen.co.jp/archives/important_news/6026
+    if(iso==='2027-01-01'&&['port','port_cruise_official_in'].includes(r.source)&&
+      (inward?['05:45','06:45','08:05','09:15']:['06:20','08:25','09:40','11:00']).includes(departure))return false;
     // Hiroshima–Kure cruise ferry: December reduction is weekdays only; the winter dock reduction is daily.
     if(['port','port_cruise_official_in'].includes(r.source)&&
       ((iso>='2026-12-01'&&iso<='2026-12-25'&&!ferryWeekend(iso))||
@@ -7354,7 +7358,7 @@
     const rows=slowLive.ferry?.items; const items=[];
     if(Array.isArray(rows)&&rows.length){rows.forEach(x=>{const st=String(x.status||'');const cls=/欠航|休航/.test(st)?'ferry-cancel':/減便|一部/.test(st)?'ferry-reduced':'ferry-normal';items.push(`<span class="${cls}">フェリーLIVE｜${x.name}｜${delayBadge(x,'port')}${st}</span>`);});}
     if(now.iso==='2026-12-31'||now.iso==='2027-01-01'){
-      items.unshift('<span class="ferry-cancel">1/1 リニアジェット 広島・松山両港発 7:30・9:05・10:50・12:25 計画運休（悪天候予報）｜以降の便は運航判断待ち</span>');
+      items.unshift('<span class="ferry-cancel">1/1 リニアジェット 広島・松山両港発 7:30・9:05・10:50・12:25 計画運休｜以降の便は運航判断待ち</span>', '<span class="ferry-cancel">1/1 クルーズフェリー 計画運休｜広島発 5:45・6:45・8:05・9:15／松山発 6:20・8:25・9:40・11:00｜以降は運航判断待ち（12/31 12:25公式発表）</span>');
     }
     items.unshift(...specialVesselEventNotices(now));
     items.unshift(...berthedCruiseNotices(now));
