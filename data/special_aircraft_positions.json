@@ -1,7 +1,48 @@
 {
   "schemaVersion": 1,
-  "generatedAtUtc": "2026-12-30T18:35:12.080087+00:00",
-  "status": "no_fresh_positions",
-  "aircraft": [],
+  "generatedAtUtc": "2026-12-31T00:01:42.272363+00:00",
+  "status": "observed",
+  "aircraft": [
+    {
+      "registration": "JA609A",
+      "livery": "ちいかわジェット",
+      "callsign": "ANA15",
+      "latitude": 34.667313,
+      "longitude": 136.732533,
+      "positionAgeSeconds": 0.356,
+      "source": "https://api.adsb.lol/v2/registration/",
+      "flightToMatsuyamaConfirmed": false
+    },
+    {
+      "registration": "JA819A",
+      "livery": "ポケモンジェット（赤）",
+      "callsign": "ANA661K",
+      "latitude": 35.573917,
+      "longitude": 138.288769,
+      "positionAgeSeconds": 0.167,
+      "source": "https://api.adsb.lol/v2/registration/",
+      "flightToMatsuyamaConfirmed": false
+    },
+    {
+      "registration": "JA339J",
+      "livery": "JAL Jubilee Express",
+      "callsign": "JAL2001",
+      "latitude": 41.258194,
+      "longitude": 140.966248,
+      "positionAgeSeconds": 0.012,
+      "source": "https://api.adsb.lol/v2/registration/",
+      "flightToMatsuyamaConfirmed": false
+    },
+    {
+      "registration": "JA344J",
+      "livery": "JAL トゥンクトゥンクJET",
+      "callsign": "JAL661",
+      "latitude": 34.937687,
+      "longitude": 135.480595,
+      "positionAgeSeconds": 0.26,
+      "source": "https://api.adsb.lol/v2/registration/",
+      "flightToMatsuyamaConfirmed": false
+    }
+  ],
   "note": "全国ADS-Bの観測。便の目的地・次便・松山到着は未確認。欠測は飛行停止を意味しない。"
 }
