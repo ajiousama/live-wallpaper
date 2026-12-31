@@ -1337,6 +1337,14 @@
   function airportLimoSchedule(iso) {
     if(iso<'2026-12-01')return {city:LIMO_CITY_TO_AIRPORT,jr:LIMO_JR_TO_AIRPORT,from:LIMO_AIRPORT_TO_CITY,verified:true};
     const from=new Set(LIMO_DEC_AIRPORT_TO_CITY);
+    // Official 2027-01-05–01-31 table, including the separate 19:20
+    // continuation bus and JJP409's four 20:10 exceptions (JAL3607 still 20:00).
+    // https://www.iyotetsu.co.jp/railbus/limousine/airport/?t=202701
+    if(iso>='2027-01-05'&&iso<='2027-01-31'){
+      from.delete('09:20');from.add('09:25');from.add('19:20');
+      if(['2027-01-06','2027-01-13','2027-01-20','2027-01-27'].includes(iso))from.add('20:10');
+      return {city:LIMO_CITY_TO_AIRPORT,jr:LIMO_DEC_JR_TO_AIRPORT,from:[...from].sort(),verified:true};
+    }
     const verified=iso<='2027-01-04';
     if(verified){
       const winter=iso>='2026-12-26'&&iso<='2027-01-03';
@@ -1348,8 +1356,8 @@
       }
       if(iso>='2026-12-25'){from.delete('21:20');from.add('21:15');}
     }
-    // For Jan 5 onward the complete new table has not been verified. Do not
-    // present the prior timetable as a current departure or timed alert.
+    // From Feb 1 onward do not present an expired timetable as a current
+    // departure or timed alert until the new table is verified.
     return {city:LIMO_CITY_TO_AIRPORT,jr:LIMO_DEC_JR_TO_AIRPORT,from:[...from].sort(),verified};
   }
 
