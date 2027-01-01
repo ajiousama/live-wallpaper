@@ -511,9 +511,9 @@
     const departure=inward?r.originDepartureTime:r.time;
     // Operator notice 2026-10-14; the entry/exit days have exceptions.
     if(r.source==='port_highspeed') {
-      // Operator notice (2026-12-30 13:15): Jan 1 weather-related planned suspension.
+      // Operator notice (2027-01-01 11:40 JST): Jan 1 weather-related planned suspension.
       // https://setonaikaikisen.co.jp/archives/important_news/6026
-      if(iso==='2027-01-01'&&['07:30','09:05','10:50','12:25'].includes(departure))return false;
+      if(iso==='2027-01-01'&&(['07:30','09:05','10:50','12:25','15:15','16:45','18:30'].includes(departure)||(!inward&&departure==='20:00')))return false;
       let allowed=null;
       if(iso>='2026-10-31'&&iso<='2026-11-13') {
         allowed=inward?['07:30','10:50','15:15','18:30']:['09:05','12:25','16:45','20:00'];
@@ -534,10 +534,10 @@
         (inward?['07:30','10:50','15:15','18:30']:['09:05','12:25','16:45','20:00']).includes(departure))return false;
       if(allowed&&!allowed.includes(departure))return false;
     }
-    // 2026-12-31 12:25 operator update: 2027-01-01 weather-related cruise ferry cancellations.
+    // 2027-01-01 11:40 JST operator update: weather-related cruise ferry cancellations.
     // https://setonaikaikisen.co.jp/archives/important_news/6026
     if(iso==='2027-01-01'&&['port','port_cruise_official_in'].includes(r.source)&&
-      (inward?['05:45','06:45','08:05','09:15']:['06:20','08:25','09:40','11:00']).includes(departure))return false;
+      (inward?['05:45','06:45','08:05','09:15','11:20','12:35','13:40','15:05']:['06:20','08:25','09:40','11:00','12:10','14:15','15:30']).includes(departure))return false;
     // Hiroshima–Kure cruise ferry: December reduction is weekdays only; the winter dock reduction is daily.
     if(['port','port_cruise_official_in'].includes(r.source)&&
       ((iso>='2026-12-01'&&iso<='2026-12-25'&&!ferryWeekend(iso))||
@@ -7357,7 +7357,9 @@
   function ferryTickerItems(now=japanNow()) {
     const rows=slowLive.ferry?.items; const items=[];
     if(Array.isArray(rows)&&rows.length){rows.forEach(x=>{const st=String(x.status||'');const cls=/欠航|休航/.test(st)?'ferry-cancel':/減便|一部/.test(st)?'ferry-reduced':'ferry-normal';items.push(`<span class="${cls}">フェリーLIVE｜${x.name}｜${delayBadge(x,'port')}${st}</span>`);});}
-    if(now.iso==='2026-12-31'||now.iso==='2027-01-01'){
+    if(now.iso==='2027-01-01'){
+      items.unshift('<span class="ferry-cancel">1/1 リニアジェット 松山発 全便運休／広島発 20:00のみ運航予定（11:40公式発表）</span>', '<span class="ferry-cancel">1/1 クルーズフェリー 計画運休｜広島発 5:45～15:05の8便／松山発 6:20～15:30の7便｜以降は気象海象により判断（11:40公式発表）</span>');
+    }else if(now.iso==='2026-12-31'){
       items.unshift('<span class="ferry-cancel">1/1 リニアジェット 広島・松山両港発 7:30・9:05・10:50・12:25 計画運休｜以降の便は運航判断待ち</span>', '<span class="ferry-cancel">1/1 クルーズフェリー 計画運休｜広島発 5:45・6:45・8:05・9:15／松山発 6:20・8:25・9:40・11:00｜以降は運航判断待ち（12/31 12:25公式発表）</span>');
     }
     items.unshift(...specialVesselEventNotices(now));
