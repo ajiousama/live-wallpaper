@@ -341,6 +341,13 @@ def fill_keirin_results(ymd: str, venues: list[dict], now_minutes: int):
         venue["display_name"] = venue["venue"]
     return venues
 
+def boat_midnight_meeting(title, first, last):
+    normalized = unicodedata.normalize('NFKC', clean(title)).upper()
+    start, end = hhmm_minutes(first), hhmm_minutes(last, rollover=True)
+    return bool(re.search(r'ミッドナイト|(?<![A-Z])MN(?:BR|\s*ボートレース)', normalized)) or (
+        start is not None and end is not None and start >= 16 * 60 and end >= 22 * 60)
+
+
 def _boat_target(code, title, race_rows, mode=""):
     code = clean(code).zfill(2)
     if not re.fullmatch(r"\d{2}", code) or not 1 <= int(code) < len(BOAT_VENUE_NAMES):
@@ -356,9 +363,11 @@ def _boat_target(code, title, race_rows, mode=""):
     if set(race_meta) != {str(n) for n in range(1,13)}:
         return None
     first, last = race_meta["1"]["time"], race_meta["12"]["time"]
-    if mode not in {"モーニング", "デイ", "ナイター", "ミッドナイト"}:
+    if boat_midnight_meeting(title, first, last):
+        mode = "ミッドナイト"
+    elif mode not in {"モーニング", "デイ", "ナイター", "ミッドナイト"}:
         start, end = hhmm_minutes(first), hhmm_minutes(last, rollover=True)
-        mode = "ミッドナイト" if end >= 23 * 60 else "モーニング" if start < 10 * 60 else "ナイター" if end >= 18 * 60 else "デイ"
+        mode = "モーニング" if start < 10 * 60 else "ナイター" if end >= 18 * 60 else "デイ"
     return {
         "name": BOAT_VENUE_NAMES[int(code)], "code": code, "fallback_event": clean(title),
         "last_time": last, "day_type": mode, "race_meta": race_meta,
@@ -666,6 +675,8 @@ def boat_results(ymd: str, target: dict, now_minutes: int, popularity_map: dict[
                 "winner":winner,
             }
     last = target.get("last_time","") or boat_last_time(ymd,code)
+    first = (target.get("race_meta") or {}).get("1", {}).get("time", "")
+    day_type = "ミッドナイト" if boat_midnight_meeting(event_name, first, last) else target.get("day_type", "")
     final_done = 12 in found
     active = True
     races = []
@@ -687,7 +698,7 @@ def boat_results(ymd: str, target: dict, now_minutes: int, popularity_map: dict[
     return {
         "name":target["name"],"code":code,
         "event_name":event_name,"grade":grade,
-        "last_time":last,"active":active,"day_type":target.get("day_type",""),"races":races,
+        "last_time":last,"active":active,"day_type":day_type,"races":races,
     }
 
 def normalize_nar_course(text: str, venue: str = "") -> str:
