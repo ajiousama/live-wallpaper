@@ -1,7 +1,28 @@
 {
   "schemaVersion": 1,
-  "generatedAtUtc": "2026-12-31T14:26:51.420902+00:00",
-  "status": "no_fresh_positions",
-  "aircraft": [],
+  "generatedAtUtc": "2027-01-01T01:53:20.527759+00:00",
+  "status": "observed",
+  "aircraft": [
+    {
+      "registration": "JA609A",
+      "livery": "ちいかわジェット",
+      "callsign": "ANA693",
+      "latitude": 35.360149,
+      "longitude": 138.301158,
+      "positionAgeSeconds": 0.062,
+      "source": "https://api.adsb.lol/v2/registration/",
+      "flightToMatsuyamaConfirmed": false
+    },
+    {
+      "registration": "JA339J",
+      "livery": "JAL Jubilee Express",
+      "callsign": "JAL432",
+      "latitude": 35.26062,
+      "longitude": 140.018578,
+      "positionAgeSeconds": 0.276,
+      "source": "https://api.adsb.lol/v2/registration/",
+      "flightToMatsuyamaConfirmed": false
+    }
+  ],
   "note": "全国ADS-Bの観測。便の目的地・次便・松山到着は未確認。欠測は飛行停止を意味しない。"
 }
